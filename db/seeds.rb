@@ -49,6 +49,119 @@ users[:student_two].update!(password: password, password_confirmation: password,
 	course = Course.find_or_initialize_by(title: attributes[:title])
 	course.update!(attributes.except(:creator).merge(created_by_id: attributes[:creator].id))
 end
+
+curricula = {
+	"Build and Launch a Rails SaaS in 30 Days" => [
+		{
+			title: "Validate the Outcome",
+			description: "Define the market, the promise, and the business constraints before building.",
+			lessons: [
+				["Choose a narrow market", "Identify one painful, narrow problem and define the audience that will pay for a solution."],
+				["Write the transformation promise", "State the before-and-after result your product delivers and the evidence required to prove it."],
+				["Map the MVP boundary", "List the minimum features required for a paid launch and cut everything else from the first release."]
+			]
+		},
+		{
+			title: "Build the Core Workflow",
+			description: "Ship the smallest end-to-end product loop that produces user value.",
+			lessons: [
+				["Model the primary resource", "Define the central data model and the user action that creates value in the application."],
+				["Design the happy path", "Implement the critical path from signup to first successful outcome without branching complexity."],
+				["Instrument activation", "Capture the event that proves a new user reached the first meaningful milestone."]
+			]
+		},
+		{
+			title: "Launch and Learn",
+			description: "Prepare the product for first customers and structured feedback.",
+			lessons: [
+				["Prepare the launch checklist", "Create a release checklist covering onboarding, billing assumptions, support, and monitoring."],
+				["Publish the first landing page", "Write a landing page that sells the outcome, not the feature inventory."],
+				["Run the first feedback loop", "Collect objections from early users and turn them into a ranked iteration backlog."]
+			]
+		}
+	],
+	"Become Job-Ready as a Ruby on Rails Developer" => [
+		{
+			title: "Build the Hiring Narrative",
+			description: "Translate raw technical effort into signals hiring managers actually trust.",
+			lessons: [
+				["Pick a target role", "Choose the exact role and team shape you are preparing for so your portfolio aligns with real demand."],
+				["Audit your skill gaps", "Compare job descriptions against your current ability and identify the gaps that block interviews."],
+				["Define your proof assets", "List the projects, code samples, and stories that will prove you can perform on the job."]
+			]
+		},
+		{
+			title: "Ship Portfolio Proof",
+			description: "Create evidence that demonstrates delivery, debugging, and product thinking.",
+			lessons: [
+				["Build a portfolio-ready feature", "Implement a feature that shows data modeling, validation, and clear API design."],
+				["Write tests that matter", "Cover the important behavior with model, request, and service specs that explain engineering judgment."],
+				["Document delivery decisions", "Write concise notes explaining tradeoffs, architecture choices, and what you would improve next."]
+			]
+		},
+		{
+			title: "Convert Interviews",
+			description: "Prepare to explain code, tradeoffs, and learning speed under pressure.",
+			lessons: [
+				["Practice project walkthroughs", "Explain your codebase from problem to deployment in a direct, structured narrative."],
+				["Train for technical questions", "Answer Rails, SQL, and testing questions with specific examples from your own work."],
+				["Build a follow-up system", "Create a process for outreach, follow-up, and tracking pipeline momentum after interviews."]
+			]
+		}
+	],
+	"Start Earning with Rails Freelance Projects" => [
+		{
+			title: "Package a Clear Offer",
+			description: "Turn technical capability into a simple, valuable client-facing service.",
+			lessons: [
+				["Define the client problem", "Choose a client pain point you can solve repeatedly and faster than generalist competitors."],
+				["Create an offer ladder", "Package starter, standard, and premium delivery levels with clear outcomes and limits."],
+				["Write a scoping checklist", "Use a checklist to qualify leads and reduce vague projects before they enter your pipeline."]
+			]
+		},
+		{
+			title: "Deliver Without Chaos",
+			description: "Structure projects so delivery is predictable and profitable.",
+			lessons: [
+				["Set project milestones", "Break the engagement into milestones tied to client-visible outcomes and payment points."],
+				["Build a communication cadence", "Create a weekly reporting process that keeps clients informed and reduces surprise."],
+				["Protect the scope", "Use acceptance criteria and change boundaries to defend margins during implementation." ]
+			]
+		},
+		{
+			title: "Create Repeatable Demand",
+			description: "Build a lightweight system for acquiring and converting the next client.",
+			lessons: [
+				["Collect proof of results", "Capture testimonials, before-and-after metrics, and screenshots that make selling easier."],
+				["Build a referral loop", "Ask for referrals using a specific process immediately after a visible client win."],
+				["Standardize proposals", "Create a reusable proposal structure that shortens turnaround time without sounding generic."]
+			]
+		}
+	]
+}
+
+Course.find_each do |course|
+	modules_data = curricula.fetch(course.title)
+
+	modules_data.each.with_index(1) do |module_data, module_position|
+		course_module = course.course_modules.find_or_initialize_by(title: module_data[:title])
+		course_module.update!(
+			description: module_data[:description],
+			position: module_position
+		)
+
+		module_data[:lessons].each.with_index(1) do |lesson_data, lesson_position|
+			title, body = lesson_data
+			lesson = course_module.lessons.find_or_initialize_by(title: title)
+			lesson.update!(
+				body: body,
+				position: lesson_position,
+				is_preview: lesson_position == 1,
+				due_offset_days: module_position + lesson_position - 1
+			)
+		end
+	end
+end
 # This file should ensure the existence of records required to run the application in every environment (production,
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).

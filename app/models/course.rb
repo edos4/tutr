@@ -3,6 +3,7 @@ class Course < ApplicationRecord
   enum :difficulty, { beginner: 0, intermediate: 1, advanced: 2 }, validate: true
 
   belongs_to :creator, class_name: 'User', foreign_key: :created_by_id, inverse_of: :courses
+  has_many :course_modules, -> { order(:position) }, dependent: :destroy, inverse_of: :course
 
   validates :title, :description, :outcome, :duration_days, presence: true
   validates :target_goal, :difficulty, presence: true

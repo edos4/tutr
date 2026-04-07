@@ -9,7 +9,15 @@ Rails.application.routes.draw do
       post "auth/login", to: "auth#login"
       delete "auth/logout", to: "auth#logout"
 
-      resources :courses
+      resources :courses do
+        resources :course_modules, path: :modules, as: :modules do
+          patch :reorder, on: :collection
+
+          resources :lessons do
+            patch :reorder, on: :collection
+          end
+        end
+      end
     end
   end
 end

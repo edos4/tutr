@@ -13,7 +13,7 @@ module Api
           return render_forbidden('You are not authorized to view this course')
         end
 
-        render json: { course: course_payload(@course, include_creator: true) }
+        render json: { course: course_payload(@course, include_creator: true, include_curriculum: true) }
       end
 
       def create
@@ -49,7 +49,7 @@ module Api
         params.require(:course).permit(:title, :description, :outcome, :target_goal, :difficulty, :duration_days, :published)
       end
 
-      def course_payload(course, include_creator: false)
+      def course_payload(course, include_creator: false, include_curriculum: false)
         payload = {
           id: course.id,
           title: course.title,
@@ -67,6 +67,27 @@ module Api
             email: course.creator.email,
             role: course.creator.role
           }
+        end
+
+        if include_curriculum
+          payload[:modules] = course.course_modules.order(:position).map do |course_module|
+            {
+              id: course_module.id,
+              title: course_module.title,
+              description: course_module.description,
+              position: course_module.position,
+              lessons: course_module.lessons.order(:position).map do |lesson|
+                {
+                  id: lesson.id,
+                  title: lesson.title,
+                  body: lesson.body,
+                  position: lesson.position,
+                  is_preview: lesson.is_preview,
+                  due_offset_days: lesson.due_offset_days
+                }
+              end
+            }
+          end
         end
 
         payload

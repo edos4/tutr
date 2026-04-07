@@ -2,6 +2,7 @@ RSpec.describe Course, type: :model do
   subject(:course) { build(:course) }
 
   it { is_expected.to belong_to(:creator).class_name('User').with_foreign_key(:created_by_id).inverse_of(:courses) }
+  it { is_expected.to have_many(:course_modules).order(:position).dependent(:destroy) }
   it { is_expected.to validate_presence_of(:title) }
   it { is_expected.to validate_presence_of(:description) }
   it { is_expected.to validate_presence_of(:outcome) }
