@@ -17,6 +17,12 @@ FactoryBot.define do
       plan { :pro }
     end
 
+    trait :managed_teacher do
+      role { :teacher }
+      plan { :pro }
+      association :managed_by, factory: [:user, :admin]
+    end
+
     trait :admin do
       role { :admin }
       plan { :pro }

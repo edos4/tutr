@@ -9,8 +9,8 @@ users = {
 }
 
 users[:super_admin].update!(password: password, password_confirmation: password, role: :super_admin, plan: :enterprise)
-users[:admin].update!(password: password, password_confirmation: password, role: :admin, plan: :pro)
-users[:teacher].update!(password: password, password_confirmation: password, role: :teacher, plan: :pro)
+users[:admin].update!(password: password, password_confirmation: password, role: :admin, plan: :pro, managed_by: users[:super_admin])
+users[:teacher].update!(password: password, password_confirmation: password, role: :teacher, plan: :pro, managed_by: users[:admin])
 users[:student_one].update!(password: password, password_confirmation: password, role: :student, plan: :free)
 users[:student_two].update!(password: password, password_confirmation: password, role: :student, plan: :free)
 
@@ -139,6 +139,18 @@ payment_gateway_settings.each do |attributes|
 		webhook_secret: attributes[:webhook_secret],
 		metadata: attributes[:metadata],
 		updated_by: attributes[:updated_by]
+	)
+end
+
+voucher_course = Course.find_by(title: 'Build and Launch a Rails SaaS in 30 Days')
+if voucher_course.present?
+	Voucher.find_or_initialize_by(code: 'SAAS-SCHOOL-100').update!(
+		course: voucher_course,
+		created_by: users[:admin],
+		active: true,
+		max_redemptions: 100,
+		expires_at: 3.months.from_now,
+		metadata: { campaign: 'school-access' }
 	)
 end
 
@@ -657,6 +669,48 @@ if purchase_course.present?
 	)
 	Enrollment.find_by(user: users[:student_two], course: purchase_course)&.update!(paid: true)
 end
+
+User.where(role: :student).find_each do |student|
+	profile = SkillProfile.find_or_initialize_by(user: student)
+	profile.update!(
+		overall_level: student == users[:student_one] ? :intermediate : :beginner,
+		skill_data: {
+			'ruby_basics' => {
+				'score' => student == users[:student_one] ? 72.0 : 46.0,
+				'questions_answered' => 12,
+				'last_updated' => Date.current.iso8601
+			},
+			'activerecord' => {
+				'score' => student == users[:student_one] ? 66.0 : 38.0,
+				'questions_answered' => 8,
+				'last_updated' => Date.current.iso8601
+			}
+		}
+	)
+end
+
+adaptive_student = users[:student_two]
+adaptive_lesson = Course.find_by!(title: 'Become Job-Ready as a Ruby on Rails Developer').lessons.first
+if adaptive_lesson.present?
+	DifficultyAdjustment.find_or_initialize_by(user: adaptive_student, lesson: adaptive_lesson).update!(
+		original_difficulty: adaptive_lesson.course_module.course.difficulty,
+		adjusted_difficulty: 'beginner',
+		reason: 'Recent accuracy is below 50% across at least 5 answers',
+		adjusted_at: 1.day.ago
+	)
+end
+
+certificate_course = Course.find_by!(title: 'Become Job-Ready as a Ruby on Rails Developer')
+certificate_student = users[:student_two]
+certificate = Certificate.find_or_initialize_by(user: certificate_student, course: certificate_course)
+certificate.update!(
+	provider: 'mock_certifier',
+	status: :issued,
+	issued_at: 1.day.ago,
+	provider_certificate_id: 'seed_cert_1',
+	verification_url: 'https://certificates.example.test/verify/seed_cert_1',
+	metadata: { seeded: true }
+)
 # This file should ensure the existence of records required to run the application in every environment (production,
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).

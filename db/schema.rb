@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_08_090000) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_08_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -68,6 +68,24 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_08_090000) do
     t.index ["question_id"], name: "index_answers_on_question_id"
     t.index ["user_id", "question_id"], name: "index_answers_on_user_id_and_question_id"
     t.index ["user_id"], name: "index_answers_on_user_id"
+  end
+
+  create_table "certificates", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "course_id", null: false
+    t.datetime "issued_at"
+    t.string "certificate_uid", null: false
+    t.string "verification_url"
+    t.string "provider", null: false
+    t.string "provider_certificate_id"
+    t.integer "status", default: 0, null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["certificate_uid"], name: "index_certificates_on_certificate_uid", unique: true
+    t.index ["course_id"], name: "index_certificates_on_course_id"
+    t.index ["user_id", "course_id"], name: "index_certificates_on_user_id_and_course_id", unique: true
+    t.index ["user_id"], name: "index_certificates_on_user_id"
   end
 
   create_table "choices", force: :cascade do |t|
@@ -134,6 +152,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_08_090000) do
     t.index ["generation_status"], name: "index_courses_on_generation_status"
     t.index ["published"], name: "index_courses_on_published"
     t.index ["target_goal"], name: "index_courses_on_target_goal"
+  end
+
+  create_table "difficulty_adjustments", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "lesson_id", null: false
+    t.string "original_difficulty", null: false
+    t.string "adjusted_difficulty", null: false
+    t.string "reason", null: false
+    t.datetime "adjusted_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lesson_id"], name: "index_difficulty_adjustments_on_lesson_id"
+    t.index ["user_id"], name: "index_difficulty_adjustments_on_user_id"
   end
 
   create_table "enrollments", force: :cascade do |t|
@@ -227,6 +258,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_08_090000) do
     t.index ["topic"], name: "index_questions_on_topic"
   end
 
+  create_table "skill_profiles", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.jsonb "skill_data", default: {}, null: false
+    t.integer "overall_level", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_skill_profiles_on_user_id", unique: true
+  end
+
   create_table "streaks", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.integer "current_streak", default: 0, null: false
@@ -278,9 +318,40 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_08_090000) do
     t.string "jti", default: "", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "managed_by_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["jti"], name: "index_users_on_jti", unique: true
+    t.index ["managed_by_id"], name: "index_users_on_managed_by_id"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+  end
+
+  create_table "voucher_redemptions", force: :cascade do |t|
+    t.bigint "voucher_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "enrollment_id", null: false
+    t.datetime "redeemed_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["enrollment_id"], name: "index_voucher_redemptions_on_enrollment_id", unique: true
+    t.index ["user_id"], name: "index_voucher_redemptions_on_user_id"
+    t.index ["voucher_id", "user_id"], name: "index_voucher_redemptions_on_voucher_id_and_user_id", unique: true
+    t.index ["voucher_id"], name: "index_voucher_redemptions_on_voucher_id"
+  end
+
+  create_table "vouchers", force: :cascade do |t|
+    t.bigint "course_id", null: false
+    t.bigint "created_by_id", null: false
+    t.string "code", null: false
+    t.boolean "active", default: true, null: false
+    t.integer "max_redemptions"
+    t.integer "redemptions_count", default: 0, null: false
+    t.datetime "expires_at"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_vouchers_on_code", unique: true
+    t.index ["course_id"], name: "index_vouchers_on_course_id"
+    t.index ["created_by_id"], name: "index_vouchers_on_created_by_id"
   end
 
   add_foreign_key "ai_model_settings", "users", column: "updated_by_id"
@@ -289,12 +360,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_08_090000) do
   add_foreign_key "answers", "choices"
   add_foreign_key "answers", "questions"
   add_foreign_key "answers", "users"
+  add_foreign_key "certificates", "courses"
+  add_foreign_key "certificates", "users"
   add_foreign_key "choices", "questions"
   add_foreign_key "coding_questions", "lessons"
   add_foreign_key "course_modules", "courses"
   add_foreign_key "course_purchases", "courses"
   add_foreign_key "course_purchases", "users"
   add_foreign_key "courses", "users", column: "created_by_id"
+  add_foreign_key "difficulty_adjustments", "lessons"
+  add_foreign_key "difficulty_adjustments", "users"
   add_foreign_key "enrollments", "courses"
   add_foreign_key "enrollments", "users"
   add_foreign_key "lesson_progresses", "lessons"
@@ -304,7 +379,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_08_090000) do
   add_foreign_key "payments", "subscriptions"
   add_foreign_key "payments", "users"
   add_foreign_key "questions", "lessons"
+  add_foreign_key "skill_profiles", "users"
   add_foreign_key "streaks", "users"
   add_foreign_key "student_weaknesses", "users"
   add_foreign_key "subscriptions", "users"
+  add_foreign_key "users", "users", column: "managed_by_id"
+  add_foreign_key "voucher_redemptions", "enrollments"
+  add_foreign_key "voucher_redemptions", "users"
+  add_foreign_key "voucher_redemptions", "vouchers"
+  add_foreign_key "vouchers", "courses"
+  add_foreign_key "vouchers", "users", column: "created_by_id"
 end

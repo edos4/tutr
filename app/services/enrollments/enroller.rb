@@ -23,12 +23,28 @@ module Enrollments
         )
 
         Progress::Initializer.new(enrollment: enrollment).call
+        apply_voucher!(enrollment)
         enrollment
       end
     rescue KeyError
       raise EnrollmentError, 'Goal is required'
+    rescue Enrollments::VoucherRedeemer::VoucherError => error
+      raise EnrollmentError, error.message
     rescue ActiveRecord::RecordInvalid => error
       raise EnrollmentError, error.record.errors.full_messages.to_sentence
+    end
+
+    private
+
+    def apply_voucher!(enrollment)
+      return if @params[:voucher_code].blank?
+
+      Enrollments::VoucherRedeemer.new(
+        user: @user,
+        course: @course,
+        enrollment: enrollment,
+        voucher_code: @params[:voucher_code]
+      ).call
     end
   end
 end

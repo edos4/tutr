@@ -10,6 +10,8 @@ class Course < ApplicationRecord
   has_many :students, through: :enrollments, source: :user
   has_many :course_purchases, dependent: :destroy, inverse_of: :course
   has_many :purchasers, through: :course_purchases, source: :user
+  has_many :certificates, dependent: :destroy, inverse_of: :course
+  has_many :vouchers, dependent: :destroy, inverse_of: :course
 
   validates :title, :description, :outcome, :duration_days, presence: true
   validates :target_goal, :difficulty, :generation_status, presence: true

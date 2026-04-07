@@ -11,10 +11,16 @@ class User < ApplicationRecord
   enum :plan, { free: 0, pro: 1, enterprise: 2 }, default: :free, validate: true
   enum :theme_preference, { system: 0, light: 1, dark: 2 }, default: :system, validate: true
 
+  belongs_to :managed_by, class_name: 'User', optional: true, inverse_of: :managed_users
   has_many :courses,
            foreign_key: :created_by_id,
            inverse_of: :creator,
            dependent: :restrict_with_exception
+  has_many :managed_users,
+           class_name: 'User',
+           foreign_key: :managed_by_id,
+           inverse_of: :managed_by,
+           dependent: :nullify
   has_many :enrollments, dependent: :destroy, inverse_of: :user
   has_many :enrolled_courses, through: :enrollments, source: :course
   has_many :lesson_progresses, dependent: :destroy, inverse_of: :user
@@ -26,6 +32,11 @@ class User < ApplicationRecord
   has_many :payments, dependent: :destroy, inverse_of: :user
   has_many :course_purchases, dependent: :destroy, inverse_of: :user
   has_many :payment_gateway_settings, foreign_key: :updated_by_id, inverse_of: :updated_by, dependent: :restrict_with_exception
+  has_one :skill_profile, dependent: :destroy, inverse_of: :user
+  has_many :certificates, dependent: :destroy, inverse_of: :user
+  has_many :difficulty_adjustments, dependent: :destroy, inverse_of: :user
+  has_many :created_vouchers, class_name: 'Voucher', foreign_key: :created_by_id, inverse_of: :created_by, dependent: :restrict_with_exception
+  has_many :voucher_redemptions, dependent: :destroy, inverse_of: :user
 
   validates :role, :plan, :theme_preference, presence: true
   validates :ai_credits_used, numericality: { greater_than_or_equal_to: 0 }
@@ -35,7 +46,9 @@ class User < ApplicationRecord
   end
 
   def can_create_courses?
-    teacher? || admin? || super_admin?
+    return true if admin? || super_admin?
+
+    teacher? && managed_by&.admin?
   end
 
   def admin_level?

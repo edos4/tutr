@@ -15,7 +15,20 @@ module Progress
       progress.due_at ||= Progress::Initializer.due_at_for(Time.current, @lesson)
       progress.save!
       Accountability::StreakTracker.new(user: @user).call(completed_on: progress.completed_at.to_date)
+      queue_certificate_if_course_completed
       progress
+    end
+
+    private
+
+    def queue_certificate_if_course_completed
+      course = @lesson.course_module.course
+      return unless Progress::CompletionCalculator.new(user: @user, course: course).call == 100
+
+      certificate = Certificates::Issuer.new(user: @user, course: course).prepare!
+      Certificates::IssueCertificateJob.perform_later(certificate.id) unless certificate.issued?
+    rescue Certificates::Issuer::IssuanceError
+      nil
     end
   end
 end

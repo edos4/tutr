@@ -46,6 +46,24 @@ RSpec.describe 'API V1 Courses', type: :request do
       expect(response).to have_http_status(:created)
     end
 
+    it 'creates a course as a teacher assigned by an admin' do
+      teacher = create(:user, :managed_teacher)
+
+      expect do
+        post '/api/v1/courses', params: course_params.to_json, headers: auth_headers_for(teacher)
+      end.to change(Course, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+    end
+
+    it 'rejects creation as an unassigned teacher' do
+      teacher = create(:user, :teacher)
+
+      post '/api/v1/courses', params: course_params.to_json, headers: auth_headers_for(teacher)
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
     it 'rejects creation as a student' do
       student = create(:user, :student)
 

@@ -18,17 +18,23 @@ Rails.application.routes.draw do
         get 'dashboard', to: 'dashboard#show'
         get 'courses/:id/analytics', to: 'courses#show'
         get 'students/:id/details', to: 'students#show'
+        resources :users, only: %i[index create]
         resources :ai_model_settings, only: :index do
           patch :activate, on: :member
         end
         resources :payment_gateway_settings, only: %i[index create] do
           patch :activate, on: :member
         end
+        resources :vouchers, only: %i[index create]
       end
 
       resources :subscriptions, only: %i[create update destroy]
       post 'courses/:id/purchase', to: 'purchases#create'
       post 'webhooks/:provider', to: 'webhooks#create'
+      resource :skill_profile, only: :show
+      get 'lessons/:id/adaptive', to: 'adaptive#show'
+      get 'courses/:id/certificate', to: 'certificates#show'
+      get 'certificates/verify/:uid', to: 'certificates#verify'
 
       resources :courses do
         post :generate, on: :member

@@ -12,6 +12,19 @@ RSpec.describe 'API V1 Enrollments', type: :request do
       expect(parsed_body.dig('enrollment', 'goal')).to eq('build_saas')
     end
 
+    it 'applies a voucher during enrollment and grants paid access' do
+      admin = create(:user, :admin)
+      voucher = create(:voucher, course: course, created_by: admin, code: 'COURSE-FREE')
+
+      post "/api/v1/courses/#{course.id}/enroll",
+           params: { goal: 'build_saas', voucher_code: voucher.code }.to_json,
+           headers: auth_headers_for(student)
+
+      expect(response).to have_http_status(:created)
+      expect(parsed_body.dig('enrollment', 'paid')).to be(true)
+      expect(parsed_body.dig('enrollment', 'voucher_code')).to eq('COURSE-FREE')
+    end
+
     it 'returns unprocessable for duplicate enrollment' do
       create(:enrollment, user: student, course: course)
 

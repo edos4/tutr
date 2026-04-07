@@ -1,6 +1,6 @@
 FactoryBot.define do
   factory :course do
-    association :creator, factory: [:user, :teacher]
+    association :creator, factory: [:user, :managed_teacher]
     title { Faker::Educator.course_name }
     description { Faker::Lorem.paragraph(sentence_count: 2) }
     outcome { Faker::Lorem.sentence(word_count: 8) }

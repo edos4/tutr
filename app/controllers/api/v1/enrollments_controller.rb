@@ -30,7 +30,7 @@ module Api
       end
 
       def enrollment_params
-        params.permit(:goal)
+        params.permit(:goal, :voucher_code)
       end
 
       def update_params
@@ -44,6 +44,7 @@ module Api
           status: enrollment.status,
           paid: enrollment.paid,
           enrolled_at: enrollment.enrolled_at,
+          voucher_code: enrollment.voucher_redemption&.voucher&.code,
           course: {
             id: enrollment.course.id,
             title: enrollment.course.title,

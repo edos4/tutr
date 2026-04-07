@@ -248,6 +248,7 @@ Design the system with monetization as a first-class concern — not an aftertho
 |---|---|
 | Paid courses | One-time purchase per course; free preview of first N lessons |
 | Subscription | Monthly/annual access to all courses (Phase 14) |
+| Vouchers | Course-scoped access codes applied during enrollment; successful redemption grants paid access for that course |
 | AI usage tiers | Free: limited; Paid: extended; tracked via `ai_usage_logs` |
 | Premium features | Code execution, externally issued certificates, AI tutor — gated by plan |
 
@@ -374,22 +375,24 @@ For every phase, output exactly:
 
 ### Phase 1 — Foundation
 
-**Goal:** Bootable Rails API with authentication, role system, and course CRUD.
+**Goal:** Bootable Rails API with authentication, role system, principal-managed teacher creation, and course CRUD.
 
 **Migrations:**
-- `users` — Devise fields + `role` (enum: `student | teacher | admin | super_admin`), `plan` (enum: `free | pro | enterprise`), `ai_credits_used` (integer, default 0), `theme_preference` (enum: `system | light | dark`, default `system`)
+- `users` — Devise fields + `role` (enum: `student | teacher | admin | super_admin`), `plan` (enum: `free | pro | enterprise`), `ai_credits_used` (integer, default 0), `theme_preference` (enum: `system | light | dark`, default `system`), `managed_by_id` (self-reference; super admin manages admins, admins manage teachers)
 - `courses` — `title`, `description`, `outcome` (not null), `target_goal` (enum: `build_saas | get_job | earn_income`), `difficulty` (enum: `beginner | intermediate | advanced`), `duration_days` (integer), `published` (boolean, default false), `created_by` (references users)
 
 **Models:**
-- `User` — Devise authenticatable, enum for `role`, `plan`, and `theme_preference`, association `has_many :courses` (as creator); `super_admin` has platform-wide access
+- `User` — Devise authenticatable, enum for `role`, `plan`, and `theme_preference`, self-referential manager relationship for the school hierarchy, association `has_many :courses` (as creator); `super_admin` has platform-wide access
 - `Course` — validations: `outcome` presence, `target_goal` inclusion, `difficulty` inclusion; `belongs_to :creator, class_name: 'User'`; scope `published` where `published: true`
 
 **Controllers:**
 - `Api::V1::AuthController` — registration, login, logout (Devise token-based or `devise-jwt`)
-- `Api::V1::CoursesController` — full CRUD; index (public, published only), show, create/update/destroy (admin/teacher only)
+- `Api::V1::CoursesController` — full CRUD; index (public, published only), show, create/update/destroy (admin, super admin, or teacher assigned by an admin principal)
+- `Api::V1::Admin::UsersController` — `POST /admin/users` for super admin to create principals (`admin`) and for principals to create teachers
 
 **Service Objects:**
-- `Courses::Creator` — accepts params, assigns `created_by`, validates, persists
+- `Courses::Creator` — accepts params, assigns `created_by`, validates, persists; teachers may create only when assigned to an admin principal
+- `Admin::UserProvisioner` — enforces the super-admin -> admin and admin -> teacher workflow
 - `Courses::Updater` — finds course, authorizes, updates
 
 **Routes:**
@@ -402,7 +405,7 @@ namespace :api do
 end
 ```
 
-**Seeds:** 1 super admin user, 1 admin user, 1 teacher user, 2 student users, 3 courses (one per goal).
+**Seeds:** 1 super admin user, 1 admin principal user (managed by super admin), 1 teacher user (managed by admin principal), 2 student users, 3 courses (one per goal).
 
 **Verification:** `curl` registration, login, course CRUD with auth tokens. Console: `User.count`, `Course.count`, role checks.
 
@@ -421,7 +424,8 @@ end
 
 *Request Specs (`spec/requests/api/v1/`):*
 - `auth_spec.rb` — registration with valid/invalid params (201/422), login with correct/wrong credentials (200/401), accessing protected endpoint without token (401)
-- `courses_spec.rb` — index returns only published courses, show returns course detail, create as admin/super admin (201), create as student (403), update as teacher-owner (200), destroy as non-admin (403)
+- `courses_spec.rb` — index returns only published courses, show returns course detail, create as admin/super admin/assigned teacher (201), create as unassigned teacher or student (403), update as teacher-owner (200), destroy as non-admin (403)
+- `admin/users_spec.rb` — super admin can create admins, admin can create teachers, non-admin-level users receive 403
 
 *Factory Definitions (`spec/factories/`):*
 - `users.rb` — traits: `:student`, `:teacher`, `:admin`, `:super_admin`; default role `student`
@@ -1226,7 +1230,7 @@ end
 
 ### Phase 15 — Advanced Features
 
-**Goal:** Adaptive difficulty, skill-based progression, and certificates — the differentiation layer.
+**Goal:** Adaptive difficulty, skill-based progression, certificates, and voucher-backed enrollment access — the differentiation layer.
 
 **Certificate Delivery Constraint:** Certificate generation and issuance must be delegated to an external API. Rails stores certificate metadata, tracks issuance status, and exposes verification links, but does not generate certificate files locally.
 
@@ -1234,11 +1238,15 @@ end
 - `skill_profiles` — `user_id` (references users, not null, unique), `skill_data` (jsonb, default `{}`), `overall_level` (enum: `beginner | intermediate | advanced`), `updated_at`
 - `certificates` — `user_id` (references users, not null), `course_id` (references courses, not null), `issued_at` (datetime), `certificate_uid` (string, not null, unique), `verification_url` (string), `provider` (string, not null), `provider_certificate_id` (string), `status` (enum: `pending | issued | failed`, default `pending`), `metadata` (jsonb); unique index on `[user_id, course_id]`
 - `difficulty_adjustments` — `user_id` (references users, not null), `lesson_id` (references lessons, not null), `original_difficulty` (string), `adjusted_difficulty` (string), `reason` (string), `adjusted_at` (datetime)
+- `vouchers` — `course_id` (references courses, not null), `created_by_id` (references users, not null), `code` (string, unique, not null), `active` (boolean, default true), `max_redemptions` (integer), `redemptions_count` (integer, default 0), `expires_at` (datetime), `metadata` (jsonb)
+- `voucher_redemptions` — `voucher_id` (references vouchers, not null), `user_id` (references users, not null), `enrollment_id` (references enrollments, not null, unique), `redeemed_at` (datetime)
 
 **Models:**
 - `SkillProfile` — `belongs_to :user`; method `level_for(topic)` reads from `skill_data` JSONB; method `update_skill(topic, delta)` adjusts score
 - `Certificate` — `belongs_to :user`, `belongs_to :course`; validates uniqueness of `[user_id, course_id]`; generates `certificate_uid` via `SecureRandom.uuid` on create; tracks external provider issuance status
 - `DifficultyAdjustment` — `belongs_to :user`, `belongs_to :lesson`
+- `Voucher` — `belongs_to :course`, `belongs_to :created_by, class_name: 'User'`; normalizes codes and enforces redemption availability
+- `VoucherRedemption` — audit record connecting voucher, student, and enrollment
 
 **Service Objects:**
 - `Adaptive::DifficultyEngine` — analyzes student performance (answer correctness rate, time patterns, weakness topics) to recommend difficulty adjustments
@@ -1255,6 +1263,8 @@ end
   - Marks the certificate `issued` on success or `failed` on provider error
 - `Certificates::Verifier` — given `certificate_uid`: returns certificate details or 404; public endpoint, no auth required
 - `Certificates::ProviderClient` — wrapper around the external certificate API: create certificate, fetch certificate status, handle retries/timeouts, normalize provider responses
+- `Enrollments::VoucherRedeemer` — validates course-scoped voucher applicability during enrollment, records redemption, and grants paid access
+- `Admin::VoucherManager` — admin/super-admin voucher creation and listing for course campaigns
 
 **Background Jobs:**
 - `Certificates::IssueCertificateJob` — asynchronously calls the external certificate API and updates local certificate state
@@ -1264,6 +1274,7 @@ end
 - `Api::V1::SkillProfilesController` — `GET /skill_profile` returns current user's skill data and overall level
 - `Api::V1::CertificatesController` — `GET /courses/:id/certificate` (issue or retrieve); `GET /certificates/verify/:uid` (public verification)
 - `Api::V1::AdaptiveController` — `GET /lessons/:id/adaptive` returns difficulty recommendation for the next lesson
+- `Api::V1::Admin::VouchersController` — `GET /admin/vouchers`, `POST /admin/vouchers`; students apply voucher code when calling enrollment endpoint
 
 **Skill Data Schema (JSONB):**
 ```json
@@ -1283,7 +1294,7 @@ end
 
 **Gems:** HTTP client for external certificate API (for example `faraday`); `rqrcode` remains optional only if linking to a verification URL via QR code
 
-**Seeds:** Issue certificates for students who completed courses. Create skill profiles with varied data. Generate sample difficulty adjustments.
+**Seeds:** Issue certificates for students who completed courses. Create skill profiles with varied data. Generate sample difficulty adjustments. Seed at least one admin-created course voucher.
 
 **RSpec Tests:**
 
@@ -1291,6 +1302,8 @@ end
 - `skill_profile_spec.rb` — validates uniqueness of `user_id`, `belongs_to :user`, `level_for(topic)` reads from JSONB, `update_skill(topic, delta)` correctly modifies JSONB, `overall_level` enum
 - `certificate_spec.rb` — validates uniqueness of `[user_id, course_id]`, generates `certificate_uid` on create (UUID format), validates `status` enum, `belongs_to :user`, `belongs_to :course`, stores `provider_certificate_id` when issued
 - `difficulty_adjustment_spec.rb` — `belongs_to :user`, `belongs_to :lesson`
+- `voucher_spec.rb` — validates code normalization and redeemability rules; `belongs_to :course`, `belongs_to :created_by`
+- `voucher_redemption_spec.rb` — `belongs_to :voucher`, `belongs_to :user`, `belongs_to :enrollment`; prevents duplicate redemption by the same student
 
 *Service Specs:*
 - `adaptive/difficulty_engine_spec.rb` — recommends harder content when accuracy > 90%, recommends easier content when accuracy < 50% over 5+ questions, stores adjustment in `difficulty_adjustments`, returns current recommendation, handles student with no answer history
@@ -1298,6 +1311,9 @@ end
 - `certificates/issuer_spec.rb` — issues certificate when course is 100% complete, rejects when course not fully complete, assigns unique `certificate_uid`, creates `pending` certificate state before provider call, persists provider response fields, does not issue duplicate certificate for same user+course, marks certificate failed on provider error
 - `certificates/verifier_spec.rb` — returns certificate details for valid `uid`, returns 404 for invalid `uid`, works without authentication (public endpoint)
 - `certificates/provider_client_spec.rb` — sends correctly shaped request to the external certificate API, handles success, timeout, and provider error responses, normalizes provider payload into local attributes
+- `admin/user_provisioner_spec.rb` — super admin creates admins, admin creates teachers, invalid role escalations are rejected
+- `admin/voucher_manager_spec.rb` — creates course-scoped vouchers and lists them for admin surfaces
+- `enrollments/voucher_redeemer_spec.rb` — valid voucher marks enrollment paid, invalid or exhausted voucher is rejected
 
 *Job Specs:*
 - `certificates/issue_certificate_job_spec.rb` — calls the external provider client, updates certificate to `issued` on success, updates certificate to `failed` on provider failure, retries transient errors only
@@ -1307,6 +1323,8 @@ end
 - `skill_profiles_spec.rb` — `GET /skill_profile` returns skill data and overall level for current user, returns 401 unauthenticated
 - `certificates_spec.rb` — `GET /courses/:id/certificate` triggers certificate issuance for completed course, returns 422 for incomplete course, `GET /certificates/verify/:uid` returns certificate details and external verification URL publicly, returns 404 for invalid uid
 - `adaptive_spec.rb` — `GET /lessons/:id/adaptive` returns difficulty recommendation, recommendation changes based on student performance
+- `admin/users_spec.rb` — super admin creates principals, principals create teachers, admin listing is scoped to managed teachers
+- `admin/vouchers_spec.rb` — admins create/list vouchers; students redeem voucher codes during enrollment
 
 *Factories:*
 - `skill_profiles.rb` — associated user, sample `skill_data` JSONB

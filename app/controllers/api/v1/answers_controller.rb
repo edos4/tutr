@@ -9,7 +9,8 @@ module Api
 
       def create
         result, selected_choice = evaluate_answer
-        record_answer!(result, selected_choice)
+        answer = record_answer!(result, selected_choice)
+        update_skill_profile!(answer)
         track_weakness!(result)
         update_progress!(result)
 
@@ -61,6 +62,15 @@ module Api
           is_correct: result.fetch(:correct),
           answered_at: Time.current
         )
+      end
+
+      def update_skill_profile!(answer)
+        Adaptive::SkillAssessor.new(
+          user: current_user,
+          question: @question,
+          correct: answer.is_correct,
+          answered_at: answer.answered_at
+        ).call
       end
 
       def update_progress!(result)
