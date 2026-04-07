@@ -1,23 +1,27 @@
 module Admin
   class CourseAnalytics
+    CACHE_TTL = 15.minutes
+
     def initialize(course:)
       @course = course
     end
 
     def call
-      {
-        course: {
-          id: @course.id,
-          title: @course.title
-        },
-        enrollment_count: enrollments.count,
-        completion_rate: completion_rate,
-        average_days_to_complete: average_days_to_complete,
-        behind_schedule_count: enrollments.count(&:behind_schedule),
-        lesson_drop_off: lesson_drop_off,
-        weakness_hotspots: weakness_hotspots,
-        ai_usage: ai_usage
-      }
+      Rails.cache.fetch(cache_key, expires_in: CACHE_TTL) do
+        {
+          course: {
+            id: @course.id,
+            title: @course.title
+          },
+          enrollment_count: enrollments.count,
+          completion_rate: completion_rate,
+          average_days_to_complete: average_days_to_complete,
+          behind_schedule_count: enrollments.count(&:behind_schedule),
+          lesson_drop_off: lesson_drop_off,
+          weakness_hotspots: weakness_hotspots,
+          ai_usage: ai_usage
+        }
+      end
     end
 
     def summary
@@ -40,22 +44,30 @@ module Admin
     private
 
     def enrollments
-      @enrollments ||= @course.enrollments.includes(:user).to_a
+      @enrollments ||= @course.enrollments.to_a
     end
 
     def lesson_progresses
-      @lesson_progresses ||= LessonProgress.includes(:user, :lesson).where(lesson_id: lesson_ids).to_a
+      @lesson_progresses ||= LessonProgress.where(lesson_id: lesson_ids).to_a
     end
 
     def lesson_ids
-      @lesson_ids ||= @course.lessons.pluck(:id)
+      @lesson_ids ||= course_lessons.map(&:id)
+    end
+
+    def course_lessons
+      @course_lessons ||= @course.lessons.includes(:questions).order(:position, :id).to_a
+    end
+
+    def progresses_by_user_id
+      @progresses_by_user_id ||= lesson_progresses.group_by(&:user_id)
     end
 
     def completion_rate
       return 0.0 if enrollments.empty?
 
       completed_users = enrollments.count do |enrollment|
-        Progress::CompletionCalculator.new(user: enrollment.user, course: @course).call == 100
+        completion_percentage_for(enrollment.user_id) == 100
       end
 
       ((completed_users.to_f / enrollments.count) * 100).round(1)
@@ -63,9 +75,9 @@ module Admin
 
     def average_days_to_complete
       completed_days = enrollments.filter_map do |enrollment|
-        next unless Progress::CompletionCalculator.new(user: enrollment.user, course: @course).call == 100
+        next unless completion_percentage_for(enrollment.user_id) == 100
 
-        latest_completion = lesson_progresses.select { |progress| progress.user_id == enrollment.user_id && progress.completed_at.present? }.max_by(&:completed_at)&.completed_at
+        latest_completion = progresses_by_user_id.fetch(enrollment.user_id, []).select { |progress| progress.completed_at.present? }.max_by(&:completed_at)&.completed_at
         next if latest_completion.nil?
 
         (latest_completion.to_date - enrollment.enrolled_at.to_date).to_i
@@ -77,8 +89,7 @@ module Admin
     end
 
     def lesson_drop_off
-      lessons = @course.lessons.order(:position)
-      lessons.map do |lesson|
+      course_lessons.map do |lesson|
         progresses = lesson_progresses.select { |progress| progress.lesson_id == lesson.id }
         started = progresses.count { |progress| !progress.not_started? }
         completed = progresses.count(&:completed?)
@@ -95,7 +106,9 @@ module Admin
     end
 
     def weakness_hotspots
-      topics = @course.lessons.includes(:questions).flat_map { |lesson| lesson.questions.map(&:topic) }.uniq
+      topics = course_lessons.flat_map { |lesson| lesson.questions.map(&:topic) }.uniq
+      return [] if topics.empty?
+
       StudentWeakness.where(topic: topics)
                      .group(:topic)
                      .sum(:error_count)
@@ -106,12 +119,33 @@ module Admin
     end
 
     def ai_usage
-      topics = @course.lessons.includes(:questions).flat_map { |lesson| lesson.questions.map(&:topic) }.uniq
+      topics = course_lessons.flat_map { |lesson| lesson.questions.map(&:topic) }.uniq
+      ai_contents = AiContent.where(content_type: %i[curriculum remediation])
+      ai_contents = ai_contents.where(
+        "cache_key LIKE :curriculum_key OR metadata ->> 'topic' IN (:topics)",
+        curriculum_key: "curriculum:course:#{@course.id}:%",
+        topics: topics.presence || ['__none__']
+      )
+
       {
-        curriculum_generations: AiContent.where(content_type: :curriculum).where('cache_key LIKE ?', "curriculum:course:#{@course.id}:%").count,
-        remediations_triggered: AiContent.where(content_type: :remediation).select { |content| topics.include?(content.metadata['topic'] || content.metadata[:topic]) }.count,
+        curriculum_generations: ai_contents.count { |content| content.curriculum? },
+        remediations_triggered: ai_contents.count { |content| content.remediation? && topics.include?(content.metadata['topic'] || content.metadata[:topic]) },
         tutor_interactions: defined?(AiTutorLog) && AiTutorLog.table_exists? ? AiTutorLog.where(lesson_id: lesson_ids).count : 0
       }
+    end
+
+    def completion_percentage_for(user_id)
+      progresses = progresses_by_user_id.fetch(user_id, [])
+      skipped_ids = progresses.select(&:skipped?).map(&:lesson_id)
+      denominator = lesson_ids - skipped_ids
+      return 0 if denominator.empty?
+
+      completed_count = progresses.count { |progress| progress.completed? && denominator.include?(progress.lesson_id) }
+      ((completed_count.to_f / denominator.size) * 100).round
+    end
+
+    def cache_key
+      "analytics:course:#{@course.id}"
     end
   end
 end

@@ -1,18 +1,22 @@
 module Dashboard
   class StudentDashboardBuilder
+    CACHE_TTL = 5.minutes
+
     def initialize(user:)
       @user = user
     end
 
     def call
-      preload_collections
+      Rails.cache.fetch(cache_key, expires_in: CACHE_TTL) do
+        preload_collections
 
-      {
-        user: user_payload,
-        enrollments: enrollment_payloads,
-        weaknesses: weakness_payloads,
-        recent_activity: Dashboard::RecentActivityFeed.new(user: @user, lesson_progresses: @lesson_progresses, answers: @answers).call
-      }
+        {
+          user: user_payload,
+          enrollments: enrollment_payloads,
+          weaknesses: weakness_payloads,
+          recent_activity: Dashboard::RecentActivityFeed.new(user: @user, lesson_progresses: @lesson_progresses, answers: @answers).call
+        }
+      end
     end
 
     private
@@ -123,6 +127,10 @@ module Dashboard
       pace = completed_count.to_f / elapsed_days
       projected_days = pace.positive? ? (remaining_count / pace).ceil : remaining_count
       Date.current + projected_days
+    end
+
+    def cache_key
+      "dashboard:user:#{@user.id}"
     end
   end
 end

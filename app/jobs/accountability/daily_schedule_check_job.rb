@@ -1,6 +1,6 @@
 module Accountability
   class DailyScheduleCheckJob < ApplicationJob
-    queue_as :default
+    queue_as :low
 
     def perform
       Enrollment.active_only.find_each do |enrollment|

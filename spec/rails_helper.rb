@@ -77,6 +77,7 @@ RSpec.configure do |config|
 
   config.before do
     DatabaseCleaner.strategy = :transaction
+    Rails.cache.clear
     clear_enqueued_jobs
     clear_performed_jobs
   end

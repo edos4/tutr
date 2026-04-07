@@ -12,18 +12,30 @@ module Ai
     end
 
     def call
-      used = AiTutorLog.for_month(@now).where(user: @user).count
-      limit = LIMITS.fetch(@user.plan)
-      return { allowed: true, used: used, limit: 'unlimited', remaining: 'unlimited', resets_at: resets_at.to_date } if limit.nil?
+      Rails.cache.fetch(self.class.cache_key_for(user: @user, now: @now), expires_in: 1.hour) do
+        used = AiTutorLog.for_month(@now).where(user: @user).count
+        limit = LIMITS.fetch(@user.plan)
+        if limit.nil?
+          { allowed: true, used: used, limit: 'unlimited', remaining: 'unlimited', resets_at: resets_at.to_date }
+        else
+          remaining = [limit - used, 0].max
+          {
+            allowed: used < limit,
+            used: used,
+            limit: limit,
+            remaining: remaining,
+            resets_at: resets_at.to_date
+          }
+        end
+      end
+    end
 
-      remaining = [limit - used, 0].max
-      {
-        allowed: used < limit,
-        used: used,
-        limit: limit,
-        remaining: remaining,
-        resets_at: resets_at.to_date
-      }
+    def self.cache_key_for(user:, now: Time.current)
+      "tutor-rate-limit:user:#{user.id}:month:#{now.strftime('%Y-%m')}"
+    end
+
+    def self.clear_cache!(user:, now: Time.current)
+      Rails.cache.delete(cache_key_for(user: user, now: now))
     end
 
     private

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_07_154000) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_07_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -51,6 +51,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_154000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["lesson_id"], name: "index_ai_tutor_logs_on_lesson_id"
+    t.index ["user_id", "created_at"], name: "index_ai_tutor_logs_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_ai_tutor_logs_on_user_id"
   end
 
@@ -112,6 +113,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_154000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "generation_status", default: 0, null: false
+    t.integer "enrollments_count", default: 0, null: false
     t.index ["created_by_id"], name: "index_courses_on_created_by_id"
     t.index ["difficulty"], name: "index_courses_on_difficulty"
     t.index ["generation_status"], name: "index_courses_on_generation_status"
@@ -131,6 +133,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_154000) do
     t.boolean "behind_schedule", default: false, null: false
     t.index ["course_id"], name: "index_enrollments_on_course_id"
     t.index ["user_id", "course_id"], name: "index_enrollments_on_user_id_and_course_id", unique: true
+    t.index ["user_id", "status"], name: "index_enrollments_on_user_id_and_status"
     t.index ["user_id"], name: "index_enrollments_on_user_id"
   end
 
@@ -145,6 +148,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_154000) do
     t.datetime "updated_at", null: false
     t.index ["lesson_id"], name: "index_lesson_progresses_on_lesson_id"
     t.index ["user_id", "lesson_id"], name: "index_lesson_progresses_on_user_id_and_lesson_id", unique: true
+    t.index ["user_id", "status"], name: "index_lesson_progresses_on_user_id_and_status"
     t.index ["user_id"], name: "index_lesson_progresses_on_user_id"
   end
 
@@ -157,6 +161,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_154000) do
     t.integer "due_offset_days"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "questions_count", default: 0, null: false
     t.index ["module_id", "position"], name: "index_lessons_on_module_id_and_position", unique: true
     t.index ["module_id"], name: "index_lessons_on_module_id"
   end
@@ -191,6 +196,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_154000) do
     t.datetime "last_triggered_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["user_id", "error_count"], name: "index_student_weaknesses_on_user_id_and_error_count"
     t.index ["user_id", "topic"], name: "index_student_weaknesses_on_user_id_and_topic", unique: true
     t.index ["user_id"], name: "index_student_weaknesses_on_user_id"
   end

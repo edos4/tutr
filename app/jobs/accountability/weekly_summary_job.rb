@@ -1,6 +1,6 @@
 module Accountability
   class WeeklySummaryJob < ApplicationJob
-    queue_as :default
+    queue_as :low
 
     def perform
       Course.includes(:enrollments, :lessons).find_each do |course|

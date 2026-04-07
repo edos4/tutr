@@ -1,7 +1,7 @@
 class Question < ApplicationRecord
   enum :question_type, { mcq: 0, code_output: 1 }, validate: true
 
-  belongs_to :lesson, inverse_of: :questions
+  belongs_to :lesson, inverse_of: :questions, counter_cache: true
   has_many :choices, dependent: :destroy, inverse_of: :question
   has_many :answers, dependent: :destroy, inverse_of: :question
 

@@ -14,6 +14,7 @@ module Api
           prompt: tutor_params.fetch(:prompt),
           status: :pending
         )
+        Ai::TutorRateLimiter.clear_cache!(user: current_user)
 
         Ai::TutorResponseJob.perform_later(log.id)
 

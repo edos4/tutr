@@ -31,6 +31,7 @@ module Ai
         completed_at: Time.current
       )
       @user.increment!(:ai_credits_used)
+      Ai::TutorRateLimiter.clear_cache!(user: @user)
       tutor_log
     rescue Ai::Client::RequestFailedError, Ai::ModelResolver::MissingActiveModelError => error
       @log&.update!(status: :failed, completed_at: Time.current)

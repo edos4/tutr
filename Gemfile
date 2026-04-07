@@ -16,6 +16,7 @@ gem "faraday", "~> 2.12"
 gem "rack-cors", "~> 2.0"
 gem "redis", "~> 5.3"
 gem "sidekiq", "~> 7.3"
+gem "sidekiq-unique-jobs", "~> 8.0"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
@@ -27,6 +28,7 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 gem "bootsnap", require: false
 
 group :development, :test do
+  gem "bullet", "~> 8.0"
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
   gem "database_cleaner-active_record", "~> 2.2"
@@ -39,6 +41,7 @@ group :development, :test do
 end
 
 group :development do
+  gem "rack-mini-profiler", "~> 4.0"
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 end
