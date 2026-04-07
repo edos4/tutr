@@ -9,6 +9,10 @@ Rails.application.routes.draw do
       post "auth/login", to: "auth#login"
       delete "auth/logout", to: "auth#logout"
       get 'dashboard', to: 'dashboard#show'
+      post 'tutor/ask', to: 'tutor#create'
+      get 'tutor/logs/:id', to: 'tutor#show'
+      get 'tutor/usage', to: 'tutor#usage'
+      get 'tutor/history', to: 'tutor#history'
 
       namespace :admin do
         get 'dashboard', to: 'dashboard#show'

@@ -540,6 +540,28 @@ published_courses = Course.where(published: true).includes(course_modules: :less
 	streak = Streak.find_or_initialize_by(user: student)
 	streak.update!(current_streak: (index % 6) + 1, longest_streak: (index % 8) + 2, last_activity_date: Date.current - (index % 3))
 end
+
+tutor_seed_users = User.where(role: :student).limit(5)
+tutor_seed_users.each_with_index do |student, index|
+	lesson = Lesson.order(:id).offset(index).first
+	next if lesson.nil?
+
+	completed_log = AiTutorLog.find_or_initialize_by(user: student, lesson: lesson, prompt: "How should I think about #{lesson.title}?")
+	completed_log.update!(
+		response: "Focus on the core outcome, identify the moving parts, and verify your assumptions with a small experiment.",
+		tokens_used: 42,
+		status: :completed,
+		completed_at: Time.current - index.hours
+	)
+
+	pending_log = AiTutorLog.find_or_initialize_by(user: student, lesson: lesson, prompt: "What should I review next for #{lesson.title}?")
+	pending_log.update!(
+		response: nil,
+		tokens_used: nil,
+		status: :pending,
+		completed_at: nil
+	)
+end
 # This file should ensure the existence of records required to run the application in every environment (production,
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_07_150001) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_07_154000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -38,6 +38,20 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_150001) do
     t.datetime "updated_at", null: false
     t.index ["environment"], name: "index_ai_model_settings_on_active_environment", unique: true, where: "(active = true)"
     t.index ["updated_by_id"], name: "index_ai_model_settings_on_updated_by_id"
+  end
+
+  create_table "ai_tutor_logs", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "lesson_id"
+    t.text "prompt", null: false
+    t.text "response"
+    t.integer "tokens_used"
+    t.integer "status", default: 0, null: false
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lesson_id"], name: "index_ai_tutor_logs_on_lesson_id"
+    t.index ["user_id"], name: "index_ai_tutor_logs_on_user_id"
   end
 
   create_table "answers", force: :cascade do |t|
@@ -200,6 +214,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_150001) do
   end
 
   add_foreign_key "ai_model_settings", "users", column: "updated_by_id"
+  add_foreign_key "ai_tutor_logs", "lessons"
+  add_foreign_key "ai_tutor_logs", "users"
   add_foreign_key "answers", "choices"
   add_foreign_key "answers", "questions"
   add_foreign_key "answers", "users"

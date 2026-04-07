@@ -3,6 +3,7 @@ class Lesson < ApplicationRecord
   has_many :questions, -> { order(:position, :id) }, dependent: :destroy, inverse_of: :lesson
   has_many :coding_questions, dependent: :destroy, inverse_of: :lesson
   has_many :lesson_progresses, dependent: :destroy, inverse_of: :lesson
+  has_many :ai_tutor_logs, dependent: :nullify, inverse_of: :lesson
 
   validates :title, presence: true
   validates :position, presence: true, numericality: { only_integer: true, greater_than: 0 }, uniqueness: { scope: :module_id }

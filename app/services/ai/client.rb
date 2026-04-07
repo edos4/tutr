@@ -10,11 +10,25 @@ module Ai
     end
 
     def generate_curriculum(prompt:, model_setting:)
+      generate_content(
+        prompt: prompt,
+        model_setting: model_setting,
+        system_prompt: SYSTEM_PROMPT,
+        json_response: true
+      )
+    end
+
+    def generate_content(prompt:, model_setting:, system_prompt:, json_response: false)
       attempt = 0
 
       begin
         attempt += 1
-        response = dispatch_request(prompt: prompt, model_setting: model_setting)
+        response = dispatch_request(
+          prompt: prompt,
+          model_setting: model_setting,
+          system_prompt: system_prompt,
+          json_response: json_response
+        )
 
         raise RequestFailedError, "AI request failed with status #{response.status}" if response.status.to_i >= 500
         raise RequestFailedError, "AI request failed with status #{response.status}" unless response.success?
@@ -35,14 +49,14 @@ module Ai
 
     private
 
-    def dispatch_request(prompt:, model_setting:)
+    def dispatch_request(prompt:, model_setting:, system_prompt:, json_response:)
       connection = @connection_builder.call(model_setting)
 
       case model_setting.provider.to_sym
       when :openai
-        connection.post('/v1/chat/completions', openai_payload(prompt, model_setting))
+        connection.post('/v1/chat/completions', openai_payload(prompt, model_setting, system_prompt: system_prompt, json_response: json_response))
       when :ollama
-        connection.post('/api/generate', ollama_payload(prompt, model_setting))
+        connection.post('/api/generate', ollama_payload(prompt, model_setting, system_prompt: system_prompt, json_response: json_response))
       else
         raise RequestFailedError, "Unsupported provider: #{model_setting.provider}"
       end
@@ -91,24 +105,28 @@ module Ai
       headers.merge('Authorization' => "Bearer #{ENV.fetch('OPENAI_API_KEY', 'test-openai-key')}")
     end
 
-    def openai_payload(prompt, model_setting)
-      {
+    def openai_payload(prompt, model_setting, system_prompt:, json_response:)
+      payload = {
         model: model_setting.model_name,
-        response_format: { type: 'json_object' },
         messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'system', content: system_prompt },
           { role: 'user', content: prompt }
         ]
       }
+
+      payload[:response_format] = { type: 'json_object' } if json_response
+      payload
     end
 
-    def ollama_payload(prompt, model_setting)
-      {
+    def ollama_payload(prompt, model_setting, system_prompt:, json_response:)
+      payload = {
         model: model_setting.model_name,
-        prompt: [SYSTEM_PROMPT, prompt].join("\n\n"),
-        format: 'json',
+        prompt: [system_prompt, prompt].join("\n\n"),
         stream: false
       }
+
+      payload[:format] = 'json' if json_response
+      payload
     end
   end
 end
