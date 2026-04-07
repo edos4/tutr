@@ -10,6 +10,15 @@ Rails.application.routes.draw do
       delete "auth/logout", to: "auth#logout"
       get 'dashboard', to: 'dashboard#show'
 
+      namespace :admin do
+        get 'dashboard', to: 'dashboard#show'
+        get 'courses/:id/analytics', to: 'courses#show'
+        get 'students/:id/details', to: 'students#show'
+        resources :ai_model_settings, only: :index do
+          patch :activate, on: :member
+        end
+      end
+
       resources :courses do
         post :generate, on: :member
         post :enroll, to: 'enrollments#create', on: :member
@@ -45,4 +54,8 @@ Rails.application.routes.draw do
 
   get 'dashboard', to: 'dashboard#show'
   patch 'dashboard/theme', to: 'dashboard#update_theme'
+  namespace :admin do
+    get 'dashboard', to: 'dashboard#show'
+    resources :ai_model_settings, only: :index
+  end
 end

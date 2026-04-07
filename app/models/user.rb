@@ -33,8 +33,18 @@ class User < ApplicationRecord
     teacher? || admin? || super_admin?
   end
 
+  def admin_level?
+    admin? || super_admin?
+  end
+
   def can_manage_course?(course)
     return true if admin? || super_admin?
+
+    teacher? && course.created_by_id == id
+  end
+
+  def can_view_course_analytics?(course)
+    return true if admin_level?
 
     teacher? && course.created_by_id == id
   end

@@ -1,0 +1,41 @@
+<section class="dashboard-shell min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(245,158,11,0.16),_transparent_28%),linear-gradient(180deg,_#020617_0%,_#111827_52%,_#0f172a_100%)] px-4 py-8 text-slate-100 light-theme:bg-[radial-gradient(circle_at_top_left,_rgba(245,158,11,0.12),_transparent_28%),linear-gradient(180deg,_#fff7ed_0%,_#ffedd5_100%)] light-theme:text-slate-900" data-testid="admin-settings-shell" data-theme="<%= @resolved_theme %>">
+  <div class="mx-auto max-w-6xl space-y-6">
+    <header class="rounded-3xl border border-white/10 bg-slate-950/60 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.35em] text-amber-300 light-theme:text-amber-700">Operational Control</p>
+          <h1 class="mt-2 text-3xl font-black tracking-tight">AI Model Settings</h1>
+        </div>
+        <form action="/dashboard/theme" method="post" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 light-theme:border-slate-300 light-theme:bg-white">
+          <input type="hidden" name="_method" value="patch">
+          <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+          <button type="submit" name="theme" value="light" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'light' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Light</button>
+          <button type="submit" name="theme" value="dark" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'dark' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Dark</button>
+        </form>
+      </div>
+    </header>
+
+    <div class="overflow-hidden rounded-3xl border border-white/10 bg-slate-900/70 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
+      <table class="min-w-full text-left text-sm">
+        <thead class="bg-white/5 text-slate-300 light-theme:bg-slate-100 light-theme:text-slate-700">
+          <tr>
+            <th class="px-4 py-3 font-semibold">Environment</th>
+            <th class="px-4 py-3 font-semibold">Provider</th>
+            <th class="px-4 py-3 font-semibold">Model</th>
+            <th class="px-4 py-3 font-semibold">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @settings.each do |setting| %>
+            <tr class="border-t border-white/10 light-theme:border-slate-200">
+              <td class="px-4 py-3"><%= setting[:environment] %></td>
+              <td class="px-4 py-3"><%= setting[:provider] %></td>
+              <td class="px-4 py-3"><%= setting[:model_name] %></td>
+              <td class="px-4 py-3"><%= setting[:active] ? 'active' : 'inactive' %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

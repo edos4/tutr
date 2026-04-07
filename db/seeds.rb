@@ -482,6 +482,64 @@ create_or_update_streak.call(user: users[:student_two], current_streak: 2, longe
 
 Accountability::ScheduleChecker.new(user: enrollment_one.user, course: enrollment_one.course).call
 Accountability::ScheduleChecker.new(user: enrollment_two.user, course: enrollment_two.course).call
+
+published_courses = Course.where(published: true).includes(course_modules: :lessons).order(:id)
+
+20.times do |index|
+	student = User.find_or_initialize_by(email: "analytics_student_#{index + 1}@tutr.test")
+	student.update!(
+		password: password,
+		password_confirmation: password,
+		role: :student,
+		plan: index % 3 == 0 ? :pro : :free,
+		theme_preference: index.even? ? :light : :dark,
+		ai_credits_used: index % 5
+	)
+
+	published_courses.each_with_index do |course, course_index|
+		enrollment = Enrollment.find_or_initialize_by(user: student, course: course)
+		enrollment.update!(
+			goal: course.target_goal,
+			enrolled_at: (10 + index + course_index).days.ago,
+			status: case index % 4
+				when 0 then :active
+				when 1 then :completed
+				when 2 then :paused
+				else :dropped
+				end,
+			paid: student.pro? || index.odd?,
+			behind_schedule: false
+		)
+
+		Progress::Initializer.new(enrollment: enrollment).call
+
+		course.lessons.each_with_index do |lesson, lesson_index|
+			progress = LessonProgress.find_or_initialize_by(user: student, lesson: lesson)
+			progress.status = if lesson_index < 2
+				:completed
+			elsif lesson_index == 2 && index.even?
+				:in_progress
+			elsif lesson_index == 3 && index % 5 == 0
+				:skipped
+			else
+				:not_started
+			end
+			progress.started_at = progress.status == 'not_started' ? nil : enrollment.enrolled_at + lesson_index.days
+			progress.completed_at = progress.completed? ? enrollment.enrolled_at + (lesson_index + 1).days : nil
+			progress.due_at = Accountability::DeadlineCalculator.new(enrollment: enrollment, lesson: lesson).call
+			progress.save!
+		end
+
+		Accountability::ScheduleChecker.new(user: student, course: course).call if enrollment.active? || enrollment.completed?
+	end
+
+	weakness_topic = index.even? ? 'Active Record Associations' : 'Routing Basics'
+	weakness = StudentWeakness.find_or_initialize_by(user: student, topic: weakness_topic)
+	weakness.update!(error_count: (index % 4) + 1, last_triggered_at: (index + 1).hours.ago)
+
+	streak = Streak.find_or_initialize_by(user: student)
+	streak.update!(current_streak: (index % 6) + 1, longest_streak: (index % 8) + 2, last_activity_date: Date.current - (index % 3))
+end
 # This file should ensure the existence of records required to run the application in every environment (production,
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
