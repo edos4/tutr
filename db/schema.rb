@@ -10,9 +10,35 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_07_112001) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_07_122002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "ai_contents", force: :cascade do |t|
+    t.string "cache_key", null: false
+    t.integer "content_type", null: false
+    t.text "body", null: false
+    t.datetime "generated_at"
+    t.string "model_used"
+    t.integer "tokens_used"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cache_key"], name: "index_ai_contents_on_cache_key", unique: true
+  end
+
+  create_table "ai_model_settings", force: :cascade do |t|
+    t.integer "provider", null: false
+    t.string "model_name", null: false
+    t.string "base_url"
+    t.boolean "active", default: false, null: false
+    t.integer "environment", null: false
+    t.bigint "updated_by_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["environment"], name: "index_ai_model_settings_on_active_environment", unique: true, where: "(active = true)"
+    t.index ["updated_by_id"], name: "index_ai_model_settings_on_updated_by_id"
+  end
 
   create_table "course_modules", force: :cascade do |t|
     t.bigint "course_id", null: false
@@ -36,8 +62,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_112001) do
     t.bigint "created_by_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "generation_status", default: 0, null: false
     t.index ["created_by_id"], name: "index_courses_on_created_by_id"
     t.index ["difficulty"], name: "index_courses_on_difficulty"
+    t.index ["generation_status"], name: "index_courses_on_generation_status"
     t.index ["published"], name: "index_courses_on_published"
     t.index ["target_goal"], name: "index_courses_on_target_goal"
   end
@@ -73,6 +101,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_112001) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "ai_model_settings", "users", column: "updated_by_id"
   add_foreign_key "course_modules", "courses"
   add_foreign_key "courses", "users", column: "created_by_id"
   add_foreign_key "lessons", "course_modules", column: "module_id"

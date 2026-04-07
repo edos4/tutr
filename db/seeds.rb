@@ -50,6 +50,48 @@ users[:student_two].update!(password: password, password_confirmation: password,
 	course.update!(attributes.except(:creator).merge(created_by_id: attributes[:creator].id))
 end
 
+ai_settings = [
+	{
+		provider: :ollama,
+		model_name: ENV.fetch("OLLAMA_MODEL", "gemma4:e4b"),
+		base_url: ENV.fetch("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
+		active: true,
+		environment: :development,
+		updated_by: users[:super_admin]
+	},
+	{
+		provider: :openai,
+		model_name: ENV.fetch("OPENAI_MODEL", "gpt-4o"),
+		base_url: ENV.fetch("OPENAI_BASE_URL", "https://api.openai.com"),
+		active: true,
+		environment: :production,
+		updated_by: users[:super_admin]
+	}
+]
+
+ai_settings.each do |attributes|
+	setting = AiModelSetting.find_or_initialize_by(environment: AiModelSetting.environments.fetch(attributes[:environment].to_s), provider: AiModelSetting.providers.fetch(attributes[:provider].to_s))
+	setting.update!(
+		model_name: attributes[:model_name],
+		base_url: attributes[:base_url],
+		active: attributes[:active],
+		updated_by: attributes[:updated_by]
+	)
+end
+
+fixture_path = Rails.root.join("spec/fixtures/ai_responses/curriculum_response.json")
+if fixture_path.exist?
+	first_course = Course.find_by!(title: "Build and Launch a Rails SaaS in 30 Days")
+	AiContent.find_or_create_by!(cache_key: "curriculum:course:#{first_course.id}:v1") do |record|
+		record.content_type = :curriculum
+		record.body = fixture_path.read
+		record.generated_at = Time.current
+		record.model_used = ENV.fetch("OLLAMA_MODEL", "gemma4:e4b")
+		record.tokens_used = 512
+		record.metadata = { seeded: true }
+	end
+end
+
 curricula = {
 	"Build and Launch a Rails SaaS in 30 Days" => [
 		{

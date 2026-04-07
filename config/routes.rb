@@ -10,6 +10,8 @@ Rails.application.routes.draw do
       delete "auth/logout", to: "auth#logout"
 
       resources :courses do
+        post :generate, on: :member
+
         resources :course_modules, path: :modules, as: :modules do
           patch :reorder, on: :collection
 

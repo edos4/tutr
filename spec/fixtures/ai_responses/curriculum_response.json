@@ -1,0 +1,42 @@
+{
+  "modules": [
+    {
+      "title": "Outcome Mapping",
+      "description": "Define the transformation, delivery path, and proof points.",
+      "position": 1,
+      "lessons": [
+        {
+          "title": "Clarify the promised result",
+          "body": "State the concrete result the learner will own when the course is complete.",
+          "position": 1,
+          "due_offset_days": 1
+        },
+        {
+          "title": "Choose the critical milestones",
+          "body": "Break the outcome into milestones that can be shipped and verified.",
+          "position": 2,
+          "due_offset_days": 2
+        }
+      ]
+    },
+    {
+      "title": "Delivery Loop",
+      "description": "Turn the promised result into execution steps and feedback loops.",
+      "position": 2,
+      "lessons": [
+        {
+          "title": "Implement the first deliverable",
+          "body": "Build the smallest piece of the outcome that creates visible progress.",
+          "position": 1,
+          "due_offset_days": 3
+        },
+        {
+          "title": "Measure and refine",
+          "body": "Inspect the result, capture blockers, and refine the next iteration.",
+          "position": 2,
+          "due_offset_days": 4
+        }
+      ]
+    }
+  ]
+}

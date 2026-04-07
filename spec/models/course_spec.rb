@@ -10,6 +10,7 @@ RSpec.describe Course, type: :model do
   it { is_expected.to validate_numericality_of(:duration_days).only_integer.is_greater_than(0) }
   it { is_expected.to define_enum_for(:target_goal).with_values(build_saas: 0, get_job: 1, earn_income: 2).backed_by_column_of_type(:integer) }
   it { is_expected.to define_enum_for(:difficulty).with_values(beginner: 0, intermediate: 1, advanced: 2).backed_by_column_of_type(:integer) }
+  it { is_expected.to define_enum_for(:generation_status).with_values(pending: 0, generating: 1, completed: 2, failed: 3).backed_by_column_of_type(:integer) }
 
   describe '.published' do
     it 'returns only published courses' do

@@ -2,7 +2,7 @@ module Api
   module V1
     class CoursesController < ApplicationController
       before_action :authenticate_user!, except: %i[index show]
-      before_action :set_course, only: %i[show update destroy]
+      before_action :set_course, only: %i[show update destroy generate]
 
       def index
         render json: { courses: Course.published.order(:id).map { |course| course_payload(course) } }
@@ -39,6 +39,21 @@ module Api
         head :no_content
       end
 
+      def generate
+        unless current_user.can_manage_course?(@course)
+          return render_forbidden('You are not authorized to generate curriculum for this course')
+        end
+
+        @course.update!(generation_status: :pending)
+        Ai::GenerateCurriculumJob.perform_later(@course.id)
+
+        render json: {
+          course_id: @course.id,
+          generation_status: @course.generation_status,
+          job_status: 'queued'
+        }, status: :accepted
+      end
+
       private
 
       def set_course
@@ -58,7 +73,8 @@ module Api
           target_goal: course.target_goal,
           difficulty: course.difficulty,
           duration_days: course.duration_days,
-          published: course.published
+          published: course.published,
+          generation_status: course.generation_status
         }
 
         if include_creator

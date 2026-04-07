@@ -68,6 +68,7 @@ RSpec.configure do |config|
   # To enable this behaviour uncomment the line below.
   config.infer_spec_type_from_file_location!
   config.include FactoryBot::Syntax::Methods
+  config.include ActiveJob::TestHelper
   config.include AuthHelpers, type: :request
 
   config.before(:suite) do
@@ -76,6 +77,8 @@ RSpec.configure do |config|
 
   config.before do
     DatabaseCleaner.strategy = :transaction
+    clear_enqueued_jobs
+    clear_performed_jobs
   end
 
   config.around do |example|

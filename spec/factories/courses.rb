@@ -8,6 +8,7 @@ FactoryBot.define do
     difficulty { Course.difficulties.keys.sample }
     duration_days { rand(14..60) }
     published { false }
+    generation_status { :pending }
 
     trait :published do
       published { true }
