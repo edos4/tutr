@@ -404,6 +404,17 @@ progress_updates.each do |config|
 		progress.save!
 	end
 end
+
+weakness_configs = [
+	{ user: users[:student_one], topic: 'Active Record Associations', error_count: 3, last_triggered_at: 2.hours.ago },
+	{ user: users[:student_one], topic: 'Routing Basics', error_count: 1, last_triggered_at: 1.day.ago },
+	{ user: users[:student_two], topic: 'Ruby Enumerables', error_count: 2, last_triggered_at: 3.hours.ago }
+]
+
+weakness_configs.each do |config|
+	weakness = StudentWeakness.find_or_initialize_by(user: config[:user], topic: config[:topic])
+	weakness.update!(error_count: config[:error_count], last_triggered_at: config[:last_triggered_at])
+end
 # This file should ensure the existence of records required to run the application in every environment (production,
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).

@@ -10,6 +10,7 @@ module Api
       def create
         result, selected_choice = evaluate_answer
         record_answer!(result, selected_choice)
+        track_weakness!(result)
         update_progress!(result)
 
         render json: result, status: :ok
@@ -72,6 +73,20 @@ module Api
         return unless result.fetch(:correct)
 
         Progress::LessonCompleter.new(user: current_user, lesson: @lesson).call if lesson_completed_by_answers?
+      end
+
+      def track_weakness!(result)
+        return if result.fetch(:correct)
+
+        weakness = Progress::WeaknessTracker.new(user: current_user, question: @question).call
+        return unless weakness.error_count >= remediation_threshold
+        return unless (weakness.error_count % remediation_threshold).zero?
+
+        Ai::RemediateWeaknessJob.perform_later(current_user.id, weakness.topic)
+      end
+
+      def remediation_threshold
+        Rails.application.config.respond_to?(:remediation_threshold) ? Rails.application.config.remediation_threshold : 3
       end
 
       def lesson_completed_by_answers?

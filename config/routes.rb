@@ -28,6 +28,11 @@ Rails.application.routes.draw do
       end
 
       resources :enrollments, only: %i[index update]
+      resources :weaknesses, only: :index do
+        collection do
+          get 'by_course/:course_id', action: :by_course
+        end
+      end
       resources :lessons, only: [] do
         resource :progress, only: :update, controller: 'lesson_progresses'
       end

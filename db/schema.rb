@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_07_140001) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_07_143000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -159,6 +159,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_140001) do
     t.index ["topic"], name: "index_questions_on_topic"
   end
 
+  create_table "student_weaknesses", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "topic", null: false
+    t.integer "error_count", default: 0, null: false
+    t.datetime "last_triggered_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "topic"], name: "index_student_weaknesses_on_user_id_and_topic", unique: true
+    t.index ["user_id"], name: "index_student_weaknesses_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -191,4 +202,5 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_140001) do
   add_foreign_key "lesson_progresses", "users"
   add_foreign_key "lessons", "course_modules", column: "module_id"
   add_foreign_key "questions", "lessons"
+  add_foreign_key "student_weaknesses", "users"
 end
