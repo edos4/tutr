@@ -1,7 +1,7 @@
 module Admin
   class BaseController < ActionController::Base
     layout 'application'
-    helper_method :current_user
+    helper_method :current_user, :api_bearer_token
 
     before_action :authenticate_user!
     before_action :authorize_admin_level!
@@ -12,11 +12,8 @@ module Admin
     def current_user
       return @current_user if defined?(@current_user)
 
-      authorization = request.authorization
-      return @current_user = nil if authorization.blank?
-
-      scheme, token = authorization.split(' ', 2)
-      return @current_user = nil unless scheme&.casecmp('Bearer')&.zero?
+      token = bearer_token
+      return @current_user = nil if token.blank?
 
       payload = Warden::JWTAuth::TokenDecoder.new.call(token)
       user = User.find_by(id: payload['sub'])
@@ -43,6 +40,20 @@ module Admin
                         else
                           cookies[:dashboard_theme].presence || 'light'
                         end
+    end
+
+    def api_bearer_token
+      bearer_token
+    end
+
+    def bearer_token
+      authorization = request.authorization
+      return nil if authorization.blank?
+
+      scheme, token = authorization.split(' ', 2)
+      return nil unless scheme&.casecmp('Bearer')&.zero?
+
+      token
     end
   end
 end

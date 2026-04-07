@@ -1276,6 +1276,12 @@ end
 - `Api::V1::AdaptiveController` — `GET /lessons/:id/adaptive` returns difficulty recommendation for the next lesson
 - `Api::V1::Admin::VouchersController` — `GET /admin/vouchers`, `POST /admin/vouchers`; students apply voucher code when calling enrollment endpoint
 
+**UI Layer:**
+- Student HTML certificate workspace at `/certificates` — shows certificate status, verification links, and issue buttons for eligible courses
+- Admin HTML certificate review at `/admin/certificates` — shows issued/pending/failed certificate ledger
+- Admin HTML voucher management at `/admin/vouchers` — create course-scoped vouchers and inspect current voucher campaigns
+- Super Admin/Admin HTML principal-teacher management at `/admin/users` — super admins create principals; principals create teachers
+
 **Skill Data Schema (JSONB):**
 ```json
 {
@@ -1325,6 +1331,8 @@ end
 - `adaptive_spec.rb` — `GET /lessons/:id/adaptive` returns difficulty recommendation, recommendation changes based on student performance
 - `admin/users_spec.rb` — super admin creates principals, principals create teachers, admin listing is scoped to managed teachers
 - `admin/vouchers_spec.rb` — admins create/list vouchers; students redeem voucher codes during enrollment
+- `certificates_page_spec.rb` — student HTML certificates page renders issuance controls and verification links, requires authentication
+- `admin_pages_spec.rb` — admin HTML certificate/voucher/user-management pages render for authorized users and reject students
 
 *Factories:*
 - `skill_profiles.rb` — associated user, sample `skill_data` JSONB

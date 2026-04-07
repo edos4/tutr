@@ -7,12 +7,18 @@
           <h1 class="mt-2 text-4xl font-black tracking-tight">Admin Dashboard</h1>
           <p class="mt-2 max-w-2xl text-sm text-slate-300 light-theme:text-slate-600">Platform health, course-level drop-off, and operational controls for admins.</p>
         </div>
-        <form action="/dashboard/theme" method="post" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 light-theme:border-slate-300 light-theme:bg-white">
-          <input type="hidden" name="_method" value="patch">
-          <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-          <button type="submit" name="theme" value="light" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'light' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Light</button>
-          <button type="submit" name="theme" value="dark" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'dark' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Dark</button>
-        </form>
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="/admin/certificates" class="rounded-full border border-teal-400/30 bg-teal-400/10 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-teal-200 light-theme:border-teal-600/30 light-theme:bg-teal-100 light-theme:text-teal-700">Certificates</a>
+          <a href="/admin/vouchers" class="rounded-full border border-pink-400/30 bg-pink-400/10 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-pink-200 light-theme:border-pink-600/30 light-theme:bg-pink-100 light-theme:text-pink-700">Vouchers</a>
+          <a href="/admin/users" class="rounded-full border border-blue-400/30 bg-blue-400/10 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-blue-200 light-theme:border-blue-600/30 light-theme:bg-blue-100 light-theme:text-blue-700"><%= current_user.super_admin? ? 'Principals' : 'Teachers' %></a>
+          <a href="/admin/ai_model_settings" class="rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-amber-200 light-theme:border-amber-600/30 light-theme:bg-amber-100 light-theme:text-amber-700">AI Models</a>
+          <form action="/dashboard/theme" method="post" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 light-theme:border-slate-300 light-theme:bg-white">
+            <input type="hidden" name="_method" value="patch">
+            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+            <button type="submit" name="theme" value="light" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'light' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Light</button>
+            <button type="submit" name="theme" value="dark" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'dark' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Dark</button>
+          </form>
+        </div>
       </div>
     </header>
 

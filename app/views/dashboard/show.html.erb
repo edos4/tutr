@@ -9,6 +9,8 @@
         </div>
         <div class="flex items-center gap-3">
           <span class="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-200 light-theme:border-emerald-600/30 light-theme:bg-emerald-600/10 light-theme:text-emerald-800"><%= @dashboard.dig(:user, :plan) %> plan</span>
+          <a href="/certificates" class="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-cyan-200 light-theme:border-cyan-600/30 light-theme:bg-cyan-100 light-theme:text-cyan-700">Certificates</a>
+          <a href="/tutor" class="rounded-full border border-violet-400/30 bg-violet-400/10 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-violet-200 light-theme:border-violet-600/30 light-theme:bg-violet-100 light-theme:text-violet-700">Tutor</a>
           <form action="/dashboard/theme" method="post" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 light-theme:border-slate-300 light-theme:bg-white">
             <input type="hidden" name="_method" value="patch">
             <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">

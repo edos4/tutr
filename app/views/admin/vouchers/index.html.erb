@@ -1,0 +1,117 @@
+<section class="dashboard-shell min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(236,72,153,0.16),_transparent_28%),linear-gradient(180deg,_#3b0764_0%,_#1f2937_52%,_#111827_100%)] px-4 py-8 text-slate-100 light-theme:bg-[radial-gradient(circle_at_top_left,_rgba(244,114,182,0.12),_transparent_28%),linear-gradient(180deg,_#fdf2f8_0%,_#fce7f3_100%)] light-theme:text-slate-900" data-testid="admin-vouchers-shell" data-theme="<%= @resolved_theme %>">
+  <div class="mx-auto max-w-7xl space-y-8">
+    <header class="rounded-3xl border border-white/10 bg-slate-950/60 p-6 shadow-2xl light-theme:border-pink-200 light-theme:bg-white/85">
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-[0.35em] text-pink-300 light-theme:text-pink-700">Access Campaigns</p>
+          <h1 class="mt-2 text-4xl font-black tracking-tight">Voucher Management</h1>
+          <p class="mt-2 max-w-2xl text-sm text-slate-300 light-theme:text-slate-600">Create course-scoped vouchers that students can apply during enrollment, then monitor redemptions and expiry windows.</p>
+        </div>
+        <form action="/dashboard/theme" method="post" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 light-theme:border-slate-300 light-theme:bg-white">
+          <input type="hidden" name="_method" value="patch">
+          <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+          <button type="submit" name="theme" value="light" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'light' ? 'bg-pink-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Light</button>
+          <button type="submit" name="theme" value="dark" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'dark' ? 'bg-pink-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Dark</button>
+        </form>
+      </div>
+    </header>
+
+    <div id="voucher-app" data-token="<%= api_bearer_token %>" class="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
+      <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-xl font-bold">Create Voucher</h2>
+          <span class="text-xs uppercase tracking-[0.3em] text-slate-400 light-theme:text-slate-500">Enrollment Access</span>
+        </div>
+        <form id="voucher-form" class="space-y-4">
+          <div>
+            <label for="voucher_course_id" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Course</label>
+            <select id="voucher_course_id" name="course_id" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900">
+              <% @courses.each do |course| %>
+                <option value="<%= course.id %>"><%= course.title %></option>
+              <% end %>
+            </select>
+          </div>
+          <div>
+            <label for="voucher_code" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Code</label>
+            <input id="voucher_code" name="code" type="text" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900" placeholder="SCHOOL-ACCESS-100">
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="voucher_max_redemptions" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Max Redemptions</label>
+              <input id="voucher_max_redemptions" name="max_redemptions" type="number" min="1" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900">
+            </div>
+            <div>
+              <label for="voucher_expires_at" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Expires At</label>
+              <input id="voucher_expires_at" name="expires_at" type="datetime-local" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900">
+            </div>
+          </div>
+          <button type="submit" class="rounded-full bg-pink-400 px-5 py-3 text-sm font-black uppercase tracking-[0.2em] text-slate-950 hover:bg-pink-300">Create Voucher</button>
+        </form>
+        <p id="voucher-status" class="mt-4 text-sm text-slate-300 light-theme:text-slate-600">New vouchers appear in the campaign list after creation.</p>
+      </article>
+
+      <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-xl font-bold">Existing Campaigns</h2>
+          <span class="text-xs uppercase tracking-[0.3em] text-slate-400 light-theme:text-slate-500">Voucher Ledger</span>
+        </div>
+        <div id="voucher-list" class="space-y-3">
+          <% @vouchers.each do |voucher| %>
+            <article class="rounded-2xl border border-white/10 bg-white/5 p-4 light-theme:border-slate-200 light-theme:bg-slate-50">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-semibold"><%= voucher[:code] %></p>
+                  <p class="mt-1 text-sm text-slate-300 light-theme:text-slate-600">Course ID <%= voucher[:course_id] %> · <%= voucher[:redemptions_count] %>/<%= voucher[:max_redemptions] || 'unlimited' %> redeemed</p>
+                </div>
+                <span class="rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide <%= voucher[:active] ? 'bg-emerald-400/15 text-emerald-200 light-theme:bg-emerald-100 light-theme:text-emerald-700' : 'bg-slate-700 text-slate-300 light-theme:bg-slate-200 light-theme:text-slate-600' %>"><%= voucher[:active] ? 'active' : 'inactive' %></span>
+              </div>
+            </article>
+          <% end %>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const app = document.getElementById('voucher-app');
+    if (!app) return;
+
+    const token = app.dataset.token;
+    const form = document.getElementById('voucher-form');
+    const statusNode = document.getElementById('voucher-status');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const payload = {
+        voucher: {
+          course_id: form.course_id.value,
+          code: form.code.value,
+          max_redemptions: form.max_redemptions.value || null,
+          expires_at: form.expires_at.value || null
+        }
+      };
+
+      const response = await fetch('/api/v1/admin/vouchers', {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const body = await response.json();
+      if (!response.ok) {
+        statusNode.textContent = body.error || (body.errors || []).join(', ') || 'Voucher creation failed.';
+        return;
+      }
+
+      statusNode.textContent = `Voucher ${body.voucher.code} created. Reload the page to see the updated ledger.`;
+      form.reset();
+    });
+  })();
+</script>
