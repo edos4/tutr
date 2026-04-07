@@ -58,6 +58,7 @@ Rails.application.routes.draw do
 
   get 'dashboard', to: 'dashboard#show'
   patch 'dashboard/theme', to: 'dashboard#update_theme'
+  get 'tutor', to: 'tutor#show'
   namespace :admin do
     get 'dashboard', to: 'dashboard#show'
     resources :ai_model_settings, only: :index
