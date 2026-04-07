@@ -99,7 +99,23 @@ module Api
                   body: lesson.body,
                   position: lesson.position,
                   is_preview: lesson.is_preview,
-                  due_offset_days: lesson.due_offset_days
+                  due_offset_days: lesson.due_offset_days,
+                  questions: lesson.questions.order(:position, :id).map do |question|
+                    {
+                      id: question.id,
+                      body: question.body,
+                      question_type: question.question_type,
+                      topic: question.topic,
+                      explanation: question.explanation,
+                      position: question.position,
+                      choices: question.choices.map do |choice|
+                        {
+                          id: choice.id,
+                          body: choice.body
+                        }
+                      end
+                    }
+                  end
                 }
               end
             }

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_07_122002) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_07_130002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -38,6 +38,26 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_122002) do
     t.datetime "updated_at", null: false
     t.index ["environment"], name: "index_ai_model_settings_on_active_environment", unique: true, where: "(active = true)"
     t.index ["updated_by_id"], name: "index_ai_model_settings_on_updated_by_id"
+  end
+
+  create_table "choices", force: :cascade do |t|
+    t.bigint "question_id", null: false
+    t.text "body", null: false
+    t.boolean "is_correct", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["question_id"], name: "index_choices_on_question_id"
+  end
+
+  create_table "coding_questions", force: :cascade do |t|
+    t.bigint "lesson_id", null: false
+    t.text "prompt", null: false
+    t.text "expected_output", null: false
+    t.integer "validation_type", null: false
+    t.string "language", default: "ruby", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lesson_id"], name: "index_coding_questions_on_lesson_id"
   end
 
   create_table "course_modules", force: :cascade do |t|
@@ -83,6 +103,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_122002) do
     t.index ["module_id"], name: "index_lessons_on_module_id"
   end
 
+  create_table "questions", force: :cascade do |t|
+    t.bigint "lesson_id", null: false
+    t.text "body", null: false
+    t.integer "question_type", null: false
+    t.string "topic", null: false
+    t.integer "position"
+    t.text "explanation"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lesson_id"], name: "index_questions_on_lesson_id"
+    t.index ["topic"], name: "index_questions_on_topic"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -102,7 +135,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_122002) do
   end
 
   add_foreign_key "ai_model_settings", "users", column: "updated_by_id"
+  add_foreign_key "choices", "questions"
+  add_foreign_key "coding_questions", "lessons"
   add_foreign_key "course_modules", "courses"
   add_foreign_key "courses", "users", column: "created_by_id"
   add_foreign_key "lessons", "course_modules", column: "module_id"
+  add_foreign_key "questions", "lessons"
 end

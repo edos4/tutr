@@ -59,7 +59,18 @@ module Ai
                   "title": "string",
                   "body": "string",
                   "position": 1,
-                  "due_offset_days": 1
+                  "due_offset_days": 1,
+                  "questions": [
+                    {
+                      "body": "string",
+                      "topic": "string",
+                      "explanation": "string",
+                      "position": 1,
+                      "choices": [
+                        { "body": "string", "is_correct": true }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -70,6 +81,7 @@ module Ai
         - Create thematic modules tied to the concrete outcome.
         - Create ordered lessons inside each module.
         - Lesson bodies must be concise and directly actionable.
+        - Include 2 to 4 multiple choice questions per lesson when possible.
         - Use integer positions starting at 1.
       PROMPT
     end
@@ -95,14 +107,37 @@ module Ai
         )
 
         Array(module_payload['lessons']).each do |lesson_payload|
-          course_module.lessons.create!(
+          lesson = course_module.lessons.create!(
             title: lesson_payload.fetch('title'),
             body: lesson_payload['body'],
             position: lesson_payload.fetch('position'),
             due_offset_days: lesson_payload['due_offset_days'],
             is_preview: lesson_payload.fetch('position') == 1
           )
+
+          create_questions!(lesson, lesson_payload['questions'])
         end
+      end
+    end
+
+    def create_questions!(lesson, questions_payload)
+      Array(questions_payload).each do |question_payload|
+        question = lesson.questions.build(
+          body: question_payload.fetch('body'),
+          question_type: :mcq,
+          topic: question_payload.fetch('topic'),
+          explanation: question_payload['explanation'],
+          position: question_payload['position']
+        )
+
+        Array(question_payload['choices']).each do |choice_payload|
+          question.choices.build(
+            body: choice_payload.fetch('body'),
+            is_correct: choice_payload.fetch('is_correct')
+          )
+        end
+
+        question.save!
       end
     end
   end

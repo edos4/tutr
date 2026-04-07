@@ -204,6 +204,153 @@ Course.find_each do |course|
 		end
 	end
 end
+
+question_templates = {
+	build_saas: [
+		{
+			body: 'Which choice best keeps an MVP aligned with a launch outcome?',
+			topic: 'MVP Scoping',
+			explanation: 'The right choice protects the launch outcome by prioritizing the shortest path to validated value.',
+			choices: [
+				['Ship the minimum feature set that proves the core value', true],
+				['Build every nice-to-have feature before launch', false],
+				['Delay talking to users until after scaling', false],
+				['Optimize infrastructure before validating demand', false]
+			]
+		},
+		{
+			body: 'What metric most clearly shows early product activation?',
+			topic: 'Activation',
+			explanation: 'Activation should measure the first meaningful user outcome, not vanity traffic.',
+			choices: [
+				['A user completes the core workflow successfully', true],
+				['A visitor loads the homepage once', false],
+				['A teammate likes the UI in review', false],
+				['The code coverage percentage increases', false]
+			]
+		}
+	],
+	get_job: [
+		{
+			body: 'Which portfolio signal matters most to a hiring manager?',
+			topic: 'Portfolio Strategy',
+			explanation: 'Hiring managers care about evidence that you can build and explain meaningful work.',
+			choices: [
+				['A shipped feature with clear tests and tradeoff explanations', true],
+				['A long list of unfinished tutorial repos', false],
+				['A resume without project links', false],
+				['A color theme copied from another product', false]
+			]
+		},
+		{
+			body: 'What makes a strong project walkthrough in an interview?',
+			topic: 'Interview Communication',
+			explanation: 'A strong walkthrough ties the problem, design, implementation, and tradeoffs together.',
+			choices: [
+				['Explaining the problem, solution, and tradeoffs using your own code', true],
+				['Reading every file in the repo line by line', false],
+				['Avoiding discussion of constraints or mistakes', false],
+				['Only talking about frameworks you want to learn later', false]
+			]
+		}
+	],
+	earn_income: [
+		{
+			body: 'What protects freelance project margins most effectively?',
+			topic: 'Scope Control',
+			explanation: 'Clear scope boundaries and acceptance criteria reduce unpaid expansion during delivery.',
+			choices: [
+				['Defining scope and acceptance criteria before implementation', true],
+				['Promising unlimited revisions to win trust', false],
+				['Skipping milestone check-ins', false],
+				['Starting build work before understanding the client goal', false]
+			]
+		},
+		{
+			body: 'What should a proposal emphasize first?',
+			topic: 'Client Proposals',
+			explanation: 'Clients buy outcomes and clarity, not a raw list of technologies.',
+			choices: [
+				['The outcome, timeline, and delivery boundaries', true],
+				['Every gem you have ever used', false],
+				['Unbounded custom work with no milestones', false],
+				['A vague promise to figure things out later', false]
+			]
+		}
+	]
+}
+
+code_output_templates = {
+	build_saas: {
+		question_body: 'What does this Ruby code output when it prioritizes the first launch task?',
+		topic: 'Ruby Output',
+		explanation: 'The exact printed string should match the deterministic program output.',
+		prompt: "task = ['launch', 'refine'].first\nputs task.upcase",
+		expected_output: 'LAUNCH',
+		validation_type: :exact_match
+	},
+	get_job: {
+		question_body: 'What does this Ruby snippet print for a portfolio milestone count?',
+		topic: 'Ruby Output',
+		explanation: 'The output is deterministic because the array length is fixed.',
+		prompt: "milestones = %w[project tests writeup]\nputs milestones.length",
+		expected_output: '3',
+		validation_type: :exact_match
+	},
+	earn_income: {
+		question_body: 'What will this Ruby code print when checking for a signed proposal?',
+		topic: 'Ruby Output',
+		explanation: 'The code prints the explicit branch result for a signed proposal.',
+		prompt: "signed = true\nputs signed ? 'ready' : 'wait'",
+		expected_output: 'ready',
+		validation_type: :exact_match
+	}
+}
+
+Course.includes(course_modules: :lessons).find_each do |course|
+	templates = question_templates.fetch(course.target_goal.to_sym)
+	code_template = code_output_templates.fetch(course.target_goal.to_sym)
+
+	course.course_modules.each do |course_module|
+		course_module.lessons.each do |lesson|
+			templates.each.with_index(1) do |template, index|
+				question = lesson.questions.find_or_initialize_by(body: template[:body])
+				question.assign_attributes(
+					question_type: :mcq,
+					topic: template[:topic],
+					explanation: template[:explanation],
+					position: index
+				)
+				question.choices.destroy_all if question.persisted?
+				question.choices.target.clear
+
+				template[:choices].each do |choice_body, is_correct|
+					question.choices.build(body: choice_body, is_correct: is_correct)
+				end
+
+				question.save!
+			end
+		end
+
+		code_lesson = course_module.lessons.first
+		next unless code_lesson
+
+		question = code_lesson.questions.find_or_initialize_by(body: code_template[:question_body])
+		question.update!(
+			question_type: :code_output,
+			topic: code_template[:topic],
+			explanation: code_template[:explanation],
+			position: code_lesson.questions.maximum(:position).to_i + (question.persisted? ? 0 : 1)
+		)
+
+		coding_question = code_lesson.coding_questions.find_or_initialize_by(prompt: code_template[:prompt])
+		coding_question.update!(
+			expected_output: code_template[:expected_output],
+			validation_type: code_template[:validation_type],
+			language: 'ruby'
+		)
+	end
+end
 # This file should ensure the existence of records required to run the application in every environment (production,
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).

@@ -17,6 +17,10 @@ Rails.application.routes.draw do
 
           resources :lessons do
             patch :reorder, on: :collection
+
+            resources :questions do
+              post :answer, to: 'answers#create', on: :member
+            end
           end
         end
       end
