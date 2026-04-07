@@ -22,6 +22,10 @@ class User < ApplicationRecord
   has_many :student_weaknesses, dependent: :destroy, inverse_of: :user
   has_one :streak, dependent: :destroy, inverse_of: :user
   has_many :ai_tutor_logs, dependent: :destroy, inverse_of: :user
+  has_many :subscriptions, dependent: :destroy, inverse_of: :user
+  has_many :payments, dependent: :destroy, inverse_of: :user
+  has_many :course_purchases, dependent: :destroy, inverse_of: :user
+  has_many :payment_gateway_settings, foreign_key: :updated_by_id, inverse_of: :updated_by, dependent: :restrict_with_exception
 
   validates :role, :plan, :theme_preference, presence: true
   validates :ai_credits_used, numericality: { greater_than_or_equal_to: 0 }

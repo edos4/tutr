@@ -79,6 +79,69 @@ ai_settings.each do |attributes|
 	)
 end
 
+payment_gateway_settings = [
+	{
+		tenant_key: 'default',
+		provider: :stripe,
+		environment: :development,
+		active: true,
+		public_key: ENV.fetch('STRIPE_PUBLIC_KEY', 'pk_test_default'),
+		secret_key: ENV.fetch('STRIPE_SECRET_KEY', 'sk_test_default'),
+		webhook_secret: ENV.fetch('STRIPE_WEBHOOK_SECRET', 'whsec_default'),
+		metadata: { label: 'Stripe default' },
+		updated_by: users[:super_admin]
+	},
+	{
+		tenant_key: 'default',
+		provider: :paymongo,
+		environment: :development,
+		active: false,
+		public_key: ENV.fetch('PAYMONGO_PUBLIC_KEY', 'pk_test_paymongo'),
+		secret_key: ENV.fetch('PAYMONGO_SECRET_KEY', 'sk_test_paymongo'),
+		webhook_secret: ENV.fetch('PAYMONGO_WEBHOOK_SECRET', 'whsk_test_paymongo'),
+		metadata: { region: 'ph' },
+		updated_by: users[:super_admin]
+	},
+	{
+		tenant_key: 'default',
+		provider: :stripe,
+		environment: :production,
+		active: true,
+		public_key: ENV.fetch('STRIPE_PUBLIC_KEY', 'pk_live_default'),
+		secret_key: ENV.fetch('STRIPE_SECRET_KEY', 'sk_live_default'),
+		webhook_secret: ENV.fetch('STRIPE_WEBHOOK_SECRET', 'whsec_live_default'),
+		metadata: { label: 'Stripe production' },
+		updated_by: users[:super_admin]
+	},
+	{
+		tenant_key: 'default',
+		provider: :paymongo,
+		environment: :production,
+		active: false,
+		public_key: ENV.fetch('PAYMONGO_PUBLIC_KEY', 'pk_live_paymongo'),
+		secret_key: ENV.fetch('PAYMONGO_SECRET_KEY', 'sk_live_paymongo'),
+		webhook_secret: ENV.fetch('PAYMONGO_WEBHOOK_SECRET', 'whsk_live_paymongo'),
+		metadata: { region: 'ph' },
+		updated_by: users[:super_admin]
+	}
+]
+
+payment_gateway_settings.each do |attributes|
+	setting = PaymentGatewaySetting.find_or_initialize_by(
+		tenant_key: attributes[:tenant_key],
+		provider: PaymentGatewaySetting.providers.fetch(attributes[:provider].to_s),
+		environment: PaymentGatewaySetting.environments.fetch(attributes[:environment].to_s)
+	)
+	setting.update!(
+		active: attributes[:active],
+		public_key: attributes[:public_key],
+		secret_key: attributes[:secret_key],
+		webhook_secret: attributes[:webhook_secret],
+		metadata: attributes[:metadata],
+		updated_by: attributes[:updated_by]
+	)
+end
+
 fixture_path = Rails.root.join("spec/fixtures/ai_responses/curriculum_response.json")
 if fixture_path.exist?
 	first_course = Course.find_by!(title: "Build and Launch a Rails SaaS in 30 Days")
@@ -561,6 +624,38 @@ tutor_seed_users.each_with_index do |student, index|
 		status: :pending,
 		completed_at: nil
 	)
+end
+
+subscription_student = users[:student_one]
+subscription = Subscription.find_or_initialize_by(user: subscription_student, provider_subscription_id: 'seed_sub_pro_default')
+subscription.update!(
+	plan: :pro,
+	status: :active,
+	provider: 'stripe',
+	current_period_start: Time.current.beginning_of_month,
+	current_period_end: 1.month.from_now,
+	canceled_at: nil
+)
+	
+Payment.find_or_initialize_by(provider_payment_id: 'seed_payment_subscription_1').update!(
+	user: subscription_student,
+	subscription: subscription,
+	amount_cents: 2900,
+	currency: 'usd',
+	status: :succeeded,
+	provider: 'stripe',
+	paid_at: Time.current.beginning_of_month + 1.day
+)
+
+purchase_course = Course.published.order(:id).second
+if purchase_course.present?
+	CoursePurchase.find_or_initialize_by(user: users[:student_two], course: purchase_course).update!(
+		amount_cents: 9900,
+		provider: 'paymongo',
+		provider_payment_id: 'seed_course_purchase_1',
+		purchased_at: Time.current - 2.days
+	)
+	Enrollment.find_by(user: users[:student_two], course: purchase_course)&.update!(paid: true)
 end
 # This file should ensure the existence of records required to run the application in every environment (production,
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.

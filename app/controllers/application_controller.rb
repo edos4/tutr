@@ -29,6 +29,10 @@ class ApplicationController < ActionController::API
     render json: { errors: record.errors.full_messages }, status: :unprocessable_entity
   end
 
+  def current_tenant_key
+    request.headers['X-Tenant-Key'].presence || params[:tenant_key].presence || 'default'
+  end
+
   private
 
   def authenticated_user_from_token

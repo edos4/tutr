@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_07_170000) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_08_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -101,6 +101,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_170000) do
     t.index ["course_id"], name: "index_course_modules_on_course_id"
   end
 
+  create_table "course_purchases", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "course_id", null: false
+    t.integer "amount_cents"
+    t.string "provider", null: false
+    t.string "provider_payment_id"
+    t.datetime "purchased_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["course_id"], name: "index_course_purchases_on_course_id"
+    t.index ["provider_payment_id"], name: "index_course_purchases_on_provider_payment_id", unique: true
+    t.index ["user_id", "course_id"], name: "index_course_purchases_on_user_id_and_course_id", unique: true
+    t.index ["user_id"], name: "index_course_purchases_on_user_id"
+  end
+
   create_table "courses", force: :cascade do |t|
     t.string "title", null: false
     t.text "description", null: false
@@ -166,6 +181,39 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_170000) do
     t.index ["module_id"], name: "index_lessons_on_module_id"
   end
 
+  create_table "payment_gateway_settings", force: :cascade do |t|
+    t.string "tenant_key", default: "default", null: false
+    t.integer "provider", null: false
+    t.boolean "active", default: false, null: false
+    t.integer "environment", null: false
+    t.string "public_key"
+    t.string "secret_key"
+    t.string "webhook_secret"
+    t.jsonb "metadata", default: {}, null: false
+    t.bigint "updated_by_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_key", "environment", "active"], name: "index_payment_gateway_settings_on_active_scope", unique: true, where: "(active = true)"
+    t.index ["tenant_key", "environment", "provider"], name: "index_payment_gateway_settings_on_scope_and_provider", unique: true
+    t.index ["updated_by_id"], name: "index_payment_gateway_settings_on_updated_by_id"
+  end
+
+  create_table "payments", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "subscription_id"
+    t.integer "amount_cents", null: false
+    t.string "currency", default: "usd", null: false
+    t.integer "status", default: 0, null: false
+    t.string "provider", null: false
+    t.string "provider_payment_id"
+    t.datetime "paid_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["provider_payment_id"], name: "index_payments_on_provider_payment_id", unique: true
+    t.index ["subscription_id"], name: "index_payments_on_subscription_id"
+    t.index ["user_id"], name: "index_payments_on_user_id"
+  end
+
   create_table "questions", force: :cascade do |t|
     t.bigint "lesson_id", null: false
     t.text "body", null: false
@@ -201,6 +249,22 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_170000) do
     t.index ["user_id"], name: "index_student_weaknesses_on_user_id"
   end
 
+  create_table "subscriptions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "plan", null: false
+    t.integer "status", default: 0, null: false
+    t.string "provider", null: false
+    t.string "provider_subscription_id"
+    t.datetime "current_period_start"
+    t.datetime "current_period_end"
+    t.datetime "canceled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["provider_subscription_id"], name: "index_subscriptions_on_provider_subscription_id", unique: true
+    t.index ["user_id", "status"], name: "index_subscriptions_on_user_id_and_status"
+    t.index ["user_id"], name: "index_subscriptions_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -228,13 +292,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_170000) do
   add_foreign_key "choices", "questions"
   add_foreign_key "coding_questions", "lessons"
   add_foreign_key "course_modules", "courses"
+  add_foreign_key "course_purchases", "courses"
+  add_foreign_key "course_purchases", "users"
   add_foreign_key "courses", "users", column: "created_by_id"
   add_foreign_key "enrollments", "courses"
   add_foreign_key "enrollments", "users"
   add_foreign_key "lesson_progresses", "lessons"
   add_foreign_key "lesson_progresses", "users"
   add_foreign_key "lessons", "course_modules", column: "module_id"
+  add_foreign_key "payment_gateway_settings", "users", column: "updated_by_id"
+  add_foreign_key "payments", "subscriptions"
+  add_foreign_key "payments", "users"
   add_foreign_key "questions", "lessons"
   add_foreign_key "streaks", "users"
   add_foreign_key "student_weaknesses", "users"
+  add_foreign_key "subscriptions", "users"
 end

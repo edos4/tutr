@@ -51,6 +51,26 @@ RSpec.describe Enrollments::AccessChecker, type: :service do
       expect(result).to eq(accessible: true, reason: nil)
     end
 
+    it 'grants paid lessons to users with an active subscription' do
+      user = create(:user, :student, plan: :free)
+      create(:enrollment, user: user, course: course, paid: false)
+      create(:subscription, user: user, plan: :pro, status: :active, current_period_end: 2.weeks.from_now)
+
+      result = described_class.new(user: user, lesson: paid_lesson).call
+
+      expect(result).to eq(accessible: true, reason: nil)
+    end
+
+    it 'grants paid lessons to users who purchased the course' do
+      user = create(:user, :student, plan: :free)
+      create(:enrollment, user: user, course: course, paid: false)
+      create(:course_purchase, user: user, course: course)
+
+      result = described_class.new(user: user, lesson: paid_lesson).call
+
+      expect(result).to eq(accessible: true, reason: nil)
+    end
+
     it 'denies paid lessons to non-enrolled users' do
       user = create(:user, :student)
 

@@ -15,7 +15,8 @@ module Enrollments
       return denied('Enroll in this course to continue') if enrollment.nil?
       return denied('Your enrollment is paused. Resume it to continue.') if enrollment.paused? || enrollment.dropped?
 
-      return accessible if enrollment.paid? || @user.pro? || @user.enterprise?
+      billing_result = Billing::PlanEnforcer.new(user: @user, course: @course, enrollment: enrollment).call
+      return accessible if billing_result[:accessible]
 
       denied('Upgrade your plan or purchase access to continue beyond preview lessons')
     end

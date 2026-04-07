@@ -21,7 +21,14 @@ Rails.application.routes.draw do
         resources :ai_model_settings, only: :index do
           patch :activate, on: :member
         end
+        resources :payment_gateway_settings, only: %i[index create] do
+          patch :activate, on: :member
+        end
       end
+
+      resources :subscriptions, only: %i[create update destroy]
+      post 'courses/:id/purchase', to: 'purchases#create'
+      post 'webhooks/:provider', to: 'webhooks#create'
 
       resources :courses do
         post :generate, on: :member

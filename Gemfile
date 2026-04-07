@@ -17,6 +17,7 @@ gem "rack-cors", "~> 2.0"
 gem "redis", "~> 5.3"
 gem "sidekiq", "~> 7.3"
 gem "sidekiq-unique-jobs", "~> 8.0"
+gem "stripe", "~> 13.0"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"

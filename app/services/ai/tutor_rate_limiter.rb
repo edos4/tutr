@@ -14,7 +14,7 @@ module Ai
     def call
       Rails.cache.fetch(self.class.cache_key_for(user: @user, now: @now), expires_in: 1.hour) do
         used = AiTutorLog.for_month(@now).where(user: @user).count
-        limit = LIMITS.fetch(@user.plan)
+        limit = LIMITS.fetch(Billing::PlanEnforcer.active_plan_for(@user))
         if limit.nil?
           { allowed: true, used: used, limit: 'unlimited', remaining: 'unlimited', resets_at: resets_at.to_date }
         else
