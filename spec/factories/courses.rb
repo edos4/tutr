@@ -1,0 +1,12 @@
+FactoryBot.define do
+  factory :course do
+    association :creator, factory: [:user, :teacher]
+    title { Faker::Educator.course_name }
+    description { Faker::Lorem.paragraph(sentence_count: 2) }
+    outcome { Faker::Lorem.sentence(word_count: 8) }
+    target_goal { Course.target_goals.keys.sample }
+    difficulty { Course.difficulties.keys.sample }
+    duration_days { rand(14..60) }
+    published { false }
+  end
+end
