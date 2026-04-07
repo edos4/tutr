@@ -1,0 +1,38 @@
+:root {
+  color-scheme: dark;
+  --surface-bg: #020617;
+  --surface-panel: rgba(15, 23, 42, 0.82);
+  --surface-copy: #e2e8f0;
+  --surface-border: rgba(148, 163, 184, 0.25);
+}
+
+body[data-theme='light'] {
+  color-scheme: light;
+  --surface-bg: #f8fafc;
+  --surface-panel: rgba(255, 255, 255, 0.88);
+  --surface-copy: #0f172a;
+  --surface-border: rgba(148, 163, 184, 0.35);
+}
+
+body {
+  background: var(--surface-bg);
+  color: var(--surface-copy);
+  font-family: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+}
+
+.light-theme {
+  color: #0f172a;
+}
+
+.dark-theme {
+  color: #e2e8f0;
+}
+
+.dashboard-shell {
+  background-color: var(--surface-bg);
+}
+
+.rounded-2xl,
+.rounded-3xl {
+  border-color: var(--surface-border);
+}

@@ -21,7 +21,7 @@
     <%= stylesheet_link_tag :app %>
   </head>
 
-  <body>
+  <body data-theme="<%= theme_data_attribute(@resolved_theme) %>" class="min-h-screen bg-slate-950 text-slate-100 antialiased">
     <%= yield %>
   </body>
 </html>

@@ -8,6 +8,7 @@ Rails.application.routes.draw do
       post "auth/register", to: "auth#register"
       post "auth/login", to: "auth#login"
       delete "auth/logout", to: "auth#logout"
+      get 'dashboard', to: 'dashboard#show'
 
       resources :courses do
         post :generate, on: :member
@@ -41,4 +42,7 @@ Rails.application.routes.draw do
       end
     end
   end
+
+  get 'dashboard', to: 'dashboard#show'
+  patch 'dashboard/theme', to: 'dashboard#update_theme'
 end

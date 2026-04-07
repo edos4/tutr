@@ -1,0 +1,123 @@
+<section class="dashboard-shell min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(56,189,248,0.18),_transparent_30%),linear-gradient(180deg,_#020617_0%,_#0f172a_50%,_#111827_100%)] px-4 py-8 text-slate-100 transition-colors duration-300 dark-theme:bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.28),_transparent_30%),linear-gradient(180deg,_#020617_0%,_#0f172a_45%,_#111827_100%)] light-theme:bg-[radial-gradient(circle_at_top_left,_rgba(2,132,199,0.12),_transparent_30%),linear-gradient(180deg,_#f8fafc_0%,_#e2e8f0_100%)] light-theme:text-slate-900" data-testid="dashboard-shell" data-theme="<%= @resolved_theme %>">
+  <div class="mx-auto max-w-7xl space-y-8">
+    <header class="rounded-3xl border border-white/10 bg-white/5 p-6 shadow-2xl backdrop-blur-sm light-theme:border-slate-300 light-theme:bg-white/80">
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-[0.35em] text-cyan-300 light-theme:text-cyan-700">TailAdmin Dashboard Shell</p>
+          <h1 class="mt-2 text-4xl font-black tracking-tight">Student Dashboard</h1>
+          <p class="mt-2 max-w-2xl text-sm text-slate-300 light-theme:text-slate-600">Progress, schedule pressure, weak topics, and recent learning activity in one view.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-200 light-theme:border-emerald-600/30 light-theme:bg-emerald-600/10 light-theme:text-emerald-800"><%= @dashboard.dig(:user, :plan) %> plan</span>
+          <form action="/dashboard/theme" method="post" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 light-theme:border-slate-300 light-theme:bg-white">
+            <input type="hidden" name="_method" value="patch">
+            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+            <button type="submit" name="theme" value="light" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'light' ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Light</button>
+            <button type="submit" name="theme" value="dark" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'dark' ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Dark</button>
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <section class="grid gap-6 lg:grid-cols-[1.35fr_0.95fr]">
+      <div class="space-y-6">
+        <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85" data-testid="dashboard-enrollments">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-xl font-bold">Active Tracks</h2>
+            <span class="text-xs uppercase tracking-[0.3em] text-slate-400 light-theme:text-slate-500">Outcome Map</span>
+          </div>
+          <div class="space-y-4">
+            <% @dashboard.fetch(:enrollments).each do |enrollment| %>
+              <div class="rounded-2xl border border-white/10 bg-white/5 p-4 light-theme:border-slate-200 light-theme:bg-slate-50">
+                <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                  <div>
+                    <h3 class="text-lg font-semibold"><%= enrollment.dig(:course, :title) %></h3>
+                    <p class="mt-1 text-sm text-slate-300 light-theme:text-slate-600"><%= enrollment.dig(:course, :outcome) %></p>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-3xl font-black text-cyan-300 light-theme:text-cyan-700"><%= enrollment[:progress_percentage] %>%</div>
+                    <div class="text-xs uppercase tracking-[0.25em] text-slate-400 light-theme:text-slate-500">Completed</div>
+                  </div>
+                </div>
+                <div class="mt-4 grid gap-3 sm:grid-cols-4">
+                  <div class="rounded-2xl bg-slate-950/70 p-3 light-theme:bg-white">
+                    <div class="text-xs uppercase tracking-wide text-slate-400 light-theme:text-slate-500">Behind</div>
+                    <div class="mt-1 text-lg font-bold <%= enrollment[:behind_schedule] ? 'text-rose-300 light-theme:text-rose-700' : 'text-emerald-300 light-theme:text-emerald-700' %>"><%= enrollment[:behind_schedule] ? 'Yes' : 'No' %></div>
+                  </div>
+                  <div class="rounded-2xl bg-slate-950/70 p-3 light-theme:bg-white">
+                    <div class="text-xs uppercase tracking-wide text-slate-400 light-theme:text-slate-500">Overdue</div>
+                    <div class="mt-1 text-lg font-bold"><%= enrollment[:overdue_lessons] %></div>
+                  </div>
+                  <div class="rounded-2xl bg-slate-950/70 p-3 light-theme:bg-white">
+                    <div class="text-xs uppercase tracking-wide text-slate-400 light-theme:text-slate-500">Days Behind</div>
+                    <div class="mt-1 text-lg font-bold"><%= enrollment[:days_behind] %></div>
+                  </div>
+                  <div class="rounded-2xl bg-slate-950/70 p-3 light-theme:bg-white">
+                    <div class="text-xs uppercase tracking-wide text-slate-400 light-theme:text-slate-500">Next Lesson</div>
+                    <div class="mt-1 text-sm font-semibold"><%= enrollment.dig(:next_lesson, :title) || 'None queued' %></div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </article>
+
+        <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85" data-testid="dashboard-activity">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-xl font-bold">Recent Activity</h2>
+            <span class="text-xs uppercase tracking-[0.3em] text-slate-400 light-theme:text-slate-500">Last 7 Days</span>
+          </div>
+          <div class="space-y-3">
+            <% @dashboard.fetch(:recent_activity).each do |activity| %>
+              <div class="rounded-2xl border border-white/10 bg-white/5 p-4 light-theme:border-slate-200 light-theme:bg-slate-50">
+                <% if activity[:type] == 'lesson_completed' %>
+                  <p class="font-semibold">Completed <%= activity[:lesson_title] %></p>
+                  <p class="mt-1 text-sm text-slate-300 light-theme:text-slate-600"><%= activity[:completed_at] %></p>
+                <% else %>
+                  <p class="font-semibold">Answered <%= activity[:topic] %> <span class="<%= activity[:correct] ? 'text-emerald-300 light-theme:text-emerald-700' : 'text-rose-300 light-theme:text-rose-700' %>"><%= activity[:correct] ? 'correctly' : 'incorrectly' %></span></p>
+                  <p class="mt-1 text-sm text-slate-300 light-theme:text-slate-600"><%= activity[:answered_at] %></p>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </article>
+      </div>
+
+      <div class="space-y-6">
+        <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85" data-testid="dashboard-streaks">
+          <div class="text-xs uppercase tracking-[0.35em] text-orange-300 light-theme:text-orange-700">Momentum</div>
+          <div class="mt-4 grid grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-orange-500/10 p-4 light-theme:bg-orange-100">
+              <div class="text-xs uppercase tracking-wide text-slate-400 light-theme:text-slate-500">Current Streak</div>
+              <div class="mt-2 text-4xl font-black"><%= @dashboard.dig(:user, :current_streak) %></div>
+            </div>
+            <div class="rounded-2xl bg-cyan-500/10 p-4 light-theme:bg-cyan-100">
+              <div class="text-xs uppercase tracking-wide text-slate-400 light-theme:text-slate-500">Longest</div>
+              <div class="mt-2 text-4xl font-black"><%= @dashboard.dig(:user, :longest_streak) %></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85" data-testid="dashboard-weaknesses">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-xl font-bold">Weakness Radar</h2>
+            <span class="text-xs uppercase tracking-[0.3em] text-slate-400 light-theme:text-slate-500">Prioritized</span>
+          </div>
+          <div class="space-y-3">
+            <% @dashboard.fetch(:weaknesses).each do |weakness| %>
+              <div class="rounded-2xl border border-white/10 bg-white/5 p-4 light-theme:border-slate-200 light-theme:bg-slate-50">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-semibold"><%= weakness[:topic] %></p>
+                    <p class="mt-1 text-sm text-slate-300 light-theme:text-slate-600"><%= weakness[:error_count] %> recent mistakes</p>
+                  </div>
+                  <span class="rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide <%= weakness[:remediation_available] ? 'bg-emerald-400/15 text-emerald-200 light-theme:bg-emerald-100 light-theme:text-emerald-700' : 'bg-amber-400/15 text-amber-200 light-theme:bg-amber-100 light-theme:text-amber-700' %>"><%= weakness[:remediation_available] ? 'ready' : 'queued' %></span>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</section>
