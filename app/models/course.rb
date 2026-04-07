@@ -5,6 +5,7 @@ class Course < ApplicationRecord
 
   belongs_to :creator, class_name: 'User', foreign_key: :created_by_id, inverse_of: :courses
   has_many :course_modules, -> { order(:position) }, dependent: :destroy, inverse_of: :course
+  has_many :lessons, through: :course_modules
   has_many :enrollments, dependent: :destroy, inverse_of: :course
   has_many :students, through: :enrollments, source: :user
 

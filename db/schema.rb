@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_07_134000) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_07_140001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -38,6 +38,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_134000) do
     t.datetime "updated_at", null: false
     t.index ["environment"], name: "index_ai_model_settings_on_active_environment", unique: true, where: "(active = true)"
     t.index ["updated_by_id"], name: "index_ai_model_settings_on_updated_by_id"
+  end
+
+  create_table "answers", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "question_id", null: false
+    t.bigint "choice_id"
+    t.string "answer_text"
+    t.boolean "is_correct", null: false
+    t.datetime "answered_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["choice_id"], name: "index_answers_on_choice_id"
+    t.index ["question_id"], name: "index_answers_on_question_id"
+    t.index ["user_id", "question_id"], name: "index_answers_on_user_id_and_question_id"
+    t.index ["user_id"], name: "index_answers_on_user_id"
   end
 
   create_table "choices", force: :cascade do |t|
@@ -104,6 +119,20 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_134000) do
     t.index ["user_id"], name: "index_enrollments_on_user_id"
   end
 
+  create_table "lesson_progresses", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "lesson_id", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.datetime "due_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lesson_id"], name: "index_lesson_progresses_on_lesson_id"
+    t.index ["user_id", "lesson_id"], name: "index_lesson_progresses_on_user_id_and_lesson_id", unique: true
+    t.index ["user_id"], name: "index_lesson_progresses_on_user_id"
+  end
+
   create_table "lessons", force: :cascade do |t|
     t.bigint "module_id", null: false
     t.string "title", null: false
@@ -149,12 +178,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_134000) do
   end
 
   add_foreign_key "ai_model_settings", "users", column: "updated_by_id"
+  add_foreign_key "answers", "choices"
+  add_foreign_key "answers", "questions"
+  add_foreign_key "answers", "users"
   add_foreign_key "choices", "questions"
   add_foreign_key "coding_questions", "lessons"
   add_foreign_key "course_modules", "courses"
   add_foreign_key "courses", "users", column: "created_by_id"
   add_foreign_key "enrollments", "courses"
   add_foreign_key "enrollments", "users"
+  add_foreign_key "lesson_progresses", "lessons"
+  add_foreign_key "lesson_progresses", "users"
   add_foreign_key "lessons", "course_modules", column: "module_id"
   add_foreign_key "questions", "lessons"
 end

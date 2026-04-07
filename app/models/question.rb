@@ -3,6 +3,7 @@ class Question < ApplicationRecord
 
   belongs_to :lesson, inverse_of: :questions
   has_many :choices, dependent: :destroy, inverse_of: :question
+  has_many :answers, dependent: :destroy, inverse_of: :question
 
   validates :body, :topic, :question_type, presence: true
   validates :position, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
@@ -10,6 +11,10 @@ class Question < ApplicationRecord
 
   def coding_question
     lesson.coding_questions.first
+  end
+
+  def choice_optional?
+    code_output?
   end
 
   private

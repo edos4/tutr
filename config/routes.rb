@@ -12,6 +12,7 @@ Rails.application.routes.draw do
       resources :courses do
         post :generate, on: :member
         post :enroll, to: 'enrollments#create', on: :member
+        get :progress, to: 'progress#show', on: :member
 
         resources :course_modules, path: :modules, as: :modules do
           patch :reorder, on: :collection
@@ -27,6 +28,9 @@ Rails.application.routes.draw do
       end
 
       resources :enrollments, only: %i[index update]
+      resources :lessons, only: [] do
+        resource :progress, only: :update, controller: 'lesson_progresses'
+      end
     end
   end
 end

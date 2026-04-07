@@ -12,14 +12,19 @@ module Enrollments
       raise EnrollmentError, 'Course must be published before enrollment' unless @course.published?
       raise EnrollmentError, 'You are already enrolled in this course' if Enrollment.exists?(user: @user, course: @course)
 
-      Enrollment.create!(
-        user: @user,
-        course: @course,
-        goal: @params.fetch(:goal),
-        enrolled_at: Time.current,
-        status: :active,
-        paid: false
-      )
+      Enrollment.transaction do
+        enrollment = Enrollment.create!(
+          user: @user,
+          course: @course,
+          goal: @params.fetch(:goal),
+          enrolled_at: Time.current,
+          status: :active,
+          paid: false
+        )
+
+        Progress::Initializer.new(enrollment: enrollment).call
+        enrollment
+      end
     rescue KeyError
       raise EnrollmentError, 'Goal is required'
     rescue ActiveRecord::RecordInvalid => error

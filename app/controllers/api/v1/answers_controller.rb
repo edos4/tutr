@@ -8,16 +8,9 @@ module Api
       before_action :set_question
 
       def create
-        result = if @question.mcq?
-                   Assessments::AnswerEvaluator.new(question_id: @question.id, choice_id: answer_params[:choice_id]).call
-                 else
-                   coding_question = @lesson.coding_questions.first
-                   evaluator_result = Assessments::CodeOutputEvaluator.new(
-                     coding_question_id: coding_question.id,
-                     answer_text: answer_params[:answer_text]
-                   ).call
-                   evaluator_result.merge(explanation: @question.explanation)
-                 end
+        result, selected_choice = evaluate_answer
+        record_answer!(result, selected_choice)
+        update_progress!(result)
 
         render json: result, status: :ok
       end
@@ -42,6 +35,52 @@ module Api
 
       def answer_params
         params.permit(:choice_id, :answer_text)
+      end
+
+      def evaluate_answer
+        if @question.mcq?
+          evaluator = Assessments::AnswerEvaluator.new(question_id: @question.id, choice_id: answer_params[:choice_id])
+          [evaluator.call, evaluator.selected_choice]
+        else
+          coding_question = @question.coding_question
+          result = Assessments::CodeOutputEvaluator.new(
+            coding_question_id: coding_question.id,
+            answer_text: answer_params[:answer_text]
+          ).call.merge(explanation: @question.explanation)
+          [result, nil]
+        end
+      end
+
+      def record_answer!(result, selected_choice)
+        Answer.create!(
+          user: current_user,
+          question: @question,
+          choice: selected_choice,
+          answer_text: answer_params[:answer_text],
+          is_correct: result.fetch(:correct),
+          answered_at: Time.current
+        )
+      end
+
+      def update_progress!(result)
+        progress = current_user.lesson_progresses.find_or_initialize_by(lesson: @lesson)
+        progress.started_at ||= Time.current
+        progress.status = :in_progress if progress.not_started?
+        progress.due_at ||= Progress::Initializer.due_at_for(Time.current, @lesson)
+        progress.save! if progress.changed?
+
+        return unless result.fetch(:correct)
+
+        Progress::LessonCompleter.new(user: current_user, lesson: @lesson).call if lesson_completed_by_answers?
+      end
+
+      def lesson_completed_by_answers?
+        question_ids = @lesson.questions.order(:id).pluck(:id)
+        return false if question_ids.empty?
+
+        question_ids.all? do |question_id|
+          current_user.answers.where(question_id: question_id, is_correct: true).exists?
+        end
       end
     end
   end

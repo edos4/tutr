@@ -369,6 +369,41 @@ enrollment_configs.each do |config|
 		paid: config[:paid]
 	)
 end
+
+progress_updates = [
+	{
+		user: users[:student_one],
+		course_title: 'Build and Launch a Rails SaaS in 30 Days',
+		lessons: [
+			{ position: 1, status: :completed, completed_days_ago: 5 },
+			{ position: 2, status: :in_progress, started_days_ago: 2 },
+			{ position: 3, status: :not_started, due_days_ago: 1 }
+		]
+	},
+	{
+		user: users[:student_two],
+		course_title: 'Become Job-Ready as a Ruby on Rails Developer',
+		lessons: [
+			{ position: 1, status: :completed, completed_days_ago: 7 },
+			{ position: 2, status: :completed, completed_days_ago: 4 },
+			{ position: 3, status: :skipped, due_days_ago: 2 }
+		]
+	}
+]
+
+progress_updates.each do |config|
+	course = Course.find_by!(title: config[:course_title])
+	config[:lessons].each do |lesson_config|
+		lesson = course.lessons.find_by!(position: lesson_config[:position])
+		enrollment = Enrollment.find_by!(user: config[:user], course: course)
+		progress = LessonProgress.find_or_initialize_by(user: config[:user], lesson: lesson)
+		progress.status = lesson_config[:status]
+		progress.started_at = lesson_config[:started_days_ago] ? lesson_config[:started_days_ago].days.ago : progress.started_at || enrollment.enrolled_at
+		progress.completed_at = lesson_config[:completed_days_ago]&.days&.ago
+		progress.due_at = lesson_config[:due_days_ago] ? lesson_config[:due_days_ago].days.ago : progress.due_at || Progress::Initializer.due_at_for(enrollment.enrolled_at, lesson)
+		progress.save!
+	end
+end
 # This file should ensure the existence of records required to run the application in every environment (production,
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).

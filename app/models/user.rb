@@ -17,6 +17,8 @@ class User < ApplicationRecord
            dependent: :restrict_with_exception
   has_many :enrollments, dependent: :destroy, inverse_of: :user
   has_many :enrolled_courses, through: :enrollments, source: :course
+  has_many :lesson_progresses, dependent: :destroy, inverse_of: :user
+  has_many :answers, dependent: :destroy, inverse_of: :user
 
   validates :role, :plan, :theme_preference, presence: true
   validates :ai_credits_used, numericality: { greater_than_or_equal_to: 0 }

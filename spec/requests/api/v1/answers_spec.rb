@@ -13,13 +13,17 @@ RSpec.describe 'API V1 Answers', type: :request do
     wrong_choice = question.choices.find_by!(body: 'Wrong answer')
     correct_choice = question.choices.find_by!(body: 'Correct answer')
 
-    post "/api/v1/courses/#{course.id}/modules/#{course_module.id}/lessons/#{lesson.id}/questions/#{question.id}/answer",
+        expect do
+       post "/api/v1/courses/#{course.id}/modules/#{course_module.id}/lessons/#{lesson.id}/questions/#{question.id}/answer",
          params: { choice_id: correct_choice.id }.to_json,
          headers: auth_headers_for(student)
+        end.to change(Answer, :count).by(1)
 
     expect(response).to have_http_status(:ok)
     expect(parsed_body).to eq('correct' => true, 'explanation' => 'Correct because the association direction is right.')
     expect(wrong_choice.reload.is_correct).to be(false)
+        expect(student.lesson_progresses.find_by!(lesson: lesson)).to be_completed
+        expect(student.answers.order(:id).last.choice_id).to eq(correct_choice.id)
   end
 
   it 'returns correct false for the wrong mcq choice' do
@@ -35,6 +39,7 @@ RSpec.describe 'API V1 Answers', type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(parsed_body).to eq('correct' => false, 'explanation' => 'Look at the core concept again.')
+        expect(student.lesson_progresses.find_by!(lesson: lesson).status).to eq('in_progress')
   end
 
   it 'evaluates a code output answer' do
@@ -47,6 +52,8 @@ RSpec.describe 'API V1 Answers', type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(parsed_body).to eq('correct' => true, 'explanation' => 'Match the exact printed output.')
+        expect(student.answers.order(:id).last.answer_text).to eq('4')
+        expect(student.lesson_progresses.find_by!(lesson: lesson)).to be_completed
   end
 
   def parsed_body
