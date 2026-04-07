@@ -15,6 +15,8 @@ class User < ApplicationRecord
            foreign_key: :created_by_id,
            inverse_of: :creator,
            dependent: :restrict_with_exception
+  has_many :enrollments, dependent: :destroy, inverse_of: :user
+  has_many :enrolled_courses, through: :enrollments, source: :course
 
   validates :role, :plan, :theme_preference, presence: true
   validates :ai_credits_used, numericality: { greater_than_or_equal_to: 0 }

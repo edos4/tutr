@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_07_130002) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_07_134000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -90,6 +90,20 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_130002) do
     t.index ["target_goal"], name: "index_courses_on_target_goal"
   end
 
+  create_table "enrollments", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "course_id", null: false
+    t.integer "goal", null: false
+    t.datetime "enrolled_at", null: false
+    t.integer "status", default: 0, null: false
+    t.boolean "paid", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["course_id"], name: "index_enrollments_on_course_id"
+    t.index ["user_id", "course_id"], name: "index_enrollments_on_user_id_and_course_id", unique: true
+    t.index ["user_id"], name: "index_enrollments_on_user_id"
+  end
+
   create_table "lessons", force: :cascade do |t|
     t.bigint "module_id", null: false
     t.string "title", null: false
@@ -139,6 +153,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_130002) do
   add_foreign_key "coding_questions", "lessons"
   add_foreign_key "course_modules", "courses"
   add_foreign_key "courses", "users", column: "created_by_id"
+  add_foreign_key "enrollments", "courses"
+  add_foreign_key "enrollments", "users"
   add_foreign_key "lessons", "course_modules", column: "module_id"
   add_foreign_key "questions", "lessons"
 end

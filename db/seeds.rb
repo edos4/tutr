@@ -351,6 +351,24 @@ Course.includes(course_modules: :lessons).find_each do |course|
 		)
 	end
 end
+
+enrollment_configs = [
+	{ user: users[:student_one], course_title: 'Build and Launch a Rails SaaS in 30 Days', goal: :build_saas, paid: false, status: :active },
+	{ user: users[:student_one], course_title: 'Become Job-Ready as a Ruby on Rails Developer', goal: :get_job, paid: true, status: :active },
+	{ user: users[:student_two], course_title: 'Build and Launch a Rails SaaS in 30 Days', goal: :build_saas, paid: true, status: :paused },
+	{ user: users[:student_two], course_title: 'Become Job-Ready as a Ruby on Rails Developer', goal: :get_job, paid: false, status: :active }
+]
+
+enrollment_configs.each do |config|
+	course = Course.find_by!(title: config[:course_title])
+	enrollment = Enrollment.find_or_initialize_by(user: config[:user], course: course)
+	enrollment.update!(
+		goal: config[:goal],
+		enrolled_at: enrollment.enrolled_at || Time.current,
+		status: config[:status],
+		paid: config[:paid]
+	)
+end
 # This file should ensure the existence of records required to run the application in every environment (production,
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).

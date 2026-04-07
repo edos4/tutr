@@ -18,6 +18,9 @@ module Api
         authorize_curriculum_view!
         return if performed?
 
+        access_result = Enrollments::AccessChecker.new(user: current_user, lesson: @lesson).call
+        return render_forbidden(access_result[:reason]) unless access_result[:accessible]
+
         render json: { lesson: lesson_payload(@lesson) }
       end
 

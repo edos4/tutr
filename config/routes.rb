@@ -11,6 +11,7 @@ Rails.application.routes.draw do
 
       resources :courses do
         post :generate, on: :member
+        post :enroll, to: 'enrollments#create', on: :member
 
         resources :course_modules, path: :modules, as: :modules do
           patch :reorder, on: :collection
@@ -24,6 +25,8 @@ Rails.application.routes.draw do
           end
         end
       end
+
+      resources :enrollments, only: %i[index update]
     end
   end
 end

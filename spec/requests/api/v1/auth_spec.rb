@@ -25,7 +25,7 @@ RSpec.describe 'API V1 Auth', type: :request do
 
       post '/api/v1/auth/register', params: invalid_params.to_json, headers: json_headers
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(parsed_body['errors']).to be_present
     end
   end
