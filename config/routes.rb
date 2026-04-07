@@ -33,6 +33,7 @@ Rails.application.routes.draw do
           get 'by_course/:course_id', action: :by_course
         end
       end
+      get 'weaknesses/:topic/remediation', to: 'remediations#show'
       resources :lessons, only: [] do
         resource :progress, only: :update, controller: 'lesson_progresses'
       end

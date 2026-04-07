@@ -408,12 +408,50 @@ end
 weakness_configs = [
 	{ user: users[:student_one], topic: 'Active Record Associations', error_count: 3, last_triggered_at: 2.hours.ago },
 	{ user: users[:student_one], topic: 'Routing Basics', error_count: 1, last_triggered_at: 1.day.ago },
-	{ user: users[:student_two], topic: 'Ruby Enumerables', error_count: 2, last_triggered_at: 3.hours.ago }
+	{ user: users[:student_two], topic: 'Ruby Enumerables', error_count: 3, last_triggered_at: 3.hours.ago }
 ]
 
 weakness_configs.each do |config|
 	weakness = StudentWeakness.find_or_initialize_by(user: config[:user], topic: config[:topic])
 	weakness.update!(error_count: config[:error_count], last_triggered_at: config[:last_triggered_at])
+end
+
+remediation_payloads = [
+	{
+		user: users[:student_one],
+		topic: 'Active Record Associations',
+		error_count: 3,
+		body: {
+			topic: 'Active Record Associations',
+			explanation: 'Associations describe how models relate and who owns the foreign key.',
+			examples: ['A User has_many courses.', 'A Course belongs_to a creator user.'],
+			practice_questions: ['Which model stores the foreign key for belongs_to?', 'When should inverse_of be added?']
+		}.to_json
+	},
+	{
+		user: users[:student_two],
+		topic: 'Ruby Enumerables',
+		error_count: 3,
+		body: {
+			topic: 'Ruby Enumerables',
+			explanation: 'Enumerable methods transform collections without manual loops.',
+			examples: ['Use map to transform values.', 'Use select to filter arrays.'],
+			practice_questions: ['What does map return?', 'When should you use each instead of select?']
+		}.to_json
+	}
+]
+
+remediation_payloads.each do |config|
+	cache_key = Ai::RemediationEngine.cache_key_for(user_id: config[:user].id, topic: config[:topic], error_count: config[:error_count])
+	ai_content = AiContent.find_or_initialize_by(cache_key: cache_key)
+	ai_content.update!(
+		content_type: :remediation,
+		body: config[:body],
+		generated_at: Time.current,
+		model_used: 'seeded-remediation',
+		tokens_used: 0,
+		metadata: { user_id: config[:user].id, topic: config[:topic], error_count: config[:error_count] }
+	)
 end
 # This file should ensure the existence of records required to run the application in every environment (production,
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.

@@ -82,11 +82,12 @@ module Api
         return unless weakness.error_count >= remediation_threshold
         return unless (weakness.error_count % remediation_threshold).zero?
 
+        Ai::RemediationEngine.mark_in_progress(user_id: current_user.id, topic: weakness.topic)
         Ai::RemediateWeaknessJob.perform_later(current_user.id, weakness.topic)
       end
 
       def remediation_threshold
-        Rails.application.config.respond_to?(:remediation_threshold) ? Rails.application.config.remediation_threshold : 3
+        RemediationConfig.threshold
       end
 
       def lesson_completed_by_answers?
