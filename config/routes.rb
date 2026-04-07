@@ -1,6 +1,11 @@
 Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
+  root 'website#show'
+  post 'register', to: 'website/auth#register'
+  post 'login', to: 'website/auth#login'
+  delete 'logout', to: 'website/auth#logout'
+
   namespace :api do
     namespace :v1 do
       devise_for :users, skip: :all

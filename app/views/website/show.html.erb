@@ -1,0 +1,187 @@
+<section class="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.18),_transparent_24%),radial-gradient(circle_at_bottom_right,_rgba(251,191,36,0.16),_transparent_26%),linear-gradient(180deg,_#020617_0%,_#0f172a_48%,_#111827_100%)] px-4 py-8 text-slate-100 light-theme:bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.14),_transparent_24%),radial-gradient(circle_at_bottom_right,_rgba(251,191,36,0.12),_transparent_26%),linear-gradient(180deg,_#f8fafc_0%,_#e2e8f0_100%)] light-theme:text-slate-900" data-testid="website-shell" data-theme="<%= @resolved_theme %>">
+  <div class="mx-auto max-w-7xl space-y-8">
+    <header class="rounded-[2rem] border border-white/10 bg-slate-950/55 px-6 py-5 shadow-2xl backdrop-blur light-theme:border-slate-300 light-theme:bg-white/85">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex items-center gap-4">
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-400 text-lg font-black text-slate-950">T</div>
+          <div>
+            <p class="text-xs uppercase tracking-[0.35em] text-cyan-300 light-theme:text-cyan-700">Outcome-Driven Learning</p>
+            <h1 class="mt-1 text-2xl font-black tracking-tight">Tutr Website</h1>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <% if current_user.present? %>
+            <a href="<%= current_dashboard_path %>" class="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-200 light-theme:border-emerald-600/30 light-theme:bg-emerald-100 light-theme:text-emerald-700">Continue</a>
+            <form action="/logout" method="post" class="inline-flex">
+              <input type="hidden" name="_method" value="delete">
+              <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+              <button type="submit" class="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-200 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-700">Logout</button>
+            </form>
+          <% else %>
+            <a href="#auth" class="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-200 light-theme:border-cyan-600/30 light-theme:bg-cyan-100 light-theme:text-cyan-700">Start Here</a>
+          <% end %>
+          <form action="/dashboard/theme" method="post" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 light-theme:border-slate-300 light-theme:bg-white">
+            <input type="hidden" name="_method" value="patch">
+            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+            <button type="submit" name="theme" value="light" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'light' ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Light</button>
+            <button type="submit" name="theme" value="dark" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'dark' ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Dark</button>
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <% if flash[:notice].present? || flash[:alert].present? %>
+      <div class="rounded-3xl border px-5 py-4 text-sm font-medium <%= flash[:alert].present? ? 'border-rose-400/40 bg-rose-500/10 text-rose-100 light-theme:border-rose-300 light-theme:bg-rose-100 light-theme:text-rose-700' : 'border-emerald-400/40 bg-emerald-500/10 text-emerald-100 light-theme:border-emerald-300 light-theme:bg-emerald-100 light-theme:text-emerald-700' %>">
+        <%= flash[:alert] || flash[:notice] %>
+      </div>
+    <% end %>
+
+    <section class="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+      <article class="rounded-[2rem] border border-white/10 bg-slate-950/55 p-8 shadow-2xl light-theme:border-slate-300 light-theme:bg-white/85">
+        <p class="text-xs uppercase tracking-[0.4em] text-cyan-300 light-theme:text-cyan-700">Build Results, Not Just Habits</p>
+        <h2 class="mt-4 max-w-4xl text-5xl font-black leading-tight tracking-tight">A programming platform designed to force real outcomes.</h2>
+        <p class="mt-5 max-w-2xl text-base leading-7 text-slate-300 light-theme:text-slate-600">Tutr turns vague learning into a structured path toward shipping a SaaS, landing a job, or earning freelance income. Curriculum, accountability, adaptive support, and monetization are already wired into the product.</p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href="#auth" class="rounded-full bg-cyan-400 px-5 py-3 text-sm font-black uppercase tracking-[0.2em] text-slate-950 hover:bg-cyan-300">Register</a>
+          <a href="#how-it-works" class="rounded-full border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-slate-200 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-700">How It Works</a>
+        </div>
+        <div class="mt-10 grid gap-4 sm:grid-cols-3">
+          <div class="rounded-3xl bg-white/5 p-4 light-theme:bg-slate-50">
+            <div class="text-xs uppercase tracking-[0.2em] text-slate-400 light-theme:text-slate-500">Students</div>
+            <div class="mt-2 text-3xl font-black">100K</div>
+          </div>
+          <div class="rounded-3xl bg-white/5 p-4 light-theme:bg-slate-50">
+            <div class="text-xs uppercase tracking-[0.2em] text-slate-400 light-theme:text-slate-500">Tracks</div>
+            <div class="mt-2 text-3xl font-black">3</div>
+          </div>
+          <div class="rounded-3xl bg-white/5 p-4 light-theme:bg-slate-50">
+            <div class="text-xs uppercase tracking-[0.2em] text-slate-400 light-theme:text-slate-500">AI Surfaces</div>
+            <div class="mt-2 text-3xl font-black">4</div>
+          </div>
+        </div>
+      </article>
+
+      <article id="auth" class="rounded-[2rem] border border-white/10 bg-slate-950/55 p-8 shadow-2xl light-theme:border-slate-300 light-theme:bg-white/85">
+        <div class="mb-6 flex items-center justify-between">
+          <div>
+            <p class="text-xs uppercase tracking-[0.35em] text-amber-300 light-theme:text-amber-700">Access</p>
+            <h2 class="mt-2 text-2xl font-black tracking-tight">Register Or Login</h2>
+          </div>
+          <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.25em] text-slate-200 light-theme:bg-slate-100 light-theme:text-slate-700">Live HTML Flow</span>
+        </div>
+        <div class="grid gap-6 lg:grid-cols-2 xl:grid-cols-1">
+          <form action="/register" method="post" class="space-y-4 rounded-3xl border border-white/10 bg-white/5 p-5 light-theme:border-slate-200 light-theme:bg-slate-50">
+            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+            <div>
+              <label for="register_email" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Email</label>
+              <input id="register_email" name="user[email]" type="email" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900" placeholder="student@example.com">
+            </div>
+            <div>
+              <label for="register_password" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Password</label>
+              <input id="register_password" name="user[password]" type="password" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900">
+            </div>
+            <div>
+              <label for="register_password_confirmation" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Confirm Password</label>
+              <input id="register_password_confirmation" name="user[password_confirmation]" type="password" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900">
+            </div>
+            <button type="submit" class="w-full rounded-full bg-cyan-400 px-5 py-3 text-sm font-black uppercase tracking-[0.2em] text-slate-950 hover:bg-cyan-300">Create Student Account</button>
+          </form>
+
+          <form action="/login" method="post" class="space-y-4 rounded-3xl border border-white/10 bg-white/5 p-5 light-theme:border-slate-200 light-theme:bg-slate-50">
+            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+            <div>
+              <label for="login_email" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Email</label>
+              <input id="login_email" name="user[email]" type="email" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900" placeholder="admin@tutr.test">
+            </div>
+            <div>
+              <label for="login_password" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Password</label>
+              <input id="login_password" name="user[password]" type="password" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900">
+            </div>
+            <button type="submit" class="w-full rounded-full bg-amber-400 px-5 py-3 text-sm font-black uppercase tracking-[0.2em] text-slate-950 hover:bg-amber-300">Login</button>
+          </form>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid gap-6 lg:grid-cols-3" data-testid="website-outcomes">
+      <% [
+        ['Build and launch a real SaaS', 'Ship a monetizable product with accountable milestones and launch pressure.'],
+        ['Become job-ready', 'Convert study time into portfolio proof, interview stories, and hiring-ready artifacts.'],
+        ['Earn freelance income', 'Package a service offer, close clients, and deliver with structured execution.']
+      ].each do |title, body| %>
+        <article class="rounded-[2rem] border border-white/10 bg-slate-950/55 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
+          <h3 class="text-2xl font-black tracking-tight"><%= title %></h3>
+          <p class="mt-3 text-sm leading-7 text-slate-300 light-theme:text-slate-600"><%= body %></p>
+        </article>
+      <% end %>
+    </section>
+
+    <section id="how-it-works" class="grid gap-6 xl:grid-cols-[1fr_1fr]">
+      <article class="rounded-[2rem] border border-white/10 bg-slate-950/55 p-8 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
+        <p class="text-xs uppercase tracking-[0.35em] text-emerald-300 light-theme:text-emerald-700">How It Works</p>
+        <div class="mt-5 space-y-5 text-sm leading-7 text-slate-300 light-theme:text-slate-600">
+          <p><strong class="text-white light-theme:text-slate-900">Curriculum:</strong> AI generates a concrete outcome path, not a theory syllabus.</p>
+          <p><strong class="text-white light-theme:text-slate-900">Accountability:</strong> due dates, behind-schedule tracking, and daily pressure keep momentum visible.</p>
+          <p><strong class="text-white light-theme:text-slate-900">Adaptive support:</strong> skill profiles and difficulty adjustments respond to real performance.</p>
+          <p><strong class="text-white light-theme:text-slate-900">Credentialing:</strong> certificates issue through an external provider once real completion is proven.</p>
+        </div>
+      </article>
+      <article class="rounded-[2rem] border border-white/10 bg-slate-950/55 p-8 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
+        <p class="text-xs uppercase tracking-[0.35em] text-fuchsia-300 light-theme:text-fuchsia-700">Access Model</p>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <div class="rounded-3xl bg-white/5 p-5 light-theme:bg-slate-50">
+            <div class="text-xs uppercase tracking-[0.2em] text-slate-400 light-theme:text-slate-500">Free</div>
+            <div class="mt-2 text-3xl font-black">Preview</div>
+            <p class="mt-3 text-sm text-slate-300 light-theme:text-slate-600">Public preview lessons and limited tutor access.</p>
+          </div>
+          <div class="rounded-3xl bg-white/5 p-5 light-theme:bg-slate-50">
+            <div class="text-xs uppercase tracking-[0.2em] text-slate-400 light-theme:text-slate-500">Paid</div>
+            <div class="mt-2 text-3xl font-black">Full</div>
+            <p class="mt-3 text-sm text-slate-300 light-theme:text-slate-600">Subscriptions, course purchases, vouchers, tutor expansion, and certificates.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+      <article class="rounded-[2rem] border border-white/10 bg-slate-950/55 p-8 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
+        <p class="text-xs uppercase tracking-[0.35em] text-rose-300 light-theme:text-rose-700">Credibility</p>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <div class="rounded-3xl bg-white/5 p-5 light-theme:bg-slate-50">
+            <div class="text-3xl font-black">Async AI</div>
+            <p class="mt-3 text-sm text-slate-300 light-theme:text-slate-600">No request-time generation. Jobs are queued, cached, and reviewable.</p>
+          </div>
+          <div class="rounded-3xl bg-white/5 p-5 light-theme:bg-slate-50">
+            <div class="text-3xl font-black">Role Control</div>
+            <p class="mt-3 text-sm text-slate-300 light-theme:text-slate-600">Super admin, principal, teacher, and student workflows are explicit.</p>
+          </div>
+          <div class="rounded-3xl bg-white/5 p-5 light-theme:bg-slate-50">
+            <div class="text-3xl font-black">Voucher Ready</div>
+            <p class="mt-3 text-sm text-slate-300 light-theme:text-slate-600">School and campaign-based access can be granted at enrollment.</p>
+          </div>
+          <div class="rounded-3xl bg-white/5 p-5 light-theme:bg-slate-50">
+            <div class="text-3xl font-black">Tailwind UI</div>
+            <p class="mt-3 text-sm text-slate-300 light-theme:text-slate-600">Responsive marketing and product surfaces share the same theme language.</p>
+          </div>
+        </div>
+      </article>
+      <article class="rounded-[2rem] border border-white/10 bg-slate-950/55 p-8 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85" data-testid="website-faq">
+        <p class="text-xs uppercase tracking-[0.35em] text-violet-300 light-theme:text-violet-700">FAQ</p>
+        <div class="mt-5 space-y-4 text-sm leading-7 text-slate-300 light-theme:text-slate-600">
+          <div>
+            <h3 class="font-bold text-white light-theme:text-slate-900">Can I start for free?</h3>
+            <p>Yes. Public preview lessons and free-tier tutor limits are available before upgrading or redeeming a voucher.</p>
+          </div>
+          <div>
+            <h3 class="font-bold text-white light-theme:text-slate-900">Can schools onboard teachers?</h3>
+            <p>Yes. Super admins create principals, and principals create teachers who then author courses.</p>
+          </div>
+          <div>
+            <h3 class="font-bold text-white light-theme:text-slate-900">Are certificates automatic?</h3>
+            <p>They are queued once the course is fully complete and verified, then issued by an external certificate provider.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </div>
+</section>

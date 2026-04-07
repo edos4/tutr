@@ -1343,6 +1343,49 @@ end
 
 ---
 
+### Phase 16 — Website
+
+**Goal:** A public marketing website that converts visitors into registered users and logged-in students without leaving the main app.
+
+**Requirements:**
+- Public website at `/` built with Tailwind CSS
+- Dark/light mode toggle present on the website and consistent with the rest of the app
+- Visitors can register and log in directly from the website
+- Successful website login/register must land users in the correct HTML workspace (`/dashboard` for students, `/admin/dashboard` for admin-level users)
+- Website should feel like a complete product surface, not just a login form
+
+**Website Sections:**
+- Hero with strong CTA and outcome positioning
+- Outcome tracks section for `build_saas`, `get_job`, `earn_income`
+- How-it-works section explaining curriculum, accountability, AI remediation, and tutor guidance
+- Social proof / credibility section summarizing platform strengths
+- Pricing / access section explaining free preview, subscriptions, vouchers, and certificates
+- FAQ section handling common trust and delivery questions
+- Auth section with registration and login forms
+
+**Controllers:**
+- `WebsiteController` — renders the public landing page and role-aware CTA state
+- `Website::AuthController` — HTML register/login/logout flow that sets a cookie-backed JWT for browser navigation
+
+**Authentication Behavior:**
+- Website auth reuses the same JWT identity as API auth
+- JWT is stored in a secure cookie for HTML navigation
+- Existing HTML dashboard/admin pages must accept cookie-backed JWT auth in addition to `Authorization` header auth
+
+**UI Layer:**
+- Root landing page at `/`
+- Register form posts to `/register`
+- Login form posts to `/login`
+- Logout action posts to `/logout` using method override `DELETE`
+- Tailwind-based responsive layout with a persistent theme toggle
+
+**RSpec Tests:**
+- `website_spec.rb` — root page renders key sections and auth forms, register redirects to `/dashboard`, admin login redirects to `/admin/dashboard`, logout returns to `/`
+
+**Verification:** Open `/`, toggle theme, register a new student, confirm redirect to student dashboard. Log out, sign in as admin, confirm redirect to admin dashboard. Confirm website remains accessible when signed out.
+
+---
+
 ## Constraints
 
 - Do not skip phases
