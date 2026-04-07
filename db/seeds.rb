@@ -453,6 +453,35 @@ remediation_payloads.each do |config|
 		metadata: { user_id: config[:user].id, topic: config[:topic], error_count: config[:error_count] }
 	)
 end
+
+enrollment_one = Enrollment.find_by!(user: users[:student_one], course: Course.find_by!(title: 'Build and Launch a Rails SaaS in 30 Days'))
+enrollment_two = Enrollment.find_by!(user: users[:student_two], course: Course.find_by!(title: 'Become Job-Ready as a Ruby on Rails Developer'))
+
+enrollment_one.update!(enrolled_at: 12.days.ago, behind_schedule: false)
+enrollment_two.update!(enrolled_at: 9.days.ago, behind_schedule: false)
+
+LessonProgress.where(user: enrollment_one.user, lesson: enrollment_one.course.lessons).find_each do |progress|
+	progress.update!(due_at: Accountability::DeadlineCalculator.new(enrollment: enrollment_one, lesson: progress.lesson).call)
+end
+
+LessonProgress.where(user: enrollment_two.user, lesson: enrollment_two.course.lessons).find_each do |progress|
+	progress.update!(due_at: Accountability::DeadlineCalculator.new(enrollment: enrollment_two, lesson: progress.lesson).call)
+end
+
+create_or_update_streak = lambda do |user:, current_streak:, longest_streak:, last_activity_date:|
+	streak = Streak.find_or_initialize_by(user: user)
+	streak.update!(
+		current_streak: current_streak,
+		longest_streak: longest_streak,
+		last_activity_date: last_activity_date
+	)
+end
+
+create_or_update_streak.call(user: users[:student_one], current_streak: 4, longest_streak: 7, last_activity_date: Date.current)
+create_or_update_streak.call(user: users[:student_two], current_streak: 2, longest_streak: 3, last_activity_date: Date.current - 1)
+
+Accountability::ScheduleChecker.new(user: enrollment_one.user, course: enrollment_one.course).call
+Accountability::ScheduleChecker.new(user: enrollment_two.user, course: enrollment_two.course).call
 # This file should ensure the existence of records required to run the application in every environment (production,
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).

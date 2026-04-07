@@ -14,6 +14,7 @@ module Progress
       progress.completed_at = Time.current
       progress.due_at ||= Progress::Initializer.due_at_for(Time.current, @lesson)
       progress.save!
+      Accountability::StreakTracker.new(user: @user).call(completed_on: progress.completed_at.to_date)
       progress
     end
   end

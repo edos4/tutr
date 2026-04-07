@@ -13,6 +13,7 @@ Rails.application.routes.draw do
         post :generate, on: :member
         post :enroll, to: 'enrollments#create', on: :member
         get :progress, to: 'progress#show', on: :member
+        get :schedule, to: 'accountability#show', on: :member
 
         resources :course_modules, path: :modules, as: :modules do
           patch :reorder, on: :collection
@@ -28,6 +29,7 @@ Rails.application.routes.draw do
       end
 
       resources :enrollments, only: %i[index update]
+      resource :streaks, only: :show, controller: 'streaks'
       resources :weaknesses, only: :index do
         collection do
           get 'by_course/:course_id', action: :by_course

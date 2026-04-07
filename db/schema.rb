@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_07_143000) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_07_150001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -114,6 +114,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_143000) do
     t.boolean "paid", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "behind_schedule", default: false, null: false
     t.index ["course_id"], name: "index_enrollments_on_course_id"
     t.index ["user_id", "course_id"], name: "index_enrollments_on_user_id_and_course_id", unique: true
     t.index ["user_id"], name: "index_enrollments_on_user_id"
@@ -159,6 +160,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_143000) do
     t.index ["topic"], name: "index_questions_on_topic"
   end
 
+  create_table "streaks", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "current_streak", default: 0, null: false
+    t.integer "longest_streak", default: 0, null: false
+    t.date "last_activity_date"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_streaks_on_user_id", unique: true
+  end
+
   create_table "student_weaknesses", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "topic", null: false
@@ -202,5 +213,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_07_143000) do
   add_foreign_key "lesson_progresses", "users"
   add_foreign_key "lessons", "course_modules", column: "module_id"
   add_foreign_key "questions", "lessons"
+  add_foreign_key "streaks", "users"
   add_foreign_key "student_weaknesses", "users"
 end

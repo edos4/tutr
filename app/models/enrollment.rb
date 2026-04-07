@@ -7,4 +7,6 @@ class Enrollment < ApplicationRecord
 
   validates :enrolled_at, presence: true
   validates :user_id, uniqueness: { scope: :course_id }
+
+  scope :active_only, -> { where(status: statuses[:active]) }
 end

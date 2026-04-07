@@ -5,7 +5,7 @@ class AiContent < ApplicationRecord
     super
   end
 
-  enum :content_type, { curriculum: 0, remediation: 1, tutor_response: 2, explanation: 3 }, validate: true
+  enum :content_type, { curriculum: 0, remediation: 1, tutor_response: 2, explanation: 3, summary: 4 }, validate: true
 
   validates :cache_key, presence: true, uniqueness: true
   validates :body, :content_type, presence: true
