@@ -7,6 +7,7 @@ RSpec.describe 'Admin Theme', type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include('theme-toggle')
     expect(response.body).to include('data-theme="light"')
+    expect(response.body).to include('Logout')
   end
 
   it 'persists theme across admin pages' do

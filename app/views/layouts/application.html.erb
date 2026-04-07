@@ -21,7 +21,21 @@
     <%= stylesheet_link_tag :app %>
   </head>
 
-  <body data-theme="<%= theme_data_attribute(@resolved_theme) %>" class="min-h-screen bg-slate-950 text-slate-100 antialiased">
-    <%= yield %>
+  <body data-theme="<%= theme_data_attribute(@resolved_theme) %>" class="theme-root light-theme dark-theme <%= authenticated_page? ? 'authenticated-body' : 'public-body' %>">
+    <% if authenticated_page? %>
+      <div class="auth-shell auth-shell--<%= authenticated_shell_variant %>">
+        <%= render 'layouts/authenticated_topbar' %>
+        <main class="auth-main">
+          <% if flash[:notice].present? || flash[:alert].present? %>
+            <div class="auth-flash <%= flash[:alert].present? ? 'auth-flash--alert' : 'auth-flash--notice' %>">
+              <%= flash[:alert] || flash[:notice] %>
+            </div>
+          <% end %>
+          <%= yield %>
+        </main>
+      </div>
+    <% else %>
+      <%= yield %>
+    <% end %>
   </body>
 </html>

@@ -11,6 +11,13 @@ RSpec.describe 'Website', type: :request do
     expect(response.body).to include('theme-toggle')
   end
 
+  it 'updates website theme and redirects back to the landing page' do
+    patch '/dashboard/theme', params: { theme: 'light', return_to: '/' }
+
+    expect(response).to redirect_to('/')
+    expect(response.cookies['dashboard_theme']).to eq('light')
+  end
+
   it 'registers from the website and reaches the student dashboard' do
     post '/register', params: {
       user: {

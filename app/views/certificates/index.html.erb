@@ -1,82 +1,74 @@
-<section class="dashboard-shell min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(251,191,36,0.18),_transparent_26%),linear-gradient(180deg,_#111827_0%,_#1f2937_48%,_#0f172a_100%)] px-4 py-8 text-slate-100 light-theme:bg-[radial-gradient(circle_at_top_left,_rgba(250,204,21,0.18),_transparent_28%),linear-gradient(180deg,_#fffbeb_0%,_#fef3c7_100%)] light-theme:text-slate-900" data-testid="certificates-shell" data-theme="<%= @resolved_theme %>">
-  <div class="mx-auto max-w-7xl space-y-8">
-    <header class="rounded-3xl border border-white/10 bg-slate-950/60 p-6 shadow-2xl light-theme:border-amber-200 light-theme:bg-white/85">
-      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p class="text-xs uppercase tracking-[0.35em] text-amber-300 light-theme:text-amber-700">Outcome Proof</p>
-          <h1 class="mt-2 text-4xl font-black tracking-tight">Certificates</h1>
-          <p class="mt-2 max-w-2xl text-sm text-slate-300 light-theme:text-slate-600">Request certificates for fully completed courses, monitor issuance state, and open verification links after the external issuer finishes.</p>
-        </div>
-        <form action="/dashboard/theme" method="post" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 light-theme:border-slate-300 light-theme:bg-white">
-          <input type="hidden" name="_method" value="patch">
-          <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-          <button type="submit" name="theme" value="light" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'light' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Light</button>
-          <button type="submit" name="theme" value="dark" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'dark' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Dark</button>
-        </form>
-      </div>
-    </header>
-
-    <div id="certificate-app" data-token="<%= api_bearer_token %>" class="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-      <section class="space-y-6">
-        <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
-          <div class="mb-4 flex items-center justify-between">
-            <h2 class="text-xl font-bold">Course Completion Queue</h2>
-            <span class="text-xs uppercase tracking-[0.3em] text-slate-400 light-theme:text-slate-500">Issue Or Review</span>
-          </div>
-          <div id="certificate-courses" class="space-y-4">
-            <% @catalog.fetch(:courses).each do |course| %>
-              <article class="rounded-2xl border border-white/10 bg-white/5 p-4 light-theme:border-slate-200 light-theme:bg-slate-50" data-course-id="<%= course[:id] %>">
-                <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-                  <div>
-                    <h3 class="text-lg font-semibold"><%= course[:title] %></h3>
-                    <p class="mt-1 text-sm text-slate-300 light-theme:text-slate-600"><%= course[:outcome] %></p>
-                  </div>
-                  <div class="text-right">
-                    <div class="text-3xl font-black text-amber-300 light-theme:text-amber-700"><%= course[:completion_percentage] %>%</div>
-                    <div class="text-xs uppercase tracking-[0.25em] text-slate-400 light-theme:text-slate-500">Completion</div>
-                  </div>
-                </div>
-                <div class="mt-4 flex flex-wrap items-center gap-3">
-                  <% disabled = course[:completion_percentage] < 100 || !course[:can_request_certificate] %>
-                  <button type="button" class="issue-certificate rounded-full px-4 py-2 text-xs font-black uppercase tracking-[0.2em] <%= disabled ? 'cursor-not-allowed bg-slate-700 text-slate-300 light-theme:bg-slate-200 light-theme:text-slate-500' : 'bg-amber-400 text-slate-950 hover:bg-amber-300' %>" data-course-id="<%= course[:id] %>" <%= 'disabled' if disabled %>>Issue Certificate</button>
-                  <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-200 light-theme:bg-white light-theme:text-slate-700"><%= course[:certificate_status] || 'none' %></span>
-                  <% if course[:certificate_uid].present? %>
-                    <span class="text-xs text-slate-400 light-theme:text-slate-500">UID: <%= course[:certificate_uid] %></span>
-                  <% end %>
-                </div>
-              </article>
-            <% end %>
-          </div>
-        </article>
-      </section>
-
-      <section class="space-y-6">
-        <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
-          <div class="mb-4 flex items-center justify-between">
-            <h2 class="text-xl font-bold">Issued Records</h2>
-            <span class="text-xs uppercase tracking-[0.3em] text-slate-400 light-theme:text-slate-500">External Verification</span>
-          </div>
-          <div id="certificate-records" class="space-y-3">
-            <% @catalog.fetch(:certificates).each do |certificate| %>
-              <article class="rounded-2xl border border-white/10 bg-white/5 p-4 light-theme:border-slate-200 light-theme:bg-slate-50">
-                <div class="flex items-center justify-between gap-3">
-                  <div>
-                    <p class="font-semibold"><%= certificate[:course_title] %></p>
-                    <p class="mt-1 text-xs uppercase tracking-[0.2em] text-slate-400 light-theme:text-slate-500"><%= certificate[:status] %></p>
-                  </div>
-                  <div class="text-right text-xs text-slate-400 light-theme:text-slate-500"><%= certificate[:issued_at] ? l(certificate[:issued_at], format: :short) : 'Queued' %></div>
-                </div>
-                <p class="mt-3 text-sm text-slate-300 light-theme:text-slate-600">Completion: <%= certificate[:completion_percentage] %>%</p>
-                <% if certificate[:verification_url].present? %>
-                  <a href="<%= certificate[:verification_url] %>" target="_blank" rel="noreferrer" class="mt-3 inline-flex rounded-full bg-white/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-200 light-theme:bg-white light-theme:text-amber-700">Open Verification</a>
-                <% end %>
-              </article>
-            <% end %>
-          </div>
-          <p id="certificate-status" class="mt-4 text-sm text-slate-300 light-theme:text-slate-600">Request a certificate for a completed course to queue issuance.</p>
-        </article>
-      </section>
+<section class="auth-page auth-page--student" data-testid="certificates-shell" data-theme="<%= @resolved_theme %>">
+  <header class="auth-hero auth-hero--student">
+    <div>
+      <p class="auth-eyebrow">Outcome Proof</p>
+      <h1 class="auth-title">Certificates</h1>
+      <p class="auth-description">Request certificates for fully completed courses, monitor issuance state, and open verification links after the external issuer finishes.</p>
     </div>
+  </header>
+
+  <div id="certificate-app" data-token="<%= api_bearer_token %>" class="auth-layout auth-layout--dashboard">
+    <section class="auth-stack">
+      <article class="auth-card">
+        <div class="auth-card-header">
+          <div>
+            <p class="auth-card-kicker">Issue Or Review</p>
+            <h2 class="auth-card-title">Course Completion Queue</h2>
+          </div>
+        </div>
+        <div id="certificate-courses" class="auth-list">
+          <% @catalog.fetch(:courses).each do |course| %>
+            <article class="auth-list-item auth-list-item--course" data-course-id="<%= course[:id] %>">
+              <div class="auth-split auth-split--start">
+                <div>
+                  <h3 class="auth-item-title"><%= course[:title] %></h3>
+                  <p class="auth-item-copy"><%= course[:outcome] %></p>
+                </div>
+                <div class="auth-score auth-score--amber">
+                  <strong><%= course[:completion_percentage] %>%</strong>
+                  <span>Completion</span>
+                </div>
+              </div>
+              <div class="auth-actions-row auth-actions-row--wrap">
+                <% disabled = course[:completion_percentage] < 100 || !course[:can_request_certificate] %>
+                <button type="button" class="issue-certificate auth-button <%= disabled ? 'auth-button--disabled' : 'auth-button--primary' %>" data-course-id="<%= course[:id] %>" <%= 'disabled' if disabled %>>Issue Certificate</button>
+                <span class="auth-chip"><%= course[:certificate_status] || 'none' %></span>
+                <% if course[:certificate_uid].present? %>
+                  <span class="auth-note auth-note--inline">UID: <%= course[:certificate_uid] %></span>
+                <% end %>
+              </div>
+            </article>
+          <% end %>
+        </div>
+      </article>
+    </section>
+
+    <section class="auth-stack">
+      <article class="auth-card">
+        <div class="auth-card-header auth-card-header--inline">
+          <h2 class="auth-card-title">Issued Records</h2>
+          <span class="auth-chip">External Verification</span>
+        </div>
+        <div id="certificate-records" class="auth-list">
+          <% @catalog.fetch(:certificates).each do |certificate| %>
+            <article class="auth-list-item">
+              <div class="auth-split">
+                <div>
+                  <p class="auth-item-title"><%= certificate[:course_title] %></p>
+                  <p class="auth-item-copy"><%= certificate[:status] %></p>
+                </div>
+                <div class="auth-note auth-note--inline"><%= certificate[:issued_at] ? l(certificate[:issued_at], format: :short) : 'Queued' %></div>
+              </div>
+              <p class="auth-item-copy">Completion: <%= certificate[:completion_percentage] %>%</p>
+              <% if certificate[:verification_url].present? %>
+                <a href="<%= certificate[:verification_url] %>" target="_blank" rel="noreferrer" class="auth-button auth-button--ghost">Open Verification</a>
+              <% end %>
+            </article>
+          <% end %>
+        </div>
+        <p id="certificate-status" class="auth-note">Request a certificate for a completed course to queue issuance.</p>
+      </article>
+    </section>
   </div>
 </section>
 

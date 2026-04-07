@@ -1,75 +1,73 @@
-<section class="dashboard-shell min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(96,165,250,0.16),_transparent_28%),linear-gradient(180deg,_#0f172a_0%,_#111827_52%,_#1e293b_100%)] px-4 py-8 text-slate-100 light-theme:bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.12),_transparent_28%),linear-gradient(180deg,_#eff6ff_0%,_#dbeafe_100%)] light-theme:text-slate-900" data-testid="admin-users-shell" data-theme="<%= @resolved_theme %>">
-  <div class="mx-auto max-w-7xl space-y-8">
-    <header class="rounded-3xl border border-white/10 bg-slate-950/60 p-6 shadow-2xl light-theme:border-blue-200 light-theme:bg-white/85">
-      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p class="text-xs uppercase tracking-[0.35em] text-blue-300 light-theme:text-blue-700">School Hierarchy</p>
-          <h1 class="mt-2 text-4xl font-black tracking-tight"><%= current_user.super_admin? ? 'Principal Management' : 'Teacher Management' %></h1>
-          <p class="mt-2 max-w-2xl text-sm text-slate-300 light-theme:text-slate-600"><%= current_user.super_admin? ? 'Create principals and review the current admin roster.' : 'Add teachers under this principal account and review the assigned teaching staff.' %></p>
-        </div>
-        <form action="/dashboard/theme" method="post" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 light-theme:border-slate-300 light-theme:bg-white">
-          <input type="hidden" name="_method" value="patch">
-          <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-          <button type="submit" name="theme" value="light" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'light' ? 'bg-blue-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Light</button>
-          <button type="submit" name="theme" value="dark" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'dark' ? 'bg-blue-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Dark</button>
-        </form>
-      </div>
-    </header>
-
-    <div id="user-admin-app" data-token="<%= api_bearer_token %>" data-role="<%= @role_scope %>" class="grid gap-6 xl:grid-cols-[0.88fr_1.12fr]">
-      <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
-        <div class="mb-4 flex items-center justify-between">
-          <h2 class="text-xl font-bold">Add <%= @role_scope %></h2>
-          <span class="text-xs uppercase tracking-[0.3em] text-slate-400 light-theme:text-slate-500">Provision Account</span>
-        </div>
-        <form id="user-provision-form" class="space-y-4">
-          <input type="hidden" name="role" value="<%= @role_scope %>">
-          <div>
-            <label for="managed_user_email" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Email</label>
-            <input id="managed_user_email" name="email" type="email" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900" placeholder="name@school.test">
-          </div>
-          <div class="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label for="managed_user_password" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Password</label>
-              <input id="managed_user_password" name="password" type="password" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900" value="Password123!">
-            </div>
-            <div>
-              <label for="managed_user_password_confirmation" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Confirm Password</label>
-              <input id="managed_user_password_confirmation" name="password_confirmation" type="password" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900" value="Password123!">
-            </div>
-          </div>
-          <button type="submit" class="rounded-full bg-blue-400 px-5 py-3 text-sm font-black uppercase tracking-[0.2em] text-slate-950 hover:bg-blue-300">Create <%= @role_scope %></button>
-        </form>
-        <p id="user-provision-status" class="mt-4 text-sm text-slate-300 light-theme:text-slate-600">Provisioned users appear in the roster after creation.</p>
-      </article>
-
-      <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
-        <div class="mb-4 flex items-center justify-between">
-          <h2 class="text-xl font-bold">Current <%= @role_scope.pluralize %></h2>
-          <span class="text-xs uppercase tracking-[0.3em] text-slate-400 light-theme:text-slate-500">Managed Accounts</span>
-        </div>
-        <div class="overflow-hidden rounded-2xl border border-white/10 light-theme:border-slate-200">
-          <table class="min-w-full text-left text-sm">
-            <thead class="bg-white/5 text-slate-300 light-theme:bg-slate-100 light-theme:text-slate-700">
-              <tr>
-                <th class="px-4 py-3 font-semibold">Email</th>
-                <th class="px-4 py-3 font-semibold">Role</th>
-                <th class="px-4 py-3 font-semibold">Plan</th>
-              </tr>
-            </thead>
-            <tbody>
-              <% @managed_users.each do |managed_user| %>
-                <tr class="border-t border-white/10 light-theme:border-slate-200">
-                  <td class="px-4 py-3"><%= managed_user[:email] %></td>
-                  <td class="px-4 py-3"><%= managed_user[:role] %></td>
-                  <td class="px-4 py-3"><%= managed_user[:plan] %></td>
-                </tr>
-              <% end %>
-            </tbody>
-          </table>
-        </div>
-      </article>
+<section class="auth-page auth-page--admin" data-testid="admin-users-shell" data-theme="<%= @resolved_theme %>">
+  <header class="auth-hero auth-hero--admin">
+    <div>
+      <p class="auth-eyebrow">School Hierarchy</p>
+      <h1 class="auth-title"><%= current_user.super_admin? ? 'Principal Management' : 'Teacher Management' %></h1>
+      <p class="auth-description"><%= current_user.super_admin? ? 'Create principals and review the current admin roster.' : 'Add teachers under this principal account and review the assigned teaching staff.' %></p>
     </div>
+    <div class="auth-hero-actions">
+      <span class="auth-chip"><%= @managed_users.count %> managed</span>
+      <span class="auth-chip auth-chip--success">Role: <%= @role_scope %></span>
+    </div>
+  </header>
+
+  <div id="user-admin-app" data-token="<%= api_bearer_token %>" data-role="<%= @role_scope %>" class="auth-layout auth-layout--form">
+    <article class="auth-card">
+      <div class="auth-card-header">
+        <div>
+          <p class="auth-card-kicker">Provision Account</p>
+          <h2 class="auth-card-title">Add <%= @role_scope %></h2>
+        </div>
+      </div>
+      <form id="user-provision-form" class="auth-form">
+        <input type="hidden" name="role" value="<%= @role_scope %>">
+        <div>
+          <label for="managed_user_email" class="auth-label">Email</label>
+          <input id="managed_user_email" name="email" type="email" class="auth-input" placeholder="name@school.test">
+        </div>
+        <div class="auth-form-grid auth-form-grid--double">
+          <div>
+            <label for="managed_user_password" class="auth-label">Password</label>
+            <input id="managed_user_password" name="password" type="password" class="auth-input" value="Password123!">
+          </div>
+          <div>
+            <label for="managed_user_password_confirmation" class="auth-label">Confirm Password</label>
+            <input id="managed_user_password_confirmation" name="password_confirmation" type="password" class="auth-input" value="Password123!">
+          </div>
+        </div>
+        <button type="submit" class="auth-button auth-button--primary">Create <%= @role_scope %></button>
+      </form>
+      <p id="user-provision-status" class="auth-note">Provisioned users appear in the roster after creation.</p>
+    </article>
+
+    <article class="auth-card">
+      <div class="auth-card-header">
+        <div>
+          <p class="auth-card-kicker">Managed Accounts</p>
+          <h2 class="auth-card-title">Current <%= @role_scope.pluralize %></h2>
+        </div>
+      </div>
+      <div class="auth-table-wrap">
+        <table class="auth-table">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Plan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @managed_users.each do |managed_user| %>
+              <tr>
+                <td><%= managed_user[:email] %></td>
+                <td><%= managed_user[:role] %></td>
+                <td><%= managed_user[:plan] %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </article>
   </div>
 </section>
 

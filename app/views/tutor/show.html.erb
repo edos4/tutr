@@ -1,119 +1,109 @@
-<section class="dashboard-shell min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.18),_transparent_28%),linear-gradient(180deg,_#022c22_0%,_#052e16_48%,_#111827_100%)] px-4 py-8 text-slate-100 transition-colors duration-300 dark-theme:bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.24),_transparent_28%),linear-gradient(180deg,_#022c22_0%,_#052e16_48%,_#111827_100%)] light-theme:bg-[radial-gradient(circle_at_top_left,_rgba(5,150,105,0.14),_transparent_28%),linear-gradient(180deg,_#ecfdf5_0%,_#d1fae5_100%)] light-theme:text-slate-900" data-testid="tutor-shell" data-theme="<%= @resolved_theme %>">
-  <div class="mx-auto max-w-7xl space-y-8">
-    <header class="rounded-3xl border border-white/10 bg-slate-950/60 p-6 shadow-2xl light-theme:border-emerald-200 light-theme:bg-white/85">
-      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p class="text-xs uppercase tracking-[0.35em] text-emerald-300 light-theme:text-emerald-700">Guided AI Tutor</p>
-          <h1 class="mt-2 text-4xl font-black tracking-tight">Student Tutor</h1>
-          <p class="mt-2 max-w-2xl text-sm text-slate-300 light-theme:text-slate-600">Ask concise, lesson-aware questions. Responses are queued, guided by your current lesson and recent weakness topics, and stored for later review.</p>
-        </div>
-        <div class="flex items-center gap-3">
-          <div class="rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-4 py-3 text-right light-theme:border-emerald-600/20 light-theme:bg-emerald-100">
-            <div class="text-xs uppercase tracking-[0.25em] text-emerald-200 light-theme:text-emerald-700">Usage This Month</div>
-            <div id="tutor-usage-summary" class="mt-2 text-2xl font-black text-white light-theme:text-emerald-950"><%= @usage[:used] %> / <%= @usage[:limit] %></div>
-            <div class="text-xs text-emerald-100/80 light-theme:text-emerald-800">Remaining: <span id="tutor-remaining"><%= @usage[:remaining] %></span></div>
-          </div>
-          <form action="/dashboard/theme" method="post" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 light-theme:border-slate-300 light-theme:bg-white">
-            <input type="hidden" name="_method" value="patch">
-            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-            <button type="submit" name="theme" value="light" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'light' ? 'bg-emerald-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Light</button>
-            <button type="submit" name="theme" value="dark" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'dark' ? 'bg-emerald-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Dark</button>
-          </form>
-        </div>
-      </div>
-    </header>
-
-    <div id="tutor-app" data-token="<%= api_bearer_token %>" data-ask-url="/api/v1/tutor/ask" data-history-url="/api/v1/tutor/history" data-usage-url="/api/v1/tutor/usage" class="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-      <section class="space-y-6">
-        <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
-          <div class="mb-4 flex items-center justify-between gap-4">
-            <div>
-              <h2 class="text-xl font-bold">Ask The Tutor</h2>
-              <p class="mt-1 text-sm text-slate-300 light-theme:text-slate-600">The tutor will not hand over full solutions. It will nudge, narrow the problem, and suggest what to inspect next.</p>
-            </div>
-            <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.25em] text-slate-200 light-theme:bg-slate-100 light-theme:text-slate-700">Async Response</span>
-          </div>
-
-          <form id="tutor-form" class="space-y-4">
-            <div>
-              <label for="lesson_id" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Lesson Context</label>
-              <select id="lesson_id" name="lesson_id" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 outline-none transition focus:border-emerald-300 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900">
-                <option value="">No lesson context</option>
-                <% @lesson_options.each do |lesson, course| %>
-                  <option value="<%= lesson.id %>"><%= course.title %> · <%= lesson.title %></option>
-                <% end %>
-              </select>
-            </div>
-
-            <div>
-              <label for="prompt" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Question</label>
-              <textarea id="prompt" name="prompt" rows="7" class="w-full rounded-3xl border border-white/10 bg-slate-950/80 px-4 py-4 text-sm text-slate-100 outline-none transition focus:border-emerald-300 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900" placeholder="Describe what is confusing, what you already tried, and what part of the lesson or bug feels unclear."></textarea>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-3">
-              <button type="submit" class="rounded-full bg-emerald-400 px-5 py-3 text-sm font-black uppercase tracking-[0.2em] text-slate-950 transition hover:bg-emerald-300">Send To Tutor</button>
-              <p id="tutor-status" class="text-sm text-slate-300 light-theme:text-slate-600">Ready for a new question.</p>
-            </div>
-          </form>
-        </article>
-
-        <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85" data-testid="tutor-response-panel">
-          <div class="mb-4 flex items-center justify-between">
-            <h2 class="text-xl font-bold">Latest Response</h2>
-            <span id="tutor-response-state" class="rounded-full bg-cyan-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.25em] text-cyan-200 light-theme:bg-cyan-100 light-theme:text-cyan-800">Idle</span>
-          </div>
-          <div id="tutor-response" class="rounded-3xl border border-dashed border-white/15 bg-white/5 p-5 text-sm leading-7 text-slate-200 light-theme:border-slate-300 light-theme:bg-slate-50 light-theme:text-slate-700">Ask a question to start a tutor thread.</div>
-        </article>
-      </section>
-
-      <section class="space-y-6">
-        <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85" data-testid="tutor-metadata-panel">
-          <div class="mb-4 flex items-center justify-between">
-            <h2 class="text-xl font-bold">Guardrails</h2>
-            <span class="text-xs uppercase tracking-[0.3em] text-slate-400 light-theme:text-slate-500">Controlled AI</span>
-          </div>
-          <div class="grid gap-3 sm:grid-cols-2">
-            <div class="rounded-2xl bg-white/5 p-4 light-theme:bg-slate-50">
-              <div class="text-xs uppercase tracking-wide text-slate-400 light-theme:text-slate-500">Plan Limit</div>
-              <div class="mt-2 text-3xl font-black"><%= @usage[:limit] %></div>
-            </div>
-            <div class="rounded-2xl bg-white/5 p-4 light-theme:bg-slate-50">
-              <div class="text-xs uppercase tracking-wide text-slate-400 light-theme:text-slate-500">Resets</div>
-              <div class="mt-2 text-3xl font-black"><%= @usage[:resets_at] %></div>
-            </div>
-          </div>
-          <ul class="mt-4 space-y-3 text-sm text-slate-300 light-theme:text-slate-600">
-            <li>Responses use only your selected lesson and recent weakness topics.</li>
-            <li>Every interaction is logged and reviewable in your history.</li>
-            <li>Queued responses poll automatically until the job finishes or fails.</li>
-          </ul>
-        </article>
-
-        <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85" data-testid="tutor-history-panel">
-          <div class="mb-4 flex items-center justify-between">
-            <h2 class="text-xl font-bold">Recent Tutor History</h2>
-            <span class="text-xs uppercase tracking-[0.3em] text-slate-400 light-theme:text-slate-500">Last 10</span>
-          </div>
-          <div id="tutor-history" class="space-y-3">
-            <% @history.each do |log| %>
-              <article class="rounded-2xl border border-white/10 bg-white/5 p-4 light-theme:border-slate-200 light-theme:bg-slate-50">
-                <div class="flex items-center justify-between gap-3">
-                  <div>
-                    <p class="font-semibold"><%= log.lesson&.title || 'General study question' %></p>
-                    <p class="mt-1 text-xs uppercase tracking-[0.2em] text-slate-400 light-theme:text-slate-500"><%= log.status %></p>
-                  </div>
-                  <div class="text-xs text-slate-400 light-theme:text-slate-500"><%= l(log.created_at, format: :short) %></div>
-                </div>
-                <p class="mt-3 text-sm text-slate-200 light-theme:text-slate-700"><%= log.prompt %></p>
-                <% if log.response.present? %>
-                  <div class="mt-3 rounded-2xl bg-slate-950/60 p-3 text-sm text-emerald-100 light-theme:bg-white light-theme:text-slate-700"><%= log.response %></div>
-                <% end %>
-              </article>
-            <% end %>
-          </div>
-        </article>
-      </section>
+<section class="auth-page auth-page--student" data-testid="tutor-shell" data-theme="<%= @resolved_theme %>">
+  <header class="auth-hero auth-hero--student">
+    <div>
+      <p class="auth-eyebrow">Guided AI Tutor</p>
+      <h1 class="auth-title">Student Tutor</h1>
+      <p class="auth-description">Ask concise, lesson-aware questions. Responses are queued, guided by your current lesson and recent weakness topics, and stored for later review.</p>
     </div>
+    <div class="auth-hero-metric">
+      <span>Usage This Month</span>
+      <strong id="tutor-usage-summary"><%= @usage[:used] %> / <%= @usage[:limit] %></strong>
+      <small>Remaining: <span id="tutor-remaining"><%= @usage[:remaining] %></span></small>
+    </div>
+  </header>
+
+  <div id="tutor-app" data-token="<%= api_bearer_token %>" data-ask-url="/api/v1/tutor/ask" data-history-url="/api/v1/tutor/history" data-usage-url="/api/v1/tutor/usage" class="auth-layout auth-layout--dashboard">
+    <section class="auth-stack">
+      <article class="auth-card">
+        <div class="auth-card-header">
+          <div>
+            <p class="auth-card-kicker">Async Response</p>
+            <h2 class="auth-card-title">Ask The Tutor</h2>
+            <p class="auth-card-subtitle">The tutor will not hand over full solutions. It will nudge, narrow the problem, and suggest what to inspect next.</p>
+          </div>
+        </div>
+
+        <form id="tutor-form" class="auth-form">
+          <div>
+            <label for="lesson_id" class="auth-label">Lesson Context</label>
+            <select id="lesson_id" name="lesson_id" class="auth-input auth-select">
+              <option value="">No lesson context</option>
+              <% @lesson_options.each do |lesson, course| %>
+                <option value="<%= lesson.id %>"><%= course.title %> · <%= lesson.title %></option>
+              <% end %>
+            </select>
+          </div>
+
+          <div>
+            <label for="prompt" class="auth-label">Question</label>
+            <textarea id="prompt" name="prompt" rows="7" class="auth-input auth-textarea" placeholder="Describe what is confusing, what you already tried, and what part of the lesson or bug feels unclear."></textarea>
+          </div>
+
+          <div class="auth-actions-row">
+            <button type="submit" class="auth-button auth-button--primary">Send To Tutor</button>
+            <p id="tutor-status" class="auth-note">Ready for a new question.</p>
+          </div>
+        </form>
+      </article>
+
+      <article class="auth-card" data-testid="tutor-response-panel">
+        <div class="auth-card-header auth-card-header--inline">
+          <h2 class="auth-card-title">Latest Response</h2>
+          <span id="tutor-response-state" class="auth-chip auth-chip--info">Idle</span>
+        </div>
+        <div id="tutor-response" class="auth-response">Ask a question to start a tutor thread.</div>
+      </article>
+    </section>
+
+    <section class="auth-stack">
+      <article class="auth-card" data-testid="tutor-metadata-panel">
+        <div class="auth-card-header">
+          <div>
+            <p class="auth-card-kicker">Controlled AI</p>
+            <h2 class="auth-card-title">Guardrails</h2>
+          </div>
+        </div>
+        <div class="auth-stat-grid auth-stat-grid--compact">
+          <div class="auth-stat-card">
+            <span class="auth-stat-label">Plan Limit</span>
+            <strong class="auth-stat-value"><%= @usage[:limit] %></strong>
+          </div>
+          <div class="auth-stat-card">
+            <span class="auth-stat-label">Resets</span>
+            <strong class="auth-stat-value"><%= @usage[:resets_at] %></strong>
+          </div>
+        </div>
+        <ul class="auth-bullet-list">
+          <li>Responses use only your selected lesson and recent weakness topics.</li>
+          <li>Every interaction is logged and reviewable in your history.</li>
+          <li>Queued responses poll automatically until the job finishes or fails.</li>
+        </ul>
+      </article>
+
+      <article class="auth-card" data-testid="tutor-history-panel">
+        <div class="auth-card-header auth-card-header--inline">
+          <h2 class="auth-card-title">Recent Tutor History</h2>
+          <span class="auth-chip">Last 10</span>
+        </div>
+        <div id="tutor-history" class="auth-list">
+          <% @history.each do |log| %>
+            <article class="auth-list-item">
+              <div class="auth-split">
+                <div>
+                  <p class="auth-item-title"><%= log.lesson&.title || 'General study question' %></p>
+                  <p class="auth-item-copy"><%= log.status %></p>
+                </div>
+                <div class="auth-note auth-note--inline"><%= l(log.created_at, format: :short) %></div>
+              </div>
+              <p class="auth-item-copy auth-item-copy--strong"><%= log.prompt %></p>
+              <% if log.response.present? %>
+                <div class="auth-inline-response"><%= log.response %></div>
+              <% end %>
+            </article>
+          <% end %>
+        </div>
+      </article>
+    </section>
   </div>
 </section>
 

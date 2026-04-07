@@ -6,9 +6,10 @@ RSpec.describe 'Admin Accessibility', type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include('admin-dashboard-shell')
+    expect(response.body).to include('auth-topbar')
+    expect(response.body).to include('auth-card')
     expect(response.body).to include('light-theme')
     expect(response.body).to include('dark-theme')
-    expect(response.body).to include('bg-slate-900/70')
     expect(response.body).to include('table')
   end
 

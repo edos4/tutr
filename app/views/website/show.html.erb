@@ -1,187 +1,326 @@
-<section class="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.18),_transparent_24%),radial-gradient(circle_at_bottom_right,_rgba(251,191,36,0.16),_transparent_26%),linear-gradient(180deg,_#020617_0%,_#0f172a_48%,_#111827_100%)] px-4 py-8 text-slate-100 light-theme:bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.14),_transparent_24%),radial-gradient(circle_at_bottom_right,_rgba(251,191,36,0.12),_transparent_26%),linear-gradient(180deg,_#f8fafc_0%,_#e2e8f0_100%)] light-theme:text-slate-900" data-testid="website-shell" data-theme="<%= @resolved_theme %>">
-  <div class="mx-auto max-w-7xl space-y-8">
-    <header class="rounded-[2rem] border border-white/10 bg-slate-950/55 px-6 py-5 shadow-2xl backdrop-blur light-theme:border-slate-300 light-theme:bg-white/85">
-      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div class="flex items-center gap-4">
-          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-400 text-lg font-black text-slate-950">T</div>
-          <div>
-            <p class="text-xs uppercase tracking-[0.35em] text-cyan-300 light-theme:text-cyan-700">Outcome-Driven Learning</p>
-            <h1 class="mt-1 text-2xl font-black tracking-tight">Tutr Website</h1>
-          </div>
+<section class="website-shell" data-testid="website-shell" data-theme="<%= @resolved_theme %>">
+  <div class="website-container">
+    <header class="website-topbar">
+      <div class="website-brand">
+        <div class="website-brand-mark">T</div>
+        <div>
+          <p class="website-eyebrow">Outcome-Driven Learning</p>
+          <h1 class="website-brand-title">Tutr Website</h1>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <% if current_user.present? %>
-            <a href="<%= current_dashboard_path %>" class="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-200 light-theme:border-emerald-600/30 light-theme:bg-emerald-100 light-theme:text-emerald-700">Continue</a>
-            <form action="/logout" method="post" class="inline-flex">
-              <input type="hidden" name="_method" value="delete">
-              <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-              <button type="submit" class="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-200 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-700">Logout</button>
-            </form>
-          <% else %>
-            <a href="#auth" class="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-200 light-theme:border-cyan-600/30 light-theme:bg-cyan-100 light-theme:text-cyan-700">Start Here</a>
-          <% end %>
-          <form action="/dashboard/theme" method="post" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 light-theme:border-slate-300 light-theme:bg-white">
-            <input type="hidden" name="_method" value="patch">
+      </div>
+      <div class="website-topbar-actions">
+        <% if current_user.present? %>
+          <a href="<%= current_dashboard_path %>" class="website-link-button website-button--success">Continue</a>
+          <form action="/logout" method="post" class="website-inline-form">
+            <input type="hidden" name="_method" value="delete">
             <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-            <button type="submit" name="theme" value="light" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'light' ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Light</button>
-            <button type="submit" name="theme" value="dark" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'dark' ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Dark</button>
+            <button type="submit" class="website-button--ghost">Logout</button>
           </form>
-        </div>
+        <% else %>
+          <a href="#auth" class="website-link-button website-button--secondary">Start Here</a>
+        <% end %>
+        <form action="/dashboard/theme" method="post" class="website-theme-toggle">
+          <input type="hidden" name="_method" value="patch">
+          <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+          <input type="hidden" name="return_to" value="<%= request.fullpath %>">
+          <button type="submit" name="theme" value="light" class="website-theme-button theme-toggle <%= 'is-active' if @resolved_theme == 'light' %>">Light</button>
+          <button type="submit" name="theme" value="dark" class="website-theme-button theme-toggle <%= 'is-active' if @resolved_theme == 'dark' %>">Dark</button>
+        </form>
       </div>
     </header>
 
     <% if flash[:notice].present? || flash[:alert].present? %>
-      <div class="rounded-3xl border px-5 py-4 text-sm font-medium <%= flash[:alert].present? ? 'border-rose-400/40 bg-rose-500/10 text-rose-100 light-theme:border-rose-300 light-theme:bg-rose-100 light-theme:text-rose-700' : 'border-emerald-400/40 bg-emerald-500/10 text-emerald-100 light-theme:border-emerald-300 light-theme:bg-emerald-100 light-theme:text-emerald-700' %>">
+      <div class="website-flash <%= flash[:alert].present? ? 'website-flash--alert' : 'website-flash--notice' %>">
         <%= flash[:alert] || flash[:notice] %>
       </div>
     <% end %>
 
-    <section class="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-      <article class="rounded-[2rem] border border-white/10 bg-slate-950/55 p-8 shadow-2xl light-theme:border-slate-300 light-theme:bg-white/85">
-        <p class="text-xs uppercase tracking-[0.4em] text-cyan-300 light-theme:text-cyan-700">Build Results, Not Just Habits</p>
-        <h2 class="mt-4 max-w-4xl text-5xl font-black leading-tight tracking-tight">A programming platform designed to force real outcomes.</h2>
-        <p class="mt-5 max-w-2xl text-base leading-7 text-slate-300 light-theme:text-slate-600">Tutr turns vague learning into a structured path toward shipping a SaaS, landing a job, or earning freelance income. Curriculum, accountability, adaptive support, and monetization are already wired into the product.</p>
-        <div class="mt-8 flex flex-wrap items-center gap-3">
-          <a href="#auth" class="rounded-full bg-cyan-400 px-5 py-3 text-sm font-black uppercase tracking-[0.2em] text-slate-950 hover:bg-cyan-300">Register</a>
-          <a href="#how-it-works" class="rounded-full border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-slate-200 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-700">How It Works</a>
+    <section class="website-hero">
+      <article class="website-card website-hero-copy">
+        <p class="website-eyebrow">Build Results, Not Just Habits</p>
+        <h2>A programming platform designed for real outcomes.</h2>
+        <p class="website-intro">Tutr turns vague learning into a structured path toward shipping a SaaS, landing a job, or earning freelance income. Curriculum, accountability, adaptive support, and monetization are already wired into the product.</p>
+        <div class="website-hero-actions">
+          <button type="button" class="website-button website-button--primary" data-auth-modal-trigger="register">Register</button>
+          <a href="#how-it-works" class="website-link-button website-button--secondary">How It Works</a>
         </div>
-        <div class="mt-10 grid gap-4 sm:grid-cols-3">
-          <div class="rounded-3xl bg-white/5 p-4 light-theme:bg-slate-50">
-            <div class="text-xs uppercase tracking-[0.2em] text-slate-400 light-theme:text-slate-500">Students</div>
-            <div class="mt-2 text-3xl font-black">100K</div>
+        <div class="website-stats">
+          <div class="website-stat">
+            <span class="website-stat-label">Students</span>
+            <span class="website-stat-value">100K</span>
           </div>
-          <div class="rounded-3xl bg-white/5 p-4 light-theme:bg-slate-50">
-            <div class="text-xs uppercase tracking-[0.2em] text-slate-400 light-theme:text-slate-500">Tracks</div>
-            <div class="mt-2 text-3xl font-black">3</div>
+          <div class="website-stat">
+            <span class="website-stat-label">Tracks</span>
+            <span class="website-stat-value">3</span>
           </div>
-          <div class="rounded-3xl bg-white/5 p-4 light-theme:bg-slate-50">
-            <div class="text-xs uppercase tracking-[0.2em] text-slate-400 light-theme:text-slate-500">AI Surfaces</div>
-            <div class="mt-2 text-3xl font-black">4</div>
+          <div class="website-stat">
+            <span class="website-stat-label">AI Surfaces</span>
+            <span class="website-stat-value">4</span>
           </div>
         </div>
       </article>
 
-      <article id="auth" class="rounded-[2rem] border border-white/10 bg-slate-950/55 p-8 shadow-2xl light-theme:border-slate-300 light-theme:bg-white/85">
-        <div class="mb-6 flex items-center justify-between">
+      <article id="auth" class="website-card website-auth">
+        <div class="website-access-header">
           <div>
-            <p class="text-xs uppercase tracking-[0.35em] text-amber-300 light-theme:text-amber-700">Access</p>
-            <h2 class="mt-2 text-2xl font-black tracking-tight">Register Or Login</h2>
+            <p class="website-eyebrow">Access</p>
+            <h2 class="website-brand-title">Register Or Login</h2>
           </div>
-          <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.25em] text-slate-200 light-theme:bg-slate-100 light-theme:text-slate-700">Live HTML Flow</span>
+          <span class="website-badge">Quick Entry</span>
         </div>
-        <div class="grid gap-6 lg:grid-cols-2 xl:grid-cols-1">
-          <form action="/register" method="post" class="space-y-4 rounded-3xl border border-white/10 bg-white/5 p-5 light-theme:border-slate-200 light-theme:bg-slate-50">
-            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-            <div>
-              <label for="register_email" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Email</label>
-              <input id="register_email" name="user[email]" type="email" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900" placeholder="student@example.com">
-            </div>
-            <div>
-              <label for="register_password" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Password</label>
-              <input id="register_password" name="user[password]" type="password" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900">
-            </div>
-            <div>
-              <label for="register_password_confirmation" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Confirm Password</label>
-              <input id="register_password_confirmation" name="user[password_confirmation]" type="password" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900">
-            </div>
-            <button type="submit" class="w-full rounded-full bg-cyan-400 px-5 py-3 text-sm font-black uppercase tracking-[0.2em] text-slate-950 hover:bg-cyan-300">Create Student Account</button>
-          </form>
+        <div class="website-auth-grid">
+          <section class="website-access-panel">
+            <h3>Create Student Account</h3>
+            <p class="website-copy-muted">Start on the homepage and open a focused registration popup only when you are ready to create an account.</p>
+            <button type="button" class="website-button website-button--primary" data-auth-modal-trigger="register">Register</button>
+          </section>
 
-          <form action="/login" method="post" class="space-y-4 rounded-3xl border border-white/10 bg-white/5 p-5 light-theme:border-slate-200 light-theme:bg-slate-50">
-            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-            <div>
-              <label for="login_email" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Email</label>
-              <input id="login_email" name="user[email]" type="email" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900" placeholder="admin@tutr.test">
-            </div>
-            <div>
-              <label for="login_password" class="mb-2 block text-sm font-semibold text-slate-200 light-theme:text-slate-700">Password</label>
-              <input id="login_password" name="user[password]" type="password" class="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 light-theme:border-slate-300 light-theme:bg-white light-theme:text-slate-900">
-            </div>
-            <button type="submit" class="w-full rounded-full bg-amber-400 px-5 py-3 text-sm font-black uppercase tracking-[0.2em] text-slate-950 hover:bg-amber-300">Login</button>
-          </form>
+          <section class="website-access-panel">
+            <h3>Login</h3>
+            <p class="website-copy-muted">Open the login popup from the homepage and continue directly into the student dashboard or admin surface.</p>
+            <button type="button" class="website-button website-button--secondary" data-auth-modal-trigger="login">Login</button>
+            <p class="website-access-note">Students land in the learning dashboard. Admin-level users are redirected straight into the admin control surface.</p>
+          </section>
         </div>
       </article>
     </section>
 
-    <section class="grid gap-6 lg:grid-cols-3" data-testid="website-outcomes">
+    <section class="website-section-grid" data-testid="website-outcomes">
       <% [
         ['Build and launch a real SaaS', 'Ship a monetizable product with accountable milestones and launch pressure.'],
         ['Become job-ready', 'Convert study time into portfolio proof, interview stories, and hiring-ready artifacts.'],
         ['Earn freelance income', 'Package a service offer, close clients, and deliver with structured execution.']
       ].each do |title, body| %>
-        <article class="rounded-[2rem] border border-white/10 bg-slate-950/55 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
-          <h3 class="text-2xl font-black tracking-tight"><%= title %></h3>
-          <p class="mt-3 text-sm leading-7 text-slate-300 light-theme:text-slate-600"><%= body %></p>
+        <article class="website-track">
+          <h3><%= title %></h3>
+          <p class="website-copy-muted"><%= body %></p>
         </article>
       <% end %>
     </section>
 
-    <section id="how-it-works" class="grid gap-6 xl:grid-cols-[1fr_1fr]">
-      <article class="rounded-[2rem] border border-white/10 bg-slate-950/55 p-8 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
-        <p class="text-xs uppercase tracking-[0.35em] text-emerald-300 light-theme:text-emerald-700">How It Works</p>
-        <div class="mt-5 space-y-5 text-sm leading-7 text-slate-300 light-theme:text-slate-600">
-          <p><strong class="text-white light-theme:text-slate-900">Curriculum:</strong> AI generates a concrete outcome path, not a theory syllabus.</p>
-          <p><strong class="text-white light-theme:text-slate-900">Accountability:</strong> due dates, behind-schedule tracking, and daily pressure keep momentum visible.</p>
-          <p><strong class="text-white light-theme:text-slate-900">Adaptive support:</strong> skill profiles and difficulty adjustments respond to real performance.</p>
-          <p><strong class="text-white light-theme:text-slate-900">Credentialing:</strong> certificates issue through an external provider once real completion is proven.</p>
+    <section id="how-it-works" class="website-double-grid">
+      <article class="website-process">
+        <p class="website-eyebrow">How It Works</p>
+        <div class="website-list">
+          <div class="website-list-item">
+            <strong>Curriculum</strong>
+            <span class="website-copy-muted">AI generates a concrete outcome path, not a theory syllabus.</span>
+          </div>
+          <div class="website-list-item">
+            <strong>Accountability</strong>
+            <span class="website-copy-muted">Due dates, behind-schedule tracking, and daily pressure keep momentum visible.</span>
+          </div>
+          <div class="website-list-item">
+            <strong>Adaptive support</strong>
+            <span class="website-copy-muted">Skill profiles and difficulty adjustments respond to real performance.</span>
+          </div>
+          <div class="website-list-item">
+            <strong>Credentialing</strong>
+            <span class="website-copy-muted">Certificates issue through an external provider once real completion is proven.</span>
+          </div>
         </div>
       </article>
-      <article class="rounded-[2rem] border border-white/10 bg-slate-950/55 p-8 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
-        <p class="text-xs uppercase tracking-[0.35em] text-fuchsia-300 light-theme:text-fuchsia-700">Access Model</p>
-        <div class="mt-5 grid gap-4 sm:grid-cols-2">
-          <div class="rounded-3xl bg-white/5 p-5 light-theme:bg-slate-50">
-            <div class="text-xs uppercase tracking-[0.2em] text-slate-400 light-theme:text-slate-500">Free</div>
-            <div class="mt-2 text-3xl font-black">Preview</div>
-            <p class="mt-3 text-sm text-slate-300 light-theme:text-slate-600">Public preview lessons and limited tutor access.</p>
+
+      <article class="website-pricing">
+        <p class="website-eyebrow">Access Model</p>
+        <div class="website-list">
+          <div class="website-list-item">
+            <strong>Free Preview</strong>
+            <span class="website-copy-muted">Public preview lessons and limited tutor access for evaluating the platform.</span>
           </div>
-          <div class="rounded-3xl bg-white/5 p-5 light-theme:bg-slate-50">
-            <div class="text-xs uppercase tracking-[0.2em] text-slate-400 light-theme:text-slate-500">Paid</div>
-            <div class="mt-2 text-3xl font-black">Full</div>
-            <p class="mt-3 text-sm text-slate-300 light-theme:text-slate-600">Subscriptions, course purchases, vouchers, tutor expansion, and certificates.</p>
+          <div class="website-list-item">
+            <strong>Paid Access</strong>
+            <span class="website-copy-muted">Subscriptions, one-off course purchases, vouchers, full tutor access, and certificates.</span>
+          </div>
+          <div class="website-list-item">
+            <strong>School Rollout</strong>
+            <span class="website-copy-muted">Principals and teachers can be provisioned with explicit role boundaries and voucher-backed enrollment.</span>
           </div>
         </div>
       </article>
     </section>
 
-    <section class="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-      <article class="rounded-[2rem] border border-white/10 bg-slate-950/55 p-8 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
-        <p class="text-xs uppercase tracking-[0.35em] text-rose-300 light-theme:text-rose-700">Credibility</p>
-        <div class="mt-5 grid gap-4 sm:grid-cols-2">
-          <div class="rounded-3xl bg-white/5 p-5 light-theme:bg-slate-50">
-            <div class="text-3xl font-black">Async AI</div>
-            <p class="mt-3 text-sm text-slate-300 light-theme:text-slate-600">No request-time generation. Jobs are queued, cached, and reviewable.</p>
+    <section class="website-double-grid">
+      <article class="website-proof">
+        <p class="website-eyebrow">Credibility</p>
+        <div class="website-proof-grid">
+          <div class="website-list-item">
+            <span class="website-proof-kicker">Infrastructure</span>
+            <span class="website-proof-number">Async AI</span>
+            <span class="website-proof-copy">No request-time generation. Jobs are queued, cached, and reviewable.</span>
           </div>
-          <div class="rounded-3xl bg-white/5 p-5 light-theme:bg-slate-50">
-            <div class="text-3xl font-black">Role Control</div>
-            <p class="mt-3 text-sm text-slate-300 light-theme:text-slate-600">Super admin, principal, teacher, and student workflows are explicit.</p>
+          <div class="website-list-item">
+            <span class="website-proof-kicker">Governance</span>
+            <span class="website-proof-number">Role Control</span>
+            <span class="website-proof-copy">Super admin, principal, teacher, and student workflows are explicit.</span>
           </div>
-          <div class="rounded-3xl bg-white/5 p-5 light-theme:bg-slate-50">
-            <div class="text-3xl font-black">Voucher Ready</div>
-            <p class="mt-3 text-sm text-slate-300 light-theme:text-slate-600">School and campaign-based access can be granted at enrollment.</p>
+          <div class="website-list-item">
+            <span class="website-proof-kicker">Enrollment</span>
+            <span class="website-proof-number">Voucher Ready</span>
+            <span class="website-proof-copy">School and campaign-based access can be granted at enrollment without ad hoc overrides.</span>
           </div>
-          <div class="rounded-3xl bg-white/5 p-5 light-theme:bg-slate-50">
-            <div class="text-3xl font-black">Tailwind UI</div>
-            <p class="mt-3 text-sm text-slate-300 light-theme:text-slate-600">Responsive marketing and product surfaces share the same theme language.</p>
+          <div class="website-list-item">
+            <span class="website-proof-kicker">Interface</span>
+            <span class="website-proof-number">Modern HTML</span>
+            <span class="website-proof-copy">The marketing surface now uses first-class CSS instead of inert utility classes.</span>
           </div>
         </div>
       </article>
-      <article class="rounded-[2rem] border border-white/10 bg-slate-950/55 p-8 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85" data-testid="website-faq">
-        <p class="text-xs uppercase tracking-[0.35em] text-violet-300 light-theme:text-violet-700">FAQ</p>
-        <div class="mt-5 space-y-4 text-sm leading-7 text-slate-300 light-theme:text-slate-600">
-          <div>
-            <h3 class="font-bold text-white light-theme:text-slate-900">Can I start for free?</h3>
-            <p>Yes. Public preview lessons and free-tier tutor limits are available before upgrading or redeeming a voucher.</p>
+
+      <article class="website-faq" data-testid="website-faq">
+        <p class="website-eyebrow">FAQ</p>
+        <div class="website-list">
+          <div class="website-list-item">
+            <strong>Can I start for free?</strong>
+            <span class="website-copy-muted">Yes. Public preview lessons and free-tier tutor limits are available before upgrading or redeeming a voucher.</span>
           </div>
-          <div>
-            <h3 class="font-bold text-white light-theme:text-slate-900">Can schools onboard teachers?</h3>
-            <p>Yes. Super admins create principals, and principals create teachers who then author courses.</p>
+          <div class="website-list-item">
+            <strong>Can schools onboard teachers?</strong>
+            <span class="website-copy-muted">Yes. Super admins create principals, and principals create teachers who then author courses.</span>
           </div>
-          <div>
-            <h3 class="font-bold text-white light-theme:text-slate-900">Are certificates automatic?</h3>
-            <p>They are queued once the course is fully complete and verified, then issued by an external certificate provider.</p>
+          <div class="website-list-item">
+            <strong>Are certificates automatic?</strong>
+            <span class="website-copy-muted">They are queued once the course is fully complete and verified, then issued by an external certificate provider.</span>
           </div>
         </div>
       </article>
     </section>
+
+    <section class="website-card website-footer-cta">
+      <div class="website-footer-row">
+        <div>
+          <p class="website-eyebrow">Next Move</p>
+          <h3>Stop browsing tutorials. Start building toward something that pays off.</h3>
+          <p>Register if you want a clean student entry point. Log in if you already have access and need to move straight into the dashboard or admin side.</p>
+        </div>
+        <div class="website-hero-actions">
+          <button type="button" class="website-button website-button--primary" data-auth-modal-trigger="register">Get Started</button>
+          <% if current_user.present? %>
+            <a href="<%= current_dashboard_path %>" class="website-link-button website-button--secondary">Open Dashboard</a>
+          <% else %>
+            <button type="button" class="website-button website-button--secondary" data-auth-modal-trigger="login">Login</button>
+          <% end %>
+        </div>
+      </div>
+    </section>
+
+    <section class="website-auth-modal" data-auth-modal hidden aria-hidden="true">
+      <div class="website-auth-backdrop" data-auth-modal-close></div>
+      <div class="website-auth-dialog" role="dialog" aria-modal="true" aria-labelledby="website-auth-modal-title">
+        <div class="website-auth-modal-header">
+          <div>
+            <p class="website-eyebrow">Access</p>
+            <h2 id="website-auth-modal-title" class="website-brand-title">Register Or Login</h2>
+          </div>
+          <button type="button" class="website-button--ghost website-auth-close" data-auth-modal-close>Close</button>
+        </div>
+
+        <div class="website-auth-tabs" role="tablist" aria-label="Authentication views">
+          <button type="button" class="website-auth-tab is-active" data-auth-tab="register" role="tab" aria-selected="true">Register</button>
+          <button type="button" class="website-auth-tab" data-auth-tab="login" role="tab" aria-selected="false">Login</button>
+        </div>
+
+        <div class="website-auth-panels">
+          <section class="website-access-panel website-access-panel--modal website-auth-panel" data-auth-panel="register">
+            <h3>Create Student Account</h3>
+            <form action="/register" method="post" class="website-form">
+              <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+              <div>
+                <label for="register_email">Email</label>
+                <input id="register_email" name="user[email]" type="email" placeholder="student@example.com">
+              </div>
+              <div>
+                <label for="register_password">Password</label>
+                <input id="register_password" name="user[password]" type="password">
+              </div>
+              <div>
+                <label for="register_password_confirmation">Confirm Password</label>
+                <input id="register_password_confirmation" name="user[password_confirmation]" type="password">
+              </div>
+              <button type="submit" class="website-button--primary">Create Student Account</button>
+            </form>
+          </section>
+
+          <section class="website-access-panel website-access-panel--modal website-auth-panel" data-auth-panel="login" hidden>
+            <h3>Login</h3>
+            <form action="/login" method="post" class="website-form">
+              <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+              <div>
+                <label for="login_email">Email</label>
+                <input id="login_email" name="user[email]" type="email" placeholder="admin@tutr.test">
+              </div>
+              <div>
+                <label for="login_password">Password</label>
+                <input id="login_password" name="user[password]" type="password">
+              </div>
+              <button type="submit" class="website-button--secondary">Login</button>
+            </form>
+            <p class="website-access-note">Students land in the learning dashboard. Admin-level users are redirected straight into the admin control surface.</p>
+          </section>
+        </div>
+      </div>
+    </section>
   </div>
 </section>
+
+<script>
+  (() => {
+    const modal = document.querySelector('[data-auth-modal]');
+    if (!modal || modal.dataset.initialized === 'true') return;
+
+    modal.dataset.initialized = 'true';
+
+    const backdropCloseTargets = modal.querySelectorAll('[data-auth-modal-close]');
+    const triggers = document.querySelectorAll('[data-auth-modal-trigger]');
+    const tabs = modal.querySelectorAll('[data-auth-tab]');
+    const panels = modal.querySelectorAll('[data-auth-panel]');
+    const panelInputs = {
+      register: modal.querySelector('#register_email'),
+      login: modal.querySelector('#login_email')
+    };
+
+    const setMode = (mode) => {
+      tabs.forEach((tab) => {
+        const isActive = tab.dataset.authTab === mode;
+        tab.classList.toggle('is-active', isActive);
+        tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.authPanel !== mode;
+      });
+    };
+
+    const openModal = (mode) => {
+      setMode(mode);
+      modal.hidden = false;
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('website-modal-open');
+      panelInputs[mode]?.focus();
+    };
+
+    const closeModal = () => {
+      modal.hidden = true;
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('website-modal-open');
+    };
+
+    triggers.forEach((trigger) => {
+      trigger.addEventListener('click', () => openModal(trigger.dataset.authModalTrigger));
+    });
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => setMode(tab.dataset.authTab));
+    });
+
+    backdropCloseTargets.forEach((target) => {
+      target.addEventListener('click', closeModal);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !modal.hidden) {
+        closeModal();
+      }
+    });
+  })();
+</script>

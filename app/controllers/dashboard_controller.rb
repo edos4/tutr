@@ -26,7 +26,11 @@ class DashboardController < ActionController::Base
       }
     end
 
-    head :ok
+    if request.format.html? && params[:return_to].present?
+      redirect_to(params[:return_to])
+    else
+      head :ok
+    end
   end
 
   private

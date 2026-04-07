@@ -1,61 +1,53 @@
-<section class="dashboard-shell min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(20,184,166,0.16),_transparent_28%),linear-gradient(180deg,_#042f2e_0%,_#0f172a_52%,_#111827_100%)] px-4 py-8 text-slate-100 light-theme:bg-[radial-gradient(circle_at_top_left,_rgba(13,148,136,0.12),_transparent_28%),linear-gradient(180deg,_#f0fdfa_0%,_#ccfbf1_100%)] light-theme:text-slate-900" data-testid="admin-certificates-shell" data-theme="<%= @resolved_theme %>">
-  <div class="mx-auto max-w-7xl space-y-8">
-    <header class="rounded-3xl border border-white/10 bg-slate-950/60 p-6 shadow-2xl light-theme:border-teal-200 light-theme:bg-white/85">
-      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p class="text-xs uppercase tracking-[0.35em] text-teal-300 light-theme:text-teal-700">Credential Operations</p>
-          <h1 class="mt-2 text-4xl font-black tracking-tight">Certificate Review</h1>
-          <p class="mt-2 max-w-2xl text-sm text-slate-300 light-theme:text-slate-600">Track pending, issued, and failed certificates across the platform and open provider verification links when available.</p>
-        </div>
-        <form action="/dashboard/theme" method="post" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 light-theme:border-slate-300 light-theme:bg-white">
-          <input type="hidden" name="_method" value="patch">
-          <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-          <button type="submit" name="theme" value="light" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'light' ? 'bg-teal-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Light</button>
-          <button type="submit" name="theme" value="dark" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'dark' ? 'bg-teal-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Dark</button>
-        </form>
-      </div>
-    </header>
+<section class="auth-page auth-page--admin" data-testid="admin-certificates-shell" data-theme="<%= @resolved_theme %>">
+  <header class="auth-hero auth-hero--admin">
+    <div>
+      <p class="auth-eyebrow">Credential Operations</p>
+      <h1 class="auth-title">Certificate Review</h1>
+      <p class="auth-description">Track pending, issued, and failed certificates across the platform and open provider verification links when available.</p>
+    </div>
+  </header>
 
-    <section class="grid gap-6 lg:grid-cols-4">
-      <% @catalog.fetch(:summary).each do |label, value| %>
-        <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-5 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
-          <div class="text-xs uppercase tracking-[0.3em] text-slate-400 light-theme:text-slate-500"><%= label %></div>
-          <div class="mt-3 text-4xl font-black"><%= value %></div>
-        </article>
-      <% end %>
-    </section>
+  <section class="auth-stat-grid auth-stat-grid--summary">
+    <% @catalog.fetch(:summary).each do |label, value| %>
+      <article class="auth-stat-card">
+        <span class="auth-stat-label"><%= label %></span>
+        <strong class="auth-stat-value"><%= value %></strong>
+      </article>
+    <% end %>
+  </section>
 
-    <article class="overflow-hidden rounded-3xl border border-white/10 bg-slate-900/70 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85">
-      <table class="min-w-full text-left text-sm">
-        <thead class="bg-white/5 text-slate-300 light-theme:bg-slate-100 light-theme:text-slate-700">
+  <article class="auth-card">
+    <div class="auth-table-wrap">
+      <table class="auth-table">
+        <thead>
           <tr>
-            <th class="px-4 py-3 font-semibold">Student</th>
-            <th class="px-4 py-3 font-semibold">Course</th>
-            <th class="px-4 py-3 font-semibold">Status</th>
-            <th class="px-4 py-3 font-semibold">Provider</th>
-            <th class="px-4 py-3 font-semibold">Issued</th>
-            <th class="px-4 py-3 font-semibold">Link</th>
+            <th>Student</th>
+            <th>Course</th>
+            <th>Status</th>
+            <th>Provider</th>
+            <th>Issued</th>
+            <th>Link</th>
           </tr>
         </thead>
         <tbody>
           <% @catalog.fetch(:certificates).each do |certificate| %>
-            <tr class="border-t border-white/10 light-theme:border-slate-200">
-              <td class="px-4 py-3"><%= certificate[:student_email] %></td>
-              <td class="px-4 py-3 font-semibold"><%= certificate[:course_title] %></td>
-              <td class="px-4 py-3"><%= certificate[:status] %></td>
-              <td class="px-4 py-3"><%= certificate[:provider] %></td>
-              <td class="px-4 py-3"><%= certificate[:issued_at] ? l(certificate[:issued_at], format: :short) : 'Queued' %></td>
-              <td class="px-4 py-3">
+            <tr>
+              <td><%= certificate[:student_email] %></td>
+              <td><strong><%= certificate[:course_title] %></strong></td>
+              <td><span class="auth-chip <%= certificate[:status] == 'issued' ? 'auth-chip--success' : 'auth-chip--warn' %>"><%= certificate[:status] %></span></td>
+              <td><%= certificate[:provider] %></td>
+              <td><%= certificate[:issued_at] ? l(certificate[:issued_at], format: :short) : 'Queued' %></td>
+              <td>
                 <% if certificate[:verification_url].present? %>
-                  <a href="<%= certificate[:verification_url] %>" target="_blank" rel="noreferrer" class="rounded-full bg-white/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-teal-200 light-theme:bg-slate-100 light-theme:text-teal-700">Open</a>
+                  <a href="<%= certificate[:verification_url] %>" target="_blank" rel="noreferrer" class="auth-button auth-button--ghost">Open</a>
                 <% else %>
-                  <span class="text-slate-400 light-theme:text-slate-500">Pending</span>
+                  <span class="auth-note auth-note--inline">Pending</span>
                 <% end %>
               </td>
             </tr>
           <% end %>
         </tbody>
       </table>
-    </article>
-  </div>
+    </div>
+  </article>
 </section>

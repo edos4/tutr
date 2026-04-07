@@ -1,78 +1,74 @@
-<section class="dashboard-shell min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(251,191,36,0.18),_transparent_28%),linear-gradient(180deg,_#020617_0%,_#111827_52%,_#0f172a_100%)] px-4 py-8 text-slate-100 transition-colors duration-300 dark-theme:bg-[radial-gradient(circle_at_top_left,_rgba(251,191,36,0.22),_transparent_28%),linear-gradient(180deg,_#020617_0%,_#111827_52%,_#0f172a_100%)] light-theme:bg-[radial-gradient(circle_at_top_left,_rgba(249,115,22,0.12),_transparent_28%),linear-gradient(180deg,_#fff7ed_0%,_#ffedd5_100%)] light-theme:text-slate-900" data-testid="admin-dashboard-shell" data-theme="<%= @resolved_theme %>">
-  <div class="mx-auto max-w-7xl space-y-8">
-    <header class="rounded-3xl border border-white/10 bg-slate-950/60 p-6 shadow-2xl light-theme:border-orange-200 light-theme:bg-white/85">
-      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+<section class="auth-page auth-page--admin" data-testid="admin-dashboard-shell" data-theme="<%= @resolved_theme %>">
+  <header class="auth-hero auth-hero--admin">
+    <div>
+      <p class="auth-eyebrow">TailAdmin Admin Shell</p>
+      <h1 class="auth-title">Admin Dashboard</h1>
+      <p class="auth-description">Platform health, course-level drop-off, and operational controls for admins.</p>
+    </div>
+    <div class="auth-hero-actions">
+      <span class="auth-chip"><%= @platform[:total_users] %> users</span>
+      <span class="auth-chip auth-chip--success"><%= @platform[:completion_rate] %>% completion</span>
+      <span class="auth-chip"><%= @platform[:active_enrollments] %> active enrollments</span>
+    </div>
+  </header>
+
+  <div class="auth-layout auth-layout--admin-dashboard">
+    <article class="auth-card" data-testid="admin-platform-cards">
+      <div class="auth-card-header">
         <div>
-          <p class="text-xs uppercase tracking-[0.35em] text-amber-300 light-theme:text-amber-700">TailAdmin Admin Shell</p>
-          <h1 class="mt-2 text-4xl font-black tracking-tight">Admin Dashboard</h1>
-          <p class="mt-2 max-w-2xl text-sm text-slate-300 light-theme:text-slate-600">Platform health, course-level drop-off, and operational controls for admins.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <a href="/admin/certificates" class="rounded-full border border-teal-400/30 bg-teal-400/10 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-teal-200 light-theme:border-teal-600/30 light-theme:bg-teal-100 light-theme:text-teal-700">Certificates</a>
-          <a href="/admin/vouchers" class="rounded-full border border-pink-400/30 bg-pink-400/10 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-pink-200 light-theme:border-pink-600/30 light-theme:bg-pink-100 light-theme:text-pink-700">Vouchers</a>
-          <a href="/admin/users" class="rounded-full border border-blue-400/30 bg-blue-400/10 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-blue-200 light-theme:border-blue-600/30 light-theme:bg-blue-100 light-theme:text-blue-700"><%= current_user.super_admin? ? 'Principals' : 'Teachers' %></a>
-          <a href="/admin/ai_model_settings" class="rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-amber-200 light-theme:border-amber-600/30 light-theme:bg-amber-100 light-theme:text-amber-700">AI Models</a>
-          <form action="/dashboard/theme" method="post" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 light-theme:border-slate-300 light-theme:bg-white">
-            <input type="hidden" name="_method" value="patch">
-            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-            <button type="submit" name="theme" value="light" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'light' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Light</button>
-            <button type="submit" name="theme" value="dark" class="theme-toggle rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wide <%= @resolved_theme == 'dark' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 light-theme:text-slate-700' %>">Dark</button>
-          </form>
+          <p class="auth-card-kicker">Platform Snapshot</p>
+          <h2 class="auth-card-title">Operational Metrics</h2>
         </div>
       </div>
-    </header>
-
-    <section class="grid gap-6 xl:grid-cols-[0.95fr_1.35fr]">
-      <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85" data-testid="admin-platform-cards">
-        <h2 class="text-xl font-bold">Platform Snapshot</h2>
-        <div class="mt-4 grid gap-4 sm:grid-cols-2">
-          <div class="rounded-2xl bg-white/5 p-4 light-theme:bg-slate-50">
-            <div class="text-xs uppercase tracking-wide text-slate-400 light-theme:text-slate-500">Users</div>
-            <div class="mt-2 text-3xl font-black"><%= @platform[:total_users] %></div>
-          </div>
-          <div class="rounded-2xl bg-white/5 p-4 light-theme:bg-slate-50">
-            <div class="text-xs uppercase tracking-wide text-slate-400 light-theme:text-slate-500">Active Enrollments</div>
-            <div class="mt-2 text-3xl font-black"><%= @platform[:active_enrollments] %></div>
-          </div>
-          <div class="rounded-2xl bg-white/5 p-4 light-theme:bg-slate-50">
-            <div class="text-xs uppercase tracking-wide text-slate-400 light-theme:text-slate-500">Completion Rate</div>
-            <div class="mt-2 text-3xl font-black"><%= @platform[:completion_rate] %>%</div>
-          </div>
-          <div class="rounded-2xl bg-white/5 p-4 light-theme:bg-slate-50">
-            <div class="text-xs uppercase tracking-wide text-slate-400 light-theme:text-slate-500">AI Tokens This Month</div>
-            <div class="mt-2 text-3xl font-black"><%= @platform[:ai_tokens_used_this_month] %></div>
-          </div>
+      <div class="auth-stat-grid">
+        <div class="auth-stat-card">
+          <span class="auth-stat-label">Users</span>
+          <strong class="auth-stat-value"><%= @platform[:total_users] %></strong>
         </div>
-      </article>
-
-      <article class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl light-theme:border-slate-300 light-theme:bg-white/85" data-testid="admin-course-table">
-        <div class="mb-4 flex items-center justify-between">
-          <h2 class="text-xl font-bold">Course Analytics</h2>
-          <span class="text-xs uppercase tracking-[0.3em] text-slate-400 light-theme:text-slate-500">Retention Map</span>
+        <div class="auth-stat-card">
+          <span class="auth-stat-label">Active Enrollments</span>
+          <strong class="auth-stat-value"><%= @platform[:active_enrollments] %></strong>
         </div>
-        <div class="overflow-hidden rounded-2xl border border-white/10 light-theme:border-slate-200">
-          <table class="min-w-full text-left text-sm">
-            <thead class="bg-white/5 text-slate-300 light-theme:bg-slate-100 light-theme:text-slate-700">
+        <div class="auth-stat-card">
+          <span class="auth-stat-label">Completion Rate</span>
+          <strong class="auth-stat-value"><%= @platform[:completion_rate] %>%</strong>
+        </div>
+        <div class="auth-stat-card">
+          <span class="auth-stat-label">AI Tokens This Month</span>
+          <strong class="auth-stat-value"><%= @platform[:ai_tokens_used_this_month] %></strong>
+        </div>
+      </div>
+    </article>
+
+    <article class="auth-card" data-testid="admin-course-table">
+      <div class="auth-card-header">
+        <div>
+          <p class="auth-card-kicker">Retention Map</p>
+          <h2 class="auth-card-title">Course Analytics</h2>
+        </div>
+      </div>
+      <div class="auth-table-wrap">
+        <table class="auth-table">
+          <thead>
+            <tr>
+              <th>Course</th>
+              <th>Enrollments</th>
+              <th>Completion</th>
+              <th>Drop-off Lesson</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @courses.each do |course| %>
               <tr>
-                <th class="px-4 py-3 font-semibold">Course</th>
-                <th class="px-4 py-3 font-semibold">Enrollments</th>
-                <th class="px-4 py-3 font-semibold">Completion</th>
-                <th class="px-4 py-3 font-semibold">Drop-off Lesson</th>
+                <td><strong><%= course[:title] %></strong></td>
+                <td><%= course[:enrollment_count] %></td>
+                <td><%= course[:completion_rate] %>%</td>
+                <td><%= course.dig(:drop_off_lesson, :title) || 'None' %> (<%= course.dig(:drop_off_lesson, :drop_rate) %>%)</td>
               </tr>
-            </thead>
-            <tbody>
-              <% @courses.each do |course| %>
-                <tr class="border-t border-white/10 light-theme:border-slate-200">
-                  <td class="px-4 py-3 font-semibold"><%= course[:title] %></td>
-                  <td class="px-4 py-3"><%= course[:enrollment_count] %></td>
-                  <td class="px-4 py-3"><%= course[:completion_rate] %>%</td>
-                  <td class="px-4 py-3"><%= course.dig(:drop_off_lesson, :title) || 'None' %> (<%= course.dig(:drop_off_lesson, :drop_rate) %>%)</td>
-                </tr>
-              <% end %>
-            </tbody>
-          </table>
-        </div>
-      </article>
-    </section>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </article>
   </div>
 </section>
