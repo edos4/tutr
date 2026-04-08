@@ -1,0 +1,36 @@
+<% generation_in_progress = course.ai_draft_generating? %>
+
+<section class="auth-page auth-page--admin course-admin-shell">
+  <header class="auth-hero auth-hero--admin">
+    <div>
+      <p class="auth-eyebrow">Course Editor</p>
+      <h1 class="auth-title"><%= course.title %></h1>
+      <p class="auth-description">Adjust the draft syllabus, review the generated exam questions, and publish only when the course is student-ready.</p>
+    </div>
+    <div class="auth-hero-actions course-hero-actions">
+      <span class="course-status-pill <%= course.published? ? 'course-status-pill--published' : 'course-status-pill--draft' %>">
+        <%= course.published? ? 'Published' : 'Draft' %>
+      </span>
+      <span class="course-status-pill course-status-pill--generation"><%= course.generation_status.humanize %></span>
+      <% if generation_in_progress %>
+        <div class="course-generation-indicator" role="status" aria-live="polite">
+          <span class="course-generation-indicator__dot" aria-hidden="true"></span>
+          <div>
+            <strong>Generating AI Draft</strong>
+            <p>Building modules, lessons, and exam questions. Updates appear automatically.</p>
+          </div>
+        </div>
+      <% else %>
+        <%= button_to 'Generate AI Draft',
+                      generate_draft_admin_course_path(course),
+                      method: :post,
+                      class: 'auth-button auth-button--secondary',
+                      form: { data: { turbo: false } } %>
+      <% end %>
+      <%= button_to 'Publish', publish_admin_course_path(course), method: :patch, class: 'auth-button auth-button--primary' %>
+      <%= link_to 'Back To Courses', admin_courses_path, class: 'auth-button auth-button--ghost' %>
+    </div>
+  </header>
+
+  <%= render 'admin/courses/form', course: course %>
+</section>

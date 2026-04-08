@@ -1,24 +1,38 @@
-# README
+# Tutr
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+## Heroku deployment
 
-Things you may want to cover:
+This app is configured for Heroku with:
 
-* Ruby version
+- Puma for the `web` dyno
+- Solid Queue for the `worker` dyno
+- PostgreSQL as the primary app and job database
+- Redis for Action Cable / Turbo Streams broadcast pubsub in production
 
-* System dependencies
+### Required addons
 
-* Configuration
+- Heroku Postgres
+- Heroku Redis
 
-* Database creation
+### Required config vars
 
-* Database initialization
+- `RAILS_MASTER_KEY`
+- `DATABASE_URL`
+- `REDIS_URL`
 
-* How to run the test suite
+### Proc types
 
-* Services (job queues, cache servers, search engines, etc.)
+- `web`: runs Puma
+- `worker`: runs `bin/jobs start`
+- `release`: runs `db:prepare`
 
-* Deployment instructions
+### Recommended dynos
 
-* ...
+- 1 `web`
+- 1 `worker`
+
+### Notes
+
+- Solid Queue is configured to use the primary PostgreSQL database on Heroku.
+- Turbo Streams broadcasts in production rely on Redis-backed Action Cable, so `REDIS_URL` must be present.
+- `db:prepare` is run during the Heroku release phase to keep both app and Solid Queue tables ready.

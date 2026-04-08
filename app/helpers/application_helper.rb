@@ -23,6 +23,7 @@ module ApplicationHelper
 		if current_user.admin_level?
 			[
 				{ label: 'Overview', path: '/admin/dashboard' },
+				{ label: 'Courses', path: '/admin/courses' },
 				{ label: 'Certificates', path: '/admin/certificates' },
 				{ label: 'Vouchers', path: '/admin/vouchers' },
 				{ label: current_user.super_admin? ? 'Principals' : 'Teachers', path: '/admin/users' },

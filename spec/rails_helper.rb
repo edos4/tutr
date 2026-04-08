@@ -8,6 +8,7 @@ abort("The Rails environment is running in production mode!") if Rails.env.produ
 # that will avoid rails generators crashing because migrations haven't been run yet
 # return unless Rails.env.test?
 require 'rspec/rails'
+require 'capybara/rspec'
 require 'database_cleaner/active_record'
 require 'factory_bot_rails'
 require 'webmock/rspec'
@@ -76,13 +77,14 @@ RSpec.configure do |config|
   end
 
   config.before do
-    DatabaseCleaner.strategy = :transaction
     Rails.cache.clear
     clear_enqueued_jobs
     clear_performed_jobs
   end
 
   config.around do |example|
+    DatabaseCleaner.strategy = example.metadata[:type] == :system ? :truncation : :transaction
+
     DatabaseCleaner.cleaning do
       example.run
     end
@@ -104,6 +106,7 @@ end
 VCR.configure do |config|
   config.cassette_library_dir = Rails.root.join('spec/fixtures/vcr_cassettes')
   config.hook_into :webmock
+  config.ignore_localhost = true
 end
 
 WebMock.disable_net_connect!(allow_localhost: true)

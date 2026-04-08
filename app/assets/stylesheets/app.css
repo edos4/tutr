@@ -318,6 +318,190 @@ body[data-theme='light'] .website-flash--alert {
   color: var(--website-copy-muted);
   display: block;
   font-size: 0.72rem;
+}
+
+.course-admin-shell {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.course-editor-card {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.course-meta-grid__full {
+  grid-column: 1 / -1;
+}
+
+.course-editor-note {
+  background: rgba(8, 145, 178, 0.12);
+  border: 1px solid rgba(103, 232, 249, 0.18);
+  border-radius: 1rem;
+  color: inherit;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  padding: 1rem 1.1rem;
+}
+
+.course-editor-stack,
+.course-lesson-stack,
+.course-question-stack,
+.course-action-row,
+.course-form-actions,
+.course-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.course-generation-indicator {
+  align-items: center;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(147, 197, 253, 0.28);
+  border-radius: 1rem;
+  color: inherit;
+  display: inline-flex;
+  gap: 0.8rem;
+  min-height: 2.9rem;
+  padding: 0.65rem 0.9rem;
+}
+
+.course-generation-indicator p {
+  margin: 0.15rem 0 0;
+  opacity: 0.8;
+}
+
+.course-generation-indicator__dot {
+  animation: course-generation-pulse 1s ease-in-out infinite alternate;
+  background: currentColor;
+  border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
+  height: 0.7rem;
+  width: 0.7rem;
+}
+
+.course-editor-stack,
+.course-lesson-stack,
+.course-question-stack {
+  flex-direction: column;
+}
+
+.course-module-card,
+.course-lesson-card,
+.course-question-card,
+.course-choice-card,
+.course-empty-state {
+  background: rgba(15, 23, 42, 0.36);
+  border: 1px solid var(--surface-border);
+  border-radius: 1.25rem;
+  padding: 1rem;
+}
+
+body[data-theme='light'] .course-module-card,
+body[data-theme='light'] .course-lesson-card,
+body[data-theme='light'] .course-question-card,
+body[data-theme='light'] .course-choice-card,
+body[data-theme='light'] .course-empty-state {
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.course-choice-grid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+.course-choice-flag {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.course-question-heading {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  margin-bottom: 0.9rem;
+}
+
+.course-status-pill {
+  border: 1px solid var(--surface-border);
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.45rem 0.8rem;
+}
+
+.course-status-pill--draft {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fcd34d;
+}
+
+.course-status-pill--published {
+  background: rgba(16, 185, 129, 0.14);
+  color: #86efac;
+}
+
+.course-status-pill--generation {
+  background: rgba(59, 130, 246, 0.14);
+  color: #93c5fd;
+}
+
+body[data-theme='light'] .course-status-pill--draft {
+  color: #b45309;
+}
+
+body[data-theme='light'] .course-status-pill--published {
+  color: #166534;
+}
+
+body[data-theme='light'] .course-status-pill--generation {
+  color: #1d4ed8;
+}
+
+body[data-theme='light'] .course-generation-indicator {
+  background: rgba(219, 234, 254, 0.9);
+  border-color: rgba(59, 130, 246, 0.2);
+  color: #1d4ed8;
+}
+
+.course-empty-state h3 {
+  margin-top: 0;
+}
+
+@keyframes course-generation-pulse {
+  from {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+.course-table-meta {
+  color: inherit;
+  margin-top: 0.35rem;
+  opacity: 0.72;
+}
+
+@media (max-width: 800px) {
+  .course-choice-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .course-question-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;

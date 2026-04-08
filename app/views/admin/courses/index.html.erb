@@ -1,0 +1,63 @@
+<section class="auth-page auth-page--admin course-admin-shell" data-testid="admin-courses-shell" data-theme="<%= @resolved_theme %>">
+  <header class="auth-hero auth-hero--admin">
+    <div>
+      <p class="auth-eyebrow">Course Studio</p>
+      <h1 class="auth-title">Manage Courses</h1>
+      <p class="auth-description">Create new course drafts, review AI-generated syllabi, and publish courses only when the syllabus and exam set are ready.</p>
+    </div>
+    <div class="auth-hero-actions">
+      <span class="auth-chip"><%= @courses.count %> courses</span>
+      <%= link_to 'New Course', new_admin_course_path, class: 'auth-button auth-button--primary' %>
+    </div>
+  </header>
+
+  <article class="auth-card">
+    <div class="auth-card-header">
+      <div>
+        <p class="auth-card-kicker">Drafts And Published</p>
+        <h2 class="auth-card-title">Course Inventory</h2>
+      </div>
+    </div>
+
+    <div class="auth-table-wrap">
+      <table class="auth-table">
+        <thead>
+          <tr>
+            <th>Course</th>
+            <th>Difficulty</th>
+            <th>Status</th>
+            <th>Curriculum</th>
+            <th>Owner</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @courses.each do |course| %>
+            <tr>
+              <td>
+                <strong><%= course.title %></strong>
+                <div class="course-table-meta"><%= course.outcome %></div>
+              </td>
+              <td><%= course.difficulty.humanize %></td>
+              <td>
+                <span class="course-status-pill <%= course.published? ? 'course-status-pill--published' : 'course-status-pill--draft' %>">
+                  <%= course.published? ? 'Published' : 'Draft' %>
+                </span>
+                <span class="course-status-pill course-status-pill--generation"><%= course.generation_status.humanize %></span>
+              </td>
+              <td><%= pluralize(course.course_modules.size, 'module') %>, <%= pluralize(course.lessons.size, 'lesson') %></td>
+              <td><%= course.creator.email %></td>
+              <td>
+                <div class="course-action-row">
+                  <%= link_to 'Edit', edit_admin_course_path(course), class: 'auth-button auth-button--secondary' %>
+                  <%= button_to(course.published? ? 'Republish Check' : 'Publish', publish_admin_course_path(course), method: :patch, class: 'auth-button auth-button--primary') %>
+                  <%= button_to 'Delete', admin_course_path(course), method: :delete, class: 'auth-button auth-button--ghost', form: { data: { turbo_confirm: 'Delete this course draft?' } } %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>

@@ -1,0 +1,9 @@
+<% generation_in_progress = course.ai_draft_generating? %>
+
+<div
+  id="<%= dom_id(course, :editor_root) %>"
+  data-course-editor-poll-url="<%= editor_state_admin_course_path(course) %>"
+  data-course-editor-generating="<%= generation_in_progress %>"
+>
+  <%= render 'admin/courses/editor', course: course %>
+</div>

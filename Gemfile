@@ -2,6 +2,8 @@ source "https://rubygems.org"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.0.4"
+gem "importmap-rails"
+gem "turbo-rails"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Use postgresql as the database for Active Record
@@ -15,8 +17,7 @@ gem "devise-jwt", "~> 0.12.1"
 gem "faraday", "~> 2.12"
 gem "rack-cors", "~> 2.0"
 gem "redis", "~> 5.3"
-gem "sidekiq", "~> 7.3"
-gem "sidekiq-unique-jobs", "~> 8.0"
+gem "solid_queue"
 gem "stripe", "~> 13.0"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
@@ -30,12 +31,14 @@ gem "bootsnap", require: false
 
 group :development, :test do
   gem "bullet", "~> 8.0"
+  gem "capybara", "~> 3.40"
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
   gem "database_cleaner-active_record", "~> 2.2"
   gem "factory_bot_rails", "~> 6.4"
   gem "faker", "~> 3.5"
   gem "rspec-rails", "~> 8.0"
+  gem "selenium-webdriver", "~> 4.32"
   gem "shoulda-matchers", "~> 6.5"
   gem "vcr", "~> 6.3"
   gem "webmock", "~> 3.25"

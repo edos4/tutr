@@ -1,4 +1,6 @@
 class ApplicationJob < ActiveJob::Base
+  self.enqueue_after_transaction_commit = true
+
   around_perform :instrument_job_execution
 
   # Automatically retry jobs that encountered a deadlock

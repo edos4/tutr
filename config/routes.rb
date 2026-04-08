@@ -1,4 +1,8 @@
 Rails.application.routes.draw do
+  if Rails.env.test?
+    get 'test_support/login/:id', to: 'test_support/sessions#create'
+  end
+
   get "up" => "rails/health#show", as: :rails_health_check
 
   root 'website#show'
@@ -81,6 +85,11 @@ Rails.application.routes.draw do
   namespace :admin do
     get 'dashboard', to: 'dashboard#show'
     resources :certificates, only: :index
+    resources :courses do
+      get :editor_state, on: :member
+      post :generate_draft, on: :member
+      patch :publish, on: :member
+    end
     resources :users, only: :index
     resources :vouchers, only: :index
     resources :ai_model_settings, only: :index

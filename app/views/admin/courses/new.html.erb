@@ -1,0 +1,14 @@
+<section class="auth-page auth-page--admin course-admin-shell" data-theme="<%= @resolved_theme %>">
+  <header class="auth-hero auth-hero--admin">
+    <div>
+      <p class="auth-eyebrow">New Course</p>
+      <h1 class="auth-title">Create Course Draft</h1>
+      <p class="auth-description">Start with the outcome, topic range, and learner level. After saving, generate the AI syllabus draft and refine it before publishing.</p>
+    </div>
+    <div class="auth-hero-actions">
+      <%= link_to 'Back To Courses', admin_courses_path, class: 'auth-button auth-button--secondary' %>
+    </div>
+  </header>
+
+  <%= render 'form', course: @course %>
+</section>
