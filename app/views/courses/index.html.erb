@@ -13,7 +13,7 @@
   <div class="student-course-grid">
     <% @courses.each do |course| %>
       <% enrollment = @enrollments_by_course_id[course.id] %>
-      <% lesson_count = course.course_modules.sum { |course_module| course_module.lessons.size } %>
+      <% lesson_count = course.course_modules.sum { |course_module| course_module.lessons.length } %>
       <% preview_count = course.course_modules.sum { |course_module| course_module.lessons.count(&:is_preview?) } %>
       <article class="student-course-card">
         <div class="student-course-card__meta">
@@ -36,7 +36,7 @@
           </div>
           <div>
             <dt>Modules</dt>
-            <dd><%= course.course_modules.size %></dd>
+            <dd><%= course.course_modules.length %></dd>
           </div>
           <div>
             <dt>Lessons</dt>

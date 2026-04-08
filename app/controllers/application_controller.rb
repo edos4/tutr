@@ -36,7 +36,7 @@ class ApplicationController < ActionController::API
   private
 
   def authenticated_user_from_token
-    token = bearer_token
+    token = current_auth_token
     return nil if token.blank?
 
     payload = Warden::JWTAuth::TokenDecoder.new.call(token)
@@ -56,6 +56,10 @@ class ApplicationController < ActionController::API
     return nil unless scheme&.casecmp("Bearer")&.zero?
 
     token
+  end
+
+  def current_auth_token
+    bearer_token.presence || request.cookie_jar.encrypted[:auth_token]
   end
 
   def render_parameter_missing(exception)

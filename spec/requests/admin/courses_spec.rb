@@ -149,6 +149,12 @@ RSpec.describe 'Admin Courses', type: :request do
   end
 
   describe 'GET /admin/courses/:id/edit' do
+    it 'redirects unauthenticated requests to the homepage' do
+      get "/admin/courses/#{course.id}/edit"
+
+      expect(response).to redirect_to(root_path)
+    end
+
     it 'shows the running indicator and turbo stream subscription while ai draft generation is in progress' do
       course.update!(generation_status: :generating)
       allow(Admin::GenerateCourseDraftJob).to receive(:generation_active?).with(course.id).and_return(true)

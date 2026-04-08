@@ -9,7 +9,7 @@
     <div class="student-course-hero__stats">
       <span class="auth-chip auth-chip--success"><%= @course.difficulty.humanize %></span>
       <span class="auth-chip"><%= @course.duration_days %> day plan</span>
-      <span class="auth-chip"><%= @course.course_modules.size %> modules</span>
+      <span class="auth-chip"><%= @course.course_modules.length %> modules</span>
       <% if @enrollment.present? %>
         <span class="auth-chip auth-chip--warn"><%= @progress_percentage %>% complete</span>
       <% end %>

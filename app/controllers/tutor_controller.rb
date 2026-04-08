@@ -13,17 +13,17 @@ class TutorController < DashboardController
   private
 
   def api_bearer_token
-    bearer_token
+    current_auth_token
   end
 
   def enrolled_lessons
-    current_user.enrollments
-                .includes(course: { course_modules: :lessons })
-                .flat_map do |enrollment|
-      enrollment.course.course_modules.flat_map(&:lessons).map do |lesson|
-        [lesson, enrollment.course]
+    current_user.enrolled_courses
+                .includes(course_modules: :lessons)
+                .order(:id)
+                .flat_map do |course|
+      course.course_modules.flat_map do |course_module|
+        course_module.lessons.map { |lesson| [lesson, course] }
       end
     end
-                .sort_by { |lesson, _course| [lesson.course_module.course_id, lesson.position, lesson.id] }
   end
 end

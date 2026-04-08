@@ -16,6 +16,20 @@ RSpec.describe 'Tutor Page', type: :request do
     expect(response.body).to include('/api/v1/tutor/ask')
   end
 
+  it 'embeds an API token when the tutor page is reached through website cookie auth' do
+    post '/login', params: {
+      user: {
+        email: student.email,
+        password: 'Password123!'
+      }
+    }
+
+    get '/tutor'
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to match(/data-token="[^"]+"/)
+  end
+
   it 'requires authentication' do
     get '/tutor'
 

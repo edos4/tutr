@@ -3,10 +3,11 @@
     <div>
       <p class="auth-card-kicker">Course Details</p>
       <h2 class="auth-card-title"><%= course.persisted? ? 'Edit Draft' : 'Draft Setup' %></h2>
+      <p class="course-section-intro">Shape the course outcome first, then tighten the generated syllabus and exam content below.</p>
     </div>
   </div>
 
-  <%= form_with model: [:admin, course], class: 'auth-form course-editor-form' do |form| %>
+  <%= form_with model: [:admin, course], class: 'auth-form course-editor-form', html: { id: dom_id(course, :editor_form) } do |form| %>
     <% if course.errors.any? %>
       <div class="auth-flash auth-flash--alert">
         <%= course.errors.full_messages.to_sentence %>
@@ -40,6 +41,21 @@
       </div>
     </div>
 
+    <div class="course-save-bar" role="region" aria-label="Save course draft">
+      <div>
+        <p class="course-save-bar__title"><%= course.persisted? ? 'Save draft changes' : 'Create the draft' %></p>
+        <p class="course-save-bar__copy">
+          <%= course.persisted? ? 'Keep this bar in view while reviewing long AI drafts so you can save from anywhere on the page.' : 'Set the course basics, then create the draft to unlock AI-generated modules, lessons, and exam questions.' %>
+        </p>
+      </div>
+      <div class="course-save-bar__actions">
+        <%= form.submit(course.persisted? ? 'Save Course Draft' : 'Create Course Draft', class: 'auth-button auth-button--primary') %>
+        <% if course.persisted? %>
+          <%= link_to 'Back To Courses', admin_courses_path, class: 'auth-button auth-button--secondary' %>
+        <% end %>
+      </div>
+    </div>
+
     <% if course.persisted? %>
       <div class="course-editor-note">
         Save metadata changes before regenerating the AI draft. Publishing validates that every lesson has exam questions so students can enroll against a complete course.
@@ -51,123 +67,166 @@
             <div>
               <p class="auth-card-kicker">AI Draft</p>
               <h3 class="auth-card-title">Syllabus And Exams</h3>
+              <p class="course-section-intro">Review the generated structure from the top down so module scope, lesson sequencing, and assessment quality stay aligned.</p>
             </div>
           </div>
 
-          <% course.course_modules.each do |course_module| %>
+          <% course.course_modules.each.with_index(1) do |course_module, module_index| %>
             <%= form.fields_for :modules_attributes, course_module do |module_fields| %>
-              <section class="course-module-card">
+              <details class="course-module-card course-disclosure" <%= 'open' if module_index == 1 %>>
                 <%= module_fields.hidden_field :id %>
-                <div class="auth-form-grid auth-form-grid--double">
+                <summary class="course-disclosure__summary course-block-header">
                   <div>
-                    <%= module_fields.label :title, 'Module Title', class: 'auth-label' %>
-                    <%= module_fields.text_field :title, class: 'auth-input' %>
+                    <p class="course-block-kicker">Module <%= module_index %></p>
+                    <h4 class="course-block-title"><%= course_module.title.presence || 'Untitled module' %></h4>
                   </div>
-                  <div>
-                    <label class="auth-label">Module Position</label>
-                    <input type="text" class="auth-input" value="<%= course_module.position %>" disabled>
+                  <div class="course-block-meta course-disclosure__meta">
+                    <span class="course-status-pill course-status-pill--neutral"><%= pluralize(course_module.lessons.size, 'lesson') %></span>
+                    <span class="course-status-pill course-status-pill--neutral">Position <%= course_module.position %></span>
+                    <span class="course-disclosure__toggle" aria-hidden="true">Expand</span>
                   </div>
-                  <div class="course-meta-grid__full">
-                    <%= module_fields.label :description, class: 'auth-label' %>
-                    <%= module_fields.text_area :description, rows: 3, class: 'auth-input' %>
+                </summary>
+
+                <div class="course-disclosure__panel">
+                  <div class="auth-form-grid auth-form-grid--double">
+                    <div>
+                      <%= module_fields.label :title, 'Module Title', class: 'auth-label' %>
+                      <%= module_fields.text_field :title, class: 'auth-input' %>
+                    </div>
+                    <div>
+                      <label class="auth-label">Module Position</label>
+                      <input type="text" class="auth-input course-input-static" value="<%= course_module.position %>" disabled>
+                    </div>
+                    <div class="course-meta-grid__full">
+                      <%= module_fields.label :description, class: 'auth-label' %>
+                      <%= module_fields.text_area :description, rows: 3, class: 'auth-input course-textarea course-textarea--module' %>
+                    </div>
                   </div>
-                </div>
 
-                <div class="course-lesson-stack">
-                  <% course_module.lessons.each do |lesson| %>
-                    <%= module_fields.fields_for :lessons_attributes, lesson do |lesson_fields| %>
-                      <section class="course-lesson-card">
-                        <%= lesson_fields.hidden_field :id %>
-                        <div class="auth-form-grid auth-form-grid--double">
-                          <div>
-                            <%= lesson_fields.label :title, 'Lesson Title', class: 'auth-label' %>
-                            <%= lesson_fields.text_field :title, class: 'auth-input' %>
-                          </div>
-                          <div>
-                            <%= lesson_fields.label :due_offset_days, class: 'auth-label' %>
-                            <%= lesson_fields.number_field :due_offset_days, min: 0, class: 'auth-input' %>
-                          </div>
-                          <div class="course-meta-grid__full">
-                            <%= lesson_fields.label :body, 'Lesson Body', class: 'auth-label' %>
-                            <%= lesson_fields.text_area :body, rows: 4, class: 'auth-input' %>
-                          </div>
-                        </div>
+                  <div class="course-lesson-stack">
+                    <% course_module.lessons.each.with_index(1) do |lesson, lesson_index| %>
+                      <%= module_fields.fields_for :lessons_attributes, lesson do |lesson_fields| %>
+                        <details class="course-lesson-card course-disclosure" <%= 'open' if module_index == 1 && lesson_index == 1 %>>
+                          <%= lesson_fields.hidden_field :id %>
+                          <summary class="course-disclosure__summary course-block-header">
+                            <div>
+                              <p class="course-block-kicker">Lesson <%= module_index %>.<%= lesson_index %></p>
+                              <h5 class="course-block-title"><%= lesson.title.presence || 'Untitled lesson' %></h5>
+                            </div>
+                            <div class="course-block-meta course-disclosure__meta">
+                              <span class="course-status-pill course-status-pill--neutral"><%= pluralize(lesson.questions.size, 'question') %></span>
+                              <span class="course-status-pill course-status-pill--neutral">Day <%= lesson.due_offset_days %></span>
+                              <span class="course-disclosure__toggle" aria-hidden="true">Expand</span>
+                            </div>
+                          </summary>
 
-                        <div class="course-question-stack">
-                          <% lesson.questions.each do |question| %>
-                            <%= lesson_fields.fields_for :questions_attributes, question do |question_fields| %>
-                              <section class="course-question-card">
-                                <%= question_fields.hidden_field :id %>
-                                <%= question_fields.hidden_field :question_type, value: question.question_type %>
-                                <div class="course-question-heading">
-                                  <strong><%= question.question_type.humanize %></strong>
-                                  <span class="course-status-pill course-status-pill--generation"><%= question.topic %></span>
-                                </div>
+                          <div class="course-disclosure__panel">
+                            <div class="auth-form-grid auth-form-grid--double course-lesson-grid">
+                              <div>
+                                <%= lesson_fields.label :title, 'Lesson Title', class: 'auth-label' %>
+                                <%= lesson_fields.text_field :title, class: 'auth-input' %>
+                              </div>
+                              <div>
+                                <%= lesson_fields.label :due_offset_days, class: 'auth-label' %>
+                                <%= lesson_fields.number_field :due_offset_days, min: 0, class: 'auth-input' %>
+                              </div>
+                              <div class="course-meta-grid__full">
+                                <%= lesson_fields.label :body, 'Lesson Body', class: 'auth-label' %>
+                                <%= lesson_fields.text_area :body, rows: 4, class: 'auth-input course-textarea course-textarea--lesson' %>
+                              </div>
+                            </div>
 
-                                <div class="auth-form-grid auth-form-grid--double">
-                                  <div class="course-meta-grid__full">
-                                    <%= question_fields.label :body, 'Question Body', class: 'auth-label' %>
-                                    <%= question_fields.text_area :body, rows: 3, class: 'auth-input' %>
-                                  </div>
-                                  <div>
-                                    <%= question_fields.label :topic, class: 'auth-label' %>
-                                    <%= question_fields.text_field :topic, class: 'auth-input' %>
-                                  </div>
-                                  <div>
-                                    <%= question_fields.label :explanation, class: 'auth-label' %>
-                                    <%= question_fields.text_area :explanation, rows: 2, class: 'auth-input' %>
-                                  </div>
-                                </div>
+                            <div class="course-question-stack">
+                              <% lesson.questions.each.with_index(1) do |question, question_index| %>
+                                <%= lesson_fields.fields_for :questions_attributes, question do |question_fields| %>
+                                  <section class="course-question-card">
+                                    <%= question_fields.hidden_field :id %>
+                                    <%= question_fields.hidden_field :question_type, value: question.question_type %>
+                                    <header class="course-question-heading">
+                                      <div class="course-question-heading__copy">
+                                        <p class="course-block-kicker">Question <%= module_index %>.<%= lesson_index %>.<%= question_index %></p>
+                                        <strong class="course-question-title"><%= question.question_type.humanize %></strong>
+                                      </div>
+                                      <div class="course-question-heading__meta">
+                                        <span class="course-status-pill course-status-pill--generation"><%= question.topic.presence || 'Untagged topic' %></span>
+                                      </div>
+                                    </header>
 
-                                <% if question.code_output? %>
-                                  <% coding_question = lesson.coding_questions.first_or_initialize(language: 'ruby', validation_type: :exact_match) %>
-                                  <div class="auth-form-grid auth-form-grid--double course-code-grid">
-                                    <%= question_fields.fields_for :coding_question_attributes, coding_question do |coding_fields| %>
-                                      <%= coding_fields.hidden_field :id %>
-                                      <div class="course-meta-grid__full">
-                                        <%= coding_fields.label :prompt, class: 'auth-label' %>
-                                        <%= coding_fields.text_area :prompt, rows: 5, class: 'auth-input' %>
+                                    <div class="course-question-layout">
+                                      <div class="course-question-layout__body">
+                                        <%= question_fields.label :body, 'Question Body', class: 'auth-label' %>
+                                        <%= question_fields.text_area :body, rows: 3, class: 'auth-input course-textarea course-textarea--question' %>
                                       </div>
-                                      <div>
-                                        <%= coding_fields.label :expected_output, class: 'auth-label' %>
-                                        <%= coding_fields.text_field :expected_output, class: 'auth-input' %>
-                                      </div>
-                                      <div>
-                                        <%= coding_fields.label :validation_type, class: 'auth-label' %>
-                                        <%= coding_fields.select :validation_type, CodingQuestion.validation_types.keys.map { |value| [value.humanize, value] }, {}, class: 'auth-input' %>
-                                      </div>
-                                      <div>
-                                        <%= coding_fields.label :language, class: 'auth-label' %>
-                                        <%= coding_fields.text_field :language, class: 'auth-input' %>
-                                      </div>
-                                    <% end %>
-                                  </div>
-                                <% else %>
-                                  <div class="course-choice-grid">
-                                    <% question.choices.each do |choice| %>
-                                      <%= question_fields.fields_for :choices_attributes, choice do |choice_fields| %>
-                                        <div class="course-choice-card">
-                                          <%= choice_fields.hidden_field :id %>
-                                          <%= choice_fields.label :body, 'Choice', class: 'auth-label' %>
-                                          <%= choice_fields.text_field :body, class: 'auth-input' %>
-                                          <label class="course-choice-flag">
-                                            <%= choice_fields.check_box :is_correct %>
-                                            Correct answer
-                                          </label>
+                                      <div class="course-question-layout__meta">
+                                        <div>
+                                          <%= question_fields.label :topic, class: 'auth-label' %>
+                                          <%= question_fields.text_field :topic, class: 'auth-input' %>
                                         </div>
-                                      <% end %>
+                                        <div>
+                                        <%= question_fields.label :explanation, class: 'auth-label' %>
+                                        <%= question_fields.text_area :explanation, rows: 2, class: 'auth-input course-textarea course-textarea--explanation' %>
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    <% if question.code_output? %>
+                                      <% coding_question = lesson.coding_questions.first_or_initialize(language: 'ruby', validation_type: :exact_match) %>
+                                      <div class="course-inline-label">Code exercise</div>
+                                      <div class="auth-form-grid auth-form-grid--double course-code-grid">
+                                        <%= question_fields.fields_for :coding_question_attributes, coding_question do |coding_fields| %>
+                                          <%= coding_fields.hidden_field :id %>
+                                          <div class="course-meta-grid__full">
+                                            <%= coding_fields.label :prompt, class: 'auth-label' %>
+                                            <%= coding_fields.text_area :prompt, rows: 5, class: 'auth-input course-textarea course-textarea--code' %>
+                                          </div>
+                                          <div>
+                                            <%= coding_fields.label :expected_output, class: 'auth-label' %>
+                                            <%= coding_fields.text_field :expected_output, class: 'auth-input' %>
+                                          </div>
+                                          <div>
+                                            <%= coding_fields.label :validation_type, class: 'auth-label' %>
+                                            <%= coding_fields.select :validation_type, CodingQuestion.validation_types.keys.map { |value| [value.humanize, value] }, {}, class: 'auth-input' %>
+                                          </div>
+                                          <div>
+                                            <%= coding_fields.label :language, class: 'auth-label' %>
+                                            <%= coding_fields.text_field :language, class: 'auth-input' %>
+                                          </div>
+                                        <% end %>
+                                      </div>
+                                    <% else %>
+                                      <div class="course-choice-header">
+                                        <div>
+                                          <div class="course-inline-label">Answer choices</div>
+                                          <p class="course-choice-copy">Mark exactly one correct answer for each multiple-choice question.</p>
+                                        </div>
+                                      </div>
+                                      <div class="course-choice-grid">
+                                        <% question.choices.each do |choice| %>
+                                          <%= question_fields.fields_for :choices_attributes, choice do |choice_fields| %>
+                                            <div class="course-choice-card <%= 'course-choice-card--correct' if choice.is_correct? %>">
+                                              <%= choice_fields.hidden_field :id %>
+                                              <%= choice_fields.label :body, 'Choice', class: 'auth-label' %>
+                                              <%= choice_fields.text_field :body, class: 'auth-input' %>
+                                              <label class="course-choice-flag">
+                                                <%= choice_fields.check_box :is_correct %>
+                                                Correct answer
+                                              </label>
+                                            </div>
+                                          <% end %>
+                                        <% end %>
+                                      </div>
                                     <% end %>
-                                  </div>
+                                  </section>
                                 <% end %>
-                              </section>
-                            <% end %>
-                          <% end %>
-                        </div>
-                      </section>
+                              <% end %>
+                            </div>
+                          </div>
+                        </details>
+                      <% end %>
                     <% end %>
-                  <% end %>
+                  </div>
                 </div>
-              </section>
+              </details>
             <% end %>
           <% end %>
         </section>

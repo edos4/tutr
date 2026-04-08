@@ -18,7 +18,15 @@ module Dashboard
           user: user_payload,
           enrollments: enrollment_payloads,
           weaknesses: weakness_payloads,
-          recent_activity: Dashboard::RecentActivityFeed.new(user: @user, lesson_progresses: @lesson_progresses, answers: @answers).call
+          recent_activity: Dashboard::RecentActivityFeed.new(
+            user: @user,
+            lesson_progresses: @lesson_progresses,
+            answers: @answers,
+            lessons_by_id: @lessons_by_id,
+            questions_by_id: @questions_by_id,
+            lesson_course_ids: @lesson_course_ids,
+            course_titles_by_id: @course_titles_by_id
+          ).call
         }
       end
     end
@@ -39,8 +47,8 @@ module Dashboard
       grouped_progresses = progresses_by_course
 
       enrollments.map do |enrollment|
-        course = enrollment.course
-        course_lessons = course.course_modules.flat_map(&:lessons).sort_by(&:position)
+        course = @courses_by_id.fetch(enrollment.course_id)
+        course_lessons = @lessons_by_course_id.fetch(course.id, [])
         progress_records = grouped_progresses.fetch(course.id, [])
         progress_by_lesson_id = progress_records.index_by(&:lesson_id)
         skipped_ids = progress_records.select(&:skipped?).map(&:lesson_id)
@@ -92,17 +100,16 @@ module Dashboard
     end
 
     def enrollments
-      @enrollments ||= @user.enrollments.includes(course: { course_modules: :lessons }).order(enrolled_at: :desc)
+      @enrollments ||= @user.enrollments.order(enrolled_at: :desc).to_a
     end
 
     def progresses_by_course
-      @progresses_by_course ||= begin
-        course_ids = enrollments.map(&:course_id)
-        @lesson_progresses
-          .select { |progress| course_ids.include?(progress.lesson.course_module.course_id) }
-          .sort_by { |progress| [progress.lesson.course_module.course_id, progress.lesson.position] }
-          .group_by { |progress| progress.lesson.course_module.course_id }
+      @progresses_by_course ||= @lesson_progresses
+                                .select { |progress| @lesson_course_ids.key?(progress.lesson_id) }
+                                .sort_by do |progress|
+        [@lesson_course_ids.fetch(progress.lesson_id), @lesson_sort_keys.fetch(progress.lesson_id)]
       end
+                                .group_by { |progress| @lesson_course_ids.fetch(progress.lesson_id) }
     end
 
     def weaknesses
@@ -112,8 +119,28 @@ module Dashboard
     def preload_collections
       return if defined?(@dashboard_preloaded)
 
-      @lesson_progresses = @user.lesson_progresses.includes(lesson: { course_module: :course }).to_a
-      @answers = @user.answers.includes(question: { lesson: { course_module: :course } }).to_a
+      @courses_by_id = Course.where(id: enrollments.map(&:course_id)).index_by(&:id)
+      @course_modules = CourseModule.where(course_id: @courses_by_id.keys).order(:position).to_a
+      @course_modules_by_id = @course_modules.index_by(&:id)
+      @course_modules_by_course_id = @course_modules.group_by(&:course_id)
+      @course_module_ids = @course_modules.map(&:id)
+      @lessons = Lesson.where(module_id: @course_module_ids).order(:position, :id).to_a
+      @lessons_by_id = @lessons.index_by(&:id)
+      @lesson_course_ids = @lessons.each_with_object({}) do |lesson, memo|
+        course_module = @course_modules_by_id[lesson.module_id]
+        memo[lesson.id] = course_module.course_id if course_module.present?
+      end
+      @lesson_sort_keys = @lessons.each_with_object({}) do |lesson, memo|
+        course_module = @course_modules_by_id[lesson.module_id]
+        next if course_module.nil?
+
+        memo[lesson.id] = [course_module.position, lesson.position, lesson.id]
+      end
+      @lessons_by_course_id = @lessons.group_by { |lesson| @lesson_course_ids[lesson.id] }.except(nil)
+      @lesson_progresses = @user.lesson_progresses.where(lesson_id: @lessons_by_id.keys).to_a
+      @answers = @user.answers.to_a
+      @questions_by_id = Question.where(id: @answers.map(&:question_id).uniq).index_by(&:id)
+      @course_titles_by_id = @courses_by_id.transform_values(&:title)
       @available_remediation_cache_keys = AiContent.where(cache_key: remediation_cache_keys, content_type: :remediation).pluck(:cache_key).to_set
       @dashboard_preloaded = true
     end

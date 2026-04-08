@@ -9,7 +9,7 @@ class LessonAnswersController < ActionController::Base
   before_action :set_question
 
   def create
-    access_result = Enrollments::AccessChecker.new(user: current_user, lesson: @lesson).call
+    access_result = Enrollments::AccessChecker.new(user: current_user, course: @course, lesson: @lesson).call
     return redirect_to course_path(@course), alert: access_result[:reason] unless access_result[:accessible]
 
     submission = Assessments::AnswerSubmission.new(
@@ -36,7 +36,7 @@ class LessonAnswersController < ActionController::Base
   private
 
   def set_course
-    @course = Course.includes(course_modules: { lessons: { questions: :choices } }).find(params[:course_id])
+    @course = Course.find(params[:course_id])
     return if @course.published? || current_user&.can_manage_course?(@course)
 
     raise ActiveRecord::RecordNotFound, 'Course not found'
@@ -51,6 +51,6 @@ class LessonAnswersController < ActionController::Base
   end
 
   def answer_params
-    params.permit(:choice_id, :answer_text)
+    request.parameters.slice('choice_id', 'answer_text').symbolize_keys
   end
 end

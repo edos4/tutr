@@ -1,17 +1,25 @@
-<% generation_in_progress = course.ai_draft_generating? %>
+<% generation_in_progress = course.ai_draft_generating? || course.generation_status == 'generating' %>
+<% module_count = course.course_modules.size %>
+<% lesson_count = course.course_modules.sum { |course_module| course_module.lessons.size } %>
+<% question_count = course.course_modules.sum { |course_module| course_module.lessons.sum { |lesson| lesson.questions.size } } %>
 
 <section class="auth-page auth-page--admin course-admin-shell">
   <header class="auth-hero auth-hero--admin">
-    <div>
+    <div class="course-hero-copy">
       <p class="auth-eyebrow">Course Editor</p>
       <h1 class="auth-title"><%= course.title %></h1>
       <p class="auth-description">Adjust the draft syllabus, review the generated exam questions, and publish only when the course is student-ready.</p>
+      <div class="course-hero-meta" aria-label="Course summary">
+        <span class="course-status-pill course-status-pill--neutral"><%= pluralize(module_count, 'module') %></span>
+        <span class="course-status-pill course-status-pill--neutral"><%= pluralize(lesson_count, 'lesson') %></span>
+        <span class="course-status-pill course-status-pill--neutral"><%= pluralize(question_count, 'question') %></span>
+        <span class="course-status-pill <%= course.published? ? 'course-status-pill--published' : 'course-status-pill--draft' %>">
+          <%= course.published? ? 'Published' : 'Draft' %>
+        </span>
+        <span class="course-status-pill course-status-pill--generation"><%= course.generation_status.humanize %></span>
+      </div>
     </div>
     <div class="auth-hero-actions course-hero-actions">
-      <span class="course-status-pill <%= course.published? ? 'course-status-pill--published' : 'course-status-pill--draft' %>">
-        <%= course.published? ? 'Published' : 'Draft' %>
-      </span>
-      <span class="course-status-pill course-status-pill--generation"><%= course.generation_status.humanize %></span>
       <% if generation_in_progress %>
         <div class="course-generation-indicator" role="status" aria-live="polite">
           <span class="course-generation-indicator__dot" aria-hidden="true"></span>
@@ -20,15 +28,28 @@
             <p>Building modules, lessons, and exam questions. Updates appear automatically.</p>
           </div>
         </div>
-      <% else %>
-        <%= button_to 'Generate AI Draft',
-                      generate_draft_admin_course_path(course),
-                      method: :post,
-                      class: 'auth-button auth-button--secondary',
-                      form: { data: { turbo: false } } %>
       <% end %>
-      <%= button_to 'Publish', publish_admin_course_path(course), method: :patch, class: 'auth-button auth-button--primary' %>
-      <%= link_to 'Back To Courses', admin_courses_path, class: 'auth-button auth-button--ghost' %>
+
+      <div class="course-hero-actions__group">
+        <% unless generation_in_progress %>
+          <%= button_to 'Generate AI Draft',
+                        generate_draft_admin_course_path(course),
+                        method: :post,
+                        class: 'auth-button auth-button--secondary',
+                        form: { data: { turbo: false } } %>
+        <% end %>
+
+        <%= button_to 'Publish',
+                      publish_admin_course_path(course),
+                      method: :patch,
+                      class: 'auth-button auth-button--primary',
+                      disabled: generation_in_progress,
+                      form: generation_in_progress ? { data: { turbo_confirm: 'The draft is still generating. Wait for completion before publishing.' } } : {} %>
+      </div>
+
+      <div class="course-hero-actions__group course-hero-actions__group--secondary">
+        <%= link_to 'Back To Courses', admin_courses_path, class: 'auth-button auth-button--ghost' %>
+      </div>
     </div>
   </header>
 

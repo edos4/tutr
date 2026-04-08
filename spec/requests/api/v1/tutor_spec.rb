@@ -13,6 +13,27 @@ RSpec.describe 'API V1 Tutor', type: :request do
       expect(Ai::TutorResponseJob).to have_been_enqueued
     end
 
+    it 'accepts a cookie-authenticated tutor request without an authorization header' do
+      post '/login', params: {
+        user: {
+          email: student.email,
+          password: 'Password123!'
+        }
+      }
+
+      expect do
+        post '/api/v1/tutor/ask',
+             params: { lesson_id: lesson.id, prompt: 'What does this lesson mean?' }.to_json,
+             headers: {
+               'ACCEPT' => 'application/json',
+               'CONTENT_TYPE' => 'application/json'
+             }
+      end.to change(AiTutorLog, :count).by(1)
+
+      expect(response).to have_http_status(:accepted)
+      expect(parsed_body).to include('status' => 'pending')
+    end
+
     it 'returns 429 when the rate limit is exceeded' do
       create_list(:ai_tutor_log, 10, user: student, created_at: Time.current)
 
