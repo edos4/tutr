@@ -1905,6 +1905,89 @@ body[data-theme='light'] .student-enrollment-form select {
   gap: 0.85rem;
 }
 
+.student-question-form,
+.student-question-form__choices,
+.student-question-code,
+.student-question-feedback {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.student-question-form {
+  margin-top: 0.9rem;
+}
+
+.student-question-form__choices {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.student-question-form__legend,
+.student-question-code__label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.student-question-form__choice {
+  align-items: flex-start;
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 1rem;
+  cursor: pointer;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: 0.85rem 1rem;
+}
+
+body[data-theme='light'] .student-question-form__choice {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.student-question-form__choice input {
+  margin-top: 0.2rem;
+}
+
+.student-question-code pre {
+  background: rgba(15, 23, 42, 0.88);
+  border-radius: 1rem;
+  margin: 0;
+  overflow-x: auto;
+  padding: 1rem;
+}
+
+body[data-theme='light'] .student-question-code pre {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.student-question-feedback {
+  border-radius: 1rem;
+  margin-top: 0.9rem;
+  padding: 0.9rem 1rem;
+}
+
+.student-question-feedback p {
+  margin: 0;
+}
+
+.student-question-feedback p + p {
+  margin-top: 0.4rem;
+}
+
+.student-question-feedback--correct {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.24);
+}
+
+.student-question-feedback--incorrect {
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.22);
+}
+
 .student-progress-form {
   grid-template-columns: 1fr;
 }

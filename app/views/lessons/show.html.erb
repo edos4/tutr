@@ -30,17 +30,64 @@
           <h3>Knowledge Checks</h3>
           <div class="student-lesson-checks__list">
             <% @questions.each do |question| %>
-              <article class="student-lesson-checks__item">
+              <% latest_answer = @latest_answers_by_question.fetch(question.id, nil) %>
+              <% coding_question = question.coding_question if question.code_output? %>
+              <article id="question-<%= question.id %>" class="student-lesson-checks__item">
                 <div class="student-outline-lesson__title-row">
                   <strong><%= question.body %></strong>
                   <span class="auth-chip"><%= question.question_type.humanize %></span>
                 </div>
                 <% if question.mcq? %>
-                  <ul>
-                    <% question.choices.each do |choice| %>
-                      <li><%= choice.body %></li>
+                  <% if current_user.present? %>
+                    <%= form_with url: answer_course_lesson_question_path(@course, @lesson, question), method: :post, local: true, class: 'student-question-form' do |form| %>
+                      <fieldset class="student-question-form__choices">
+                        <legend class="student-question-form__legend">Choose one answer</legend>
+                        <% question.choices.each do |choice| %>
+                          <label class="student-question-form__choice">
+                            <%= form.radio_button :choice_id, choice.id, checked: latest_answer&.choice_id == choice.id %>
+                            <span><%= choice.body %></span>
+                          </label>
+                        <% end %>
+                      </fieldset>
+                      <%= form.submit 'Submit Answer', class: 'auth-button auth-button--primary' %>
                     <% end %>
-                  </ul>
+                  <% else %>
+                    <ul>
+                      <% question.choices.each do |choice| %>
+                        <li><%= choice.body %></li>
+                      <% end %>
+                    </ul>
+                  <% end %>
+                <% elsif coding_question.present? %>
+                  <div class="student-question-code">
+                    <p class="student-question-code__label">Code Prompt</p>
+                    <pre><code><%= coding_question.prompt %></code></pre>
+                  </div>
+
+                  <% if current_user.present? %>
+                    <%= form_with url: answer_course_lesson_question_path(@course, @lesson, question), method: :post, local: true, class: 'student-question-form' do |form| %>
+                      <%= form.label :answer_text, 'What does it output?', class: 'student-question-form__legend' %>
+                      <%= form.text_field :answer_text, value: latest_answer&.answer_text, class: 'auth-input', autocomplete: 'off' %>
+                      <%= form.submit 'Check Output', class: 'auth-button auth-button--primary' %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+
+                <% if latest_answer.present? %>
+                  <div class="student-question-feedback <%= latest_answer.is_correct? ? 'student-question-feedback--correct' : 'student-question-feedback--incorrect' %>">
+                    <p>
+                      <strong>Latest result:</strong>
+                      <%= latest_answer.is_correct? ? 'Correct' : 'Incorrect' %>
+                    </p>
+                    <% if latest_answer.choice.present? %>
+                      <p><strong>Your answer:</strong> <%= latest_answer.choice.body %></p>
+                    <% elsif latest_answer.answer_text.present? %>
+                      <p><strong>Your answer:</strong> <%= latest_answer.answer_text %></p>
+                    <% end %>
+                    <% if question.explanation.present? %>
+                      <p><strong>Explanation:</strong> <%= question.explanation %></p>
+                    <% end %>
+                  </div>
                 <% end %>
               </article>
             <% end %>

@@ -14,6 +14,10 @@ Rails.application.routes.draw do
 
     resources :lessons, only: :show do
       patch :progress, on: :member, action: :update_progress
+
+      resources :questions, only: [] do
+        post :answer, on: :member, to: 'lesson_answers#create'
+      end
     end
   end
 

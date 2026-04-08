@@ -15,6 +15,7 @@ class LessonsController < ActionController::Base
     @ordered_lessons = @course.course_modules.flat_map(&:lessons)
     @previous_lesson, @next_lesson = surrounding_lessons
     @questions = @lesson.questions.includes(:choices).order(:position, :id)
+    @latest_answers_by_question = latest_answers_by_question
   end
 
   def update_progress
@@ -42,6 +43,17 @@ class LessonsController < ActionController::Base
 
   def progress_params
     params.require(:progress).permit(:status)
+  end
+
+  def latest_answers_by_question
+    return {} if current_user.blank?
+
+    current_user.answers
+      .includes(:choice)
+      .where(question_id: @questions.map(&:id))
+      .order(answered_at: :desc, id: :desc)
+      .group_by(&:question_id)
+      .transform_values(&:first)
   end
 
   def surrounding_lessons

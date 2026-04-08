@@ -5,6 +5,13 @@ RSpec.describe 'Student course flow', type: :request do
   let!(:course_module) { create(:course_module, course: course, title: 'Core Syntax', position: 1) }
   let!(:preview_lesson) { create(:lesson, :preview, course_module: course_module, position: 1, title: 'Ruby Preview', body: 'Preview the basics before enrolling.') }
   let!(:full_lesson) { create(:lesson, course_module: course_module, position: 2, title: 'Blocks and Iterators', body: 'Use iterators to shape clean control flow.') }
+  let!(:question) do
+    build(:question, :without_choices, lesson: full_lesson, body: 'What do blocks let you pass into a method?', explanation: 'Blocks let you pass behavior into a method call.').tap do |record|
+      record.choices.build(body: 'Only class names', is_correct: false)
+      record.choices.build(body: 'Reusable behavior', is_correct: true)
+      record.save!
+    end
+  end
 
   it 'renders the published catalog and course detail pages' do
     create(:course, title: 'Hidden Draft')
@@ -58,6 +65,31 @@ RSpec.describe 'Student course flow', type: :request do
 
     expect(response.body).to include('Ruby Foundations')
     expect(response.body).to include('50%')
+  end
+
+  it 'lets an enrolled student answer knowledge checks from the lesson page' do
+    create(:enrollment, user: student, course: course, goal: :build_saas, paid: false)
+    correct_choice = question.choices.find_by!(body: 'Reusable behavior')
+
+    get "/courses/#{course.id}/lessons/#{full_lesson.id}", headers: html_headers_for(student)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include('Submit Answer')
+    expect(response.body).to include('Reusable behavior')
+
+    expect do
+      post "/courses/#{course.id}/lessons/#{full_lesson.id}/questions/#{question.id}/answer",
+           params: { choice_id: correct_choice.id },
+           headers: html_headers_for(student)
+    end.to change(Answer, :count).by(1)
+
+    expect(response).to redirect_to("/courses/#{course.id}/lessons/#{full_lesson.id}#question-#{question.id}")
+
+    get "/courses/#{course.id}/lessons/#{full_lesson.id}", headers: html_headers_for(student)
+
+    expect(response.body).to include('Latest result:')
+    expect(response.body).to include('Correct')
+    expect(response.body).to include('Blocks let you pass behavior into a method call.')
   end
 
   it 'redirects free students back to the course page for locked lessons' do
