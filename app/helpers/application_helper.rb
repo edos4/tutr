@@ -32,6 +32,7 @@ module ApplicationHelper
 		else
 			[
 				{ label: 'Dashboard', path: '/dashboard' },
+				{ label: 'Courses', path: '/courses' },
 				{ label: 'Certificates', path: '/certificates' },
 				{ label: 'Tutor', path: '/tutor' }
 			]

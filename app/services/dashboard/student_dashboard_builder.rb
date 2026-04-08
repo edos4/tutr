@@ -2,6 +2,10 @@ module Dashboard
   class StudentDashboardBuilder
     CACHE_TTL = 5.minutes
 
+    def self.cache_key_for(user)
+      "dashboard:user:#{user.id}"
+    end
+
     def initialize(user:)
       @user = user
     end
@@ -130,7 +134,7 @@ module Dashboard
     end
 
     def cache_key
-      "dashboard:user:#{@user.id}"
+      self.class.cache_key_for(@user)
     end
   end
 end

@@ -5,12 +5,14 @@ module Api
       before_action :set_lesson
 
       def update
-        progress = current_user.lesson_progresses.find_or_initialize_by(lesson: @lesson)
-        progress.started_at ||= Time.current
-        progress.due_at ||= Progress::Initializer.due_at_for(Time.current, @lesson)
-        progress.status = progress_params.fetch(:status)
-        progress.completed_at = progress.completed? ? Time.current : nil
-        progress.save!
+        access_result = Enrollments::AccessChecker.new(user: current_user, lesson: @lesson).call
+        return render_forbidden(access_result[:reason]) unless access_result[:accessible]
+
+        progress = Progress::StatusUpdater.new(
+          user: current_user,
+          lesson: @lesson,
+          status: progress_params.fetch(:status)
+        ).call
 
         render json: { progress: progress_payload(progress) }, status: :ok
       end

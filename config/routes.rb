@@ -9,6 +9,13 @@ Rails.application.routes.draw do
   post 'register', to: 'website/auth#register'
   post 'login', to: 'website/auth#login'
   delete 'logout', to: 'website/auth#logout'
+  resources :courses, only: %i[index show] do
+    post :enroll, on: :member
+
+    resources :lessons, only: :show do
+      patch :progress, on: :member, action: :update_progress
+    end
+  end
 
   namespace :api do
     namespace :v1 do

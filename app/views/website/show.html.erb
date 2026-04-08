@@ -98,6 +98,32 @@
       <% end %>
     </section>
 
+    <section class="website-card website-course-spotlight" data-testid="website-course-spotlight">
+      <div class="website-footer-row website-footer-row--top">
+        <div>
+          <p class="website-eyebrow">Published Courses</p>
+          <h3>See what students can enroll in right now.</h3>
+          <p>Browse the catalog, inspect the module outline, and open preview lessons before committing.</p>
+        </div>
+        <a href="/courses" class="website-link-button website-button--secondary">Browse Catalog</a>
+      </div>
+
+      <div class="website-course-grid">
+        <% @published_courses.each do |course| %>
+          <article class="website-course-card">
+            <div class="website-hero-actions website-hero-actions--compact">
+              <span class="website-badge"><%= course.difficulty.humanize %></span>
+              <span class="website-badge"><%= course.duration_days %> days</span>
+            </div>
+            <h3><%= course.title %></h3>
+            <p class="website-copy-muted"><%= course.description %></p>
+            <p class="website-copy-muted"><strong>Outcome:</strong> <%= course.outcome %></p>
+            <a href="/courses/<%= course.id %>" class="website-link-button website-button--primary">View Course</a>
+          </article>
+        <% end %>
+      </div>
+    </section>
+
     <section id="how-it-works" class="website-double-grid">
       <article class="website-process">
         <p class="website-eyebrow">How It Works</p>

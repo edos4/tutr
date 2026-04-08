@@ -1,0 +1,62 @@
+<section class="auth-page auth-page--student student-courses" data-testid="student-courses-shell" data-theme="<%= @resolved_theme %>">
+  <header class="student-page-header">
+    <div>
+      <p class="auth-eyebrow">Published Catalog</p>
+      <h1 class="auth-title">Courses</h1>
+      <p class="auth-description">Browse published tracks, inspect the lesson outline, and jump back into anything you already started.</p>
+    </div>
+    <div class="student-page-actions">
+      <a href="/dashboard" class="auth-button auth-button--ghost">Dashboard</a>
+    </div>
+  </header>
+
+  <div class="student-course-grid">
+    <% @courses.each do |course| %>
+      <% enrollment = @enrollments_by_course_id[course.id] %>
+      <% lesson_count = course.course_modules.sum { |course_module| course_module.lessons.size } %>
+      <% preview_count = course.course_modules.sum { |course_module| course_module.lessons.count(&:is_preview?) } %>
+      <article class="student-course-card">
+        <div class="student-course-card__meta">
+          <span class="auth-chip auth-chip--success"><%= course.difficulty.humanize %></span>
+          <span class="auth-chip"><%= course.duration_days %> days</span>
+          <% if enrollment.present? %>
+            <span class="auth-chip auth-chip--warn"><%= @progress_percentages_by_course_id[course.id] || 0 %>% complete</span>
+          <% end %>
+        </div>
+
+        <div>
+          <h2 class="student-course-card__title"><%= course.title %></h2>
+          <p class="student-course-card__description"><%= course.description %></p>
+        </div>
+
+        <dl class="student-course-card__stats">
+          <div>
+            <dt>Outcome</dt>
+            <dd><%= course.outcome %></dd>
+          </div>
+          <div>
+            <dt>Modules</dt>
+            <dd><%= course.course_modules.size %></dd>
+          </div>
+          <div>
+            <dt>Lessons</dt>
+            <dd><%= lesson_count %></dd>
+          </div>
+          <div>
+            <dt>Preview</dt>
+            <dd><%= preview_count %> lessons</dd>
+          </div>
+        </dl>
+
+        <div class="student-course-card__footer">
+          <a href="/courses/<%= course.id %>" class="auth-button auth-button--primary">View Course</a>
+          <% if enrollment.present? %>
+            <span class="student-course-card__status">Enrolled</span>
+          <% else %>
+            <span class="student-course-card__status">Open for enrollment</span>
+          <% end %>
+        </div>
+      </article>
+    <% end %>
+  </div>
+</section>

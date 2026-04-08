@@ -24,6 +24,7 @@ module Enrollments
 
         Progress::Initializer.new(enrollment: enrollment).call
         apply_voucher!(enrollment)
+        Dashboard::CacheInvalidator.invalidate!(@user)
         enrollment
       end
     rescue KeyError

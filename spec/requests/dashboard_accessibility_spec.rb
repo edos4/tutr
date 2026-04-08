@@ -8,8 +8,8 @@ RSpec.describe 'Dashboard Accessibility', type: :request do
     expect(response.body).to include('dashboard-shell')
     expect(response.body).to include('light-theme')
     expect(response.body).to include('dark-theme')
-    expect(response.body).to include('bg-slate-900/70')
-    expect(response.body).to include('text-slate-100')
+    expect(response.body).to include('auth-shell--student')
+    expect(response.body).to include('auth-card')
   end
 
   def html_headers_for(user)

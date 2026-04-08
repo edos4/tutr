@@ -1,0 +1,131 @@
+<section class="auth-page auth-page--student student-course-detail" data-testid="student-course-detail" data-theme="<%= @resolved_theme %>">
+  <header class="student-page-header student-page-header--course">
+    <div>
+      <p class="auth-eyebrow">Course Track</p>
+      <h1 class="auth-title"><%= @course.title %></h1>
+      <p class="auth-description"><%= @course.description %></p>
+    </div>
+
+    <div class="student-course-hero__stats">
+      <span class="auth-chip auth-chip--success"><%= @course.difficulty.humanize %></span>
+      <span class="auth-chip"><%= @course.duration_days %> day plan</span>
+      <span class="auth-chip"><%= @course.course_modules.size %> modules</span>
+      <% if @enrollment.present? %>
+        <span class="auth-chip auth-chip--warn"><%= @progress_percentage %>% complete</span>
+      <% end %>
+    </div>
+  </header>
+
+  <div class="student-detail-grid">
+    <article class="auth-card student-detail-panel">
+      <div class="auth-card-header">
+        <div>
+          <p class="auth-card-kicker">Outcome</p>
+          <h2 class="auth-card-title">What this course is driving toward</h2>
+        </div>
+      </div>
+
+      <div class="student-detail-copy">
+        <p><strong>Outcome:</strong> <%= @course.outcome %></p>
+        <p><strong>Primary goal:</strong> <%= @course.target_goal.humanize %></p>
+      </div>
+
+      <% if @enrollment.present? %>
+        <div class="student-callout student-callout--success">
+          <p><strong>Status:</strong> <%= @enrollment.status.humanize %></p>
+          <p><strong>Access:</strong> <%= @paid_access ? 'Full course unlocked' : 'Preview lessons available until payment or upgrade' %></p>
+        </div>
+
+        <div class="student-page-actions">
+          <% if @next_lesson.present? %>
+            <a href="/courses/<%= @course.id %>/lessons/<%= @next_lesson.id %>" class="auth-button auth-button--primary">Continue Learning</a>
+          <% end %>
+          <a href="/dashboard" class="auth-button auth-button--ghost">Open Dashboard</a>
+        </div>
+      <% elsif current_user.present? %>
+        <form action="/courses/<%= @course.id %>/enroll" method="post" class="student-enrollment-form">
+          <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+          <div>
+            <label for="goal">Goal</label>
+            <select id="goal" name="goal">
+              <% Enrollment.goals.keys.each do |goal| %>
+                <option value="<%= goal %>" <%= 'selected' if goal == @course.target_goal %>><%= goal.humanize %></option>
+              <% end %>
+            </select>
+          </div>
+          <div>
+            <label for="voucher_code">Voucher Code</label>
+            <input id="voucher_code" name="voucher_code" type="text" placeholder="Optional">
+          </div>
+          <button type="submit" class="auth-button auth-button--primary">Enroll Now</button>
+        </form>
+      <% else %>
+        <div class="student-callout">
+          <p>Register or log in to enroll and track progress on this course.</p>
+        </div>
+
+        <div class="student-page-actions">
+          <a href="/#auth" class="auth-button auth-button--primary">Register</a>
+          <a href="/#auth" class="auth-button auth-button--ghost">Login</a>
+        </div>
+      <% end %>
+    </article>
+
+    <article class="auth-card student-detail-panel">
+      <div class="auth-card-header">
+        <div>
+          <p class="auth-card-kicker">Curriculum</p>
+          <h2 class="auth-card-title">Module outline</h2>
+        </div>
+      </div>
+
+      <% if @course_outline.empty? %>
+        <div class="student-callout">
+          <p>This course has been published without a module outline yet.</p>
+        </div>
+      <% else %>
+        <div class="student-outline">
+          <% @course_outline.each do |course_module| %>
+            <section class="student-outline-module">
+              <div class="student-outline-module__header">
+                <h3><%= course_module[:title] %></h3>
+                <p><%= course_module[:description] %></p>
+              </div>
+
+              <div class="student-outline-lessons">
+                <% course_module[:lessons].each do |lesson| %>
+                  <article class="student-outline-lesson <%= 'is-locked' unless lesson[:accessible] %>">
+                    <div>
+                      <div class="student-outline-lesson__title-row">
+                        <h4><%= lesson[:title] %></h4>
+                        <% if lesson[:is_preview] %>
+                          <span class="auth-chip auth-chip--success">Preview</span>
+                        <% elsif lesson[:progress_status].present? %>
+                          <span class="auth-chip"><%= lesson[:progress_status].humanize %></span>
+                        <% else %>
+                          <span class="auth-chip auth-chip--warn">Locked</span>
+                        <% end %>
+                      </div>
+
+                      <% if lesson[:due_at].present? %>
+                        <p class="student-outline-lesson__meta">Due <%= lesson[:due_at].to_date %></p>
+                      <% elsif !lesson[:accessible] %>
+                        <p class="student-outline-lesson__meta"><%= lesson[:access_reason] %></p>
+                      <% end %>
+                    </div>
+
+                    <% if lesson[:accessible] %>
+                      <a href="/courses/<%= @course.id %>/lessons/<%= lesson[:id] %>" class="auth-button auth-button--ghost">Open Lesson</a>
+                    <% else %>
+                      <span class="student-outline-lesson__lock-copy"><%= lesson[:access_reason] %></span>
+                    <% end %>
+                  </article>
+                <% end %>
+              </div>
+            </section>
+          <% end %>
+        </div>
+      <% end %>
+    </article>
+  </div>
+</section>

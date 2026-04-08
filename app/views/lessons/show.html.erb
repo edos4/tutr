@@ -1,0 +1,89 @@
+<section class="auth-page auth-page--student student-lesson" data-testid="student-lesson-shell" data-theme="<%= @resolved_theme %>">
+  <header class="student-page-header student-page-header--lesson">
+    <div>
+      <p class="auth-eyebrow">Lesson</p>
+      <h1 class="auth-title"><%= @lesson.title %></h1>
+      <p class="auth-description"><%= @course.title %></p>
+    </div>
+
+    <div class="student-page-actions">
+      <a href="/courses/<%= @course.id %>" class="auth-button auth-button--ghost">Back To Course</a>
+      <% if @next_lesson.present? %>
+        <a href="/courses/<%= @course.id %>/lessons/<%= @next_lesson.id %>" class="auth-button auth-button--primary">Next Lesson</a>
+      <% end %>
+    </div>
+  </header>
+
+  <div class="student-lesson-grid">
+    <article class="auth-card student-lesson-content">
+      <div class="auth-card-header">
+        <div>
+          <p class="auth-card-kicker">Content</p>
+          <h2 class="auth-card-title">Work through the lesson</h2>
+        </div>
+      </div>
+
+      <div class="student-lesson-body"><%= simple_format(@lesson.body) %></div>
+
+      <% if @questions.any? %>
+        <section class="student-lesson-checks">
+          <h3>Knowledge Checks</h3>
+          <div class="student-lesson-checks__list">
+            <% @questions.each do |question| %>
+              <article class="student-lesson-checks__item">
+                <div class="student-outline-lesson__title-row">
+                  <strong><%= question.body %></strong>
+                  <span class="auth-chip"><%= question.question_type.humanize %></span>
+                </div>
+                <% if question.mcq? %>
+                  <ul>
+                    <% question.choices.each do |choice| %>
+                      <li><%= choice.body %></li>
+                    <% end %>
+                  </ul>
+                <% end %>
+              </article>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+    </article>
+
+    <aside class="auth-card student-lesson-sidebar">
+      <div class="auth-card-header">
+        <div>
+          <p class="auth-card-kicker">Progress</p>
+          <h2 class="auth-card-title">Track this lesson</h2>
+        </div>
+      </div>
+
+      <% if current_user.present? %>
+        <div class="student-callout student-callout--success">
+          <p><strong>Status:</strong> <%= (@progress&.status || 'not_started').humanize %></p>
+          <p><strong>Due:</strong> <%= @progress&.due_at&.to_date || 'Not scheduled yet' %></p>
+        </div>
+
+        <form action="/courses/<%= @course.id %>/lessons/<%= @lesson.id %>/progress" method="post" class="student-progress-form">
+          <input type="hidden" name="_method" value="patch">
+          <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+          <button type="submit" name="progress[status]" value="in_progress" class="auth-button auth-button--ghost">Mark In Progress</button>
+          <button type="submit" name="progress[status]" value="completed" class="auth-button auth-button--primary">Mark Completed</button>
+          <button type="submit" name="progress[status]" value="skipped" class="auth-button auth-button--ghost">Skip For Now</button>
+        </form>
+      <% else %>
+        <div class="student-callout">
+          <p>Sign in to track progress and continue through the full course.</p>
+        </div>
+      <% end %>
+
+      <div class="student-lesson-nav">
+        <% if @previous_lesson.present? %>
+          <a href="/courses/<%= @course.id %>/lessons/<%= @previous_lesson.id %>" class="auth-button auth-button--ghost">Previous Lesson</a>
+        <% end %>
+        <% if @next_lesson.present? %>
+          <a href="/courses/<%= @course.id %>/lessons/<%= @next_lesson.id %>" class="auth-button auth-button--ghost">Next Lesson</a>
+        <% end %>
+      </div>
+    </aside>
+  </div>
+</section>

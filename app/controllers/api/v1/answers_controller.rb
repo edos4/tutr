@@ -78,7 +78,10 @@ module Api
         progress.started_at ||= Time.current
         progress.status = :in_progress if progress.not_started?
         progress.due_at ||= Progress::Initializer.due_at_for(Time.current, @lesson)
-        progress.save! if progress.changed?
+        if progress.changed?
+          progress.save!
+          Dashboard::CacheInvalidator.invalidate!(current_user)
+        end
 
         return unless result.fetch(:correct)
 

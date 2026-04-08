@@ -22,37 +22,57 @@
           </div>
         </div>
         <div class="auth-list">
-          <% @dashboard.fetch(:enrollments).each do |enrollment| %>
+          <% if @dashboard.fetch(:enrollments).empty? %>
             <div class="auth-list-item auth-list-item--course">
-              <div class="auth-split auth-split--start">
-                <div>
-                  <h3 class="auth-item-title"><%= enrollment.dig(:course, :title) %></h3>
-                  <p class="auth-item-copy"><%= enrollment.dig(:course, :outcome) %></p>
-                </div>
-                <div class="auth-score">
-                  <strong><%= enrollment[:progress_percentage] %>%</strong>
-                  <span>Completed</span>
-                </div>
+              <div>
+                <h3 class="auth-item-title">No active tracks yet</h3>
+                <p class="auth-item-copy">Open the course catalog, enroll in a published track, and it will appear here immediately.</p>
               </div>
-              <div class="auth-mini-grid">
-                <div class="auth-mini-stat">
-                  <span>Behind</span>
-                  <strong class="<%= enrollment[:behind_schedule] ? 'auth-text-danger' : 'auth-text-success' %>"><%= enrollment[:behind_schedule] ? 'Yes' : 'No' %></strong>
-                </div>
-                <div class="auth-mini-stat">
-                  <span>Overdue</span>
-                  <strong><%= enrollment[:overdue_lessons] %></strong>
-                </div>
-                <div class="auth-mini-stat">
-                  <span>Days Behind</span>
-                  <strong><%= enrollment[:days_behind] %></strong>
-                </div>
-                <div class="auth-mini-stat">
-                  <span>Next Lesson</span>
-                  <strong><%= enrollment.dig(:next_lesson, :title) || 'None queued' %></strong>
-                </div>
+              <div class="student-page-actions">
+                <a href="/courses" class="auth-button auth-button--primary">Browse Courses</a>
               </div>
             </div>
+          <% else %>
+            <% @dashboard.fetch(:enrollments).each do |enrollment| %>
+              <div class="auth-list-item auth-list-item--course">
+                <div class="auth-split auth-split--start">
+                  <div>
+                    <h3 class="auth-item-title"><%= enrollment.dig(:course, :title) %></h3>
+                    <p class="auth-item-copy"><%= enrollment.dig(:course, :outcome) %></p>
+                  </div>
+                  <div class="auth-score">
+                    <strong><%= enrollment[:progress_percentage] %>%</strong>
+                    <span>Completed</span>
+                  </div>
+                </div>
+
+                <div class="auth-mini-grid">
+                  <div class="auth-mini-stat">
+                    <span>Behind</span>
+                    <strong class="<%= enrollment[:behind_schedule] ? 'auth-text-danger' : 'auth-text-success' %>"><%= enrollment[:behind_schedule] ? 'Yes' : 'No' %></strong>
+                  </div>
+                  <div class="auth-mini-stat">
+                    <span>Overdue</span>
+                    <strong><%= enrollment[:overdue_lessons] %></strong>
+                  </div>
+                  <div class="auth-mini-stat">
+                    <span>Days Behind</span>
+                    <strong><%= enrollment[:days_behind] %></strong>
+                  </div>
+                  <div class="auth-mini-stat">
+                    <span>Next Lesson</span>
+                    <strong><%= enrollment.dig(:next_lesson, :title) || 'None queued' %></strong>
+                  </div>
+                </div>
+
+                <div class="student-page-actions">
+                  <% if enrollment[:next_lesson].present? %>
+                    <a href="/courses/<%= enrollment.dig(:course, :id) %>/lessons/<%= enrollment.dig(:next_lesson, :id) %>" class="auth-button auth-button--primary">Continue Learning</a>
+                  <% end %>
+                  <a href="/courses/<%= enrollment.dig(:course, :id) %>" class="auth-button auth-button--ghost">View Course</a>
+                </div>
+              </div>
+            <% end %>
           <% end %>
         </div>
       </article>

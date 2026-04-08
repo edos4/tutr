@@ -20,6 +20,7 @@ module Api
 
       def update
         @enrollment.update!(update_params)
+        Dashboard::CacheInvalidator.invalidate!(current_user)
         render json: { enrollment: enrollment_payload(@enrollment) }, status: :ok
       end
 
