@@ -1,12 +1,19 @@
-<section class="auth-page auth-page--admin course-admin-shell" data-theme="<%= @resolved_theme %>">
-  <header class="auth-hero auth-hero--admin">
-    <div>
-      <p class="auth-eyebrow">New Course</p>
-      <h1 class="auth-title">Create Course Draft</h1>
-      <p class="auth-description">Start with the outcome, topic range, and learner level. After saving, generate the AI syllabus draft and refine it before publishing.</p>
-    </div>
-    <div class="auth-hero-actions">
-      <%= link_to 'Back To Courses', admin_courses_path, class: 'auth-button auth-button--secondary' %>
+<section class="mx-auto flex w-full max-w-[88rem] flex-col gap-8 px-1 pb-10 text-slate-900">
+  <header class="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white/95 p-8 shadow-[0_28px_70px_rgba(15,23,42,0.10)] shadow-slate-200/60 backdrop-blur">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+      <div class="max-w-3xl space-y-4">
+        <p class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">New Course</p>
+        <div class="space-y-3">
+          <h1 class="text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">Create Course Draft</h1>
+          <p class="max-w-2xl text-base leading-8 text-slate-600">Start with the outcome, topic range, and learner level. After saving, generate the AI syllabus draft and refine it before publishing.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 lg:justify-end">
+        <%= link_to 'Back To Courses',
+                    admin_courses_path,
+                    class: 'inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:border-slate-300 hover:text-slate-950' %>
+      </div>
     </div>
   </header>
 

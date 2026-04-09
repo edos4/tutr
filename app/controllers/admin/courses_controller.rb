@@ -49,8 +49,8 @@ module Admin
     rescue Courses::Updater::NotAuthorizedError
       render plain: 'Forbidden', status: :forbidden
     rescue ActiveRecord::RecordInvalid => error
-      @course = error.record
-      flash.now[:alert] = @course.errors.full_messages.to_sentence
+      @course = error.record if error.record.is_a?(Course)
+      flash.now[:alert] = error.record.errors.full_messages.to_sentence
       render :edit, status: :unprocessable_content
     end
 
@@ -94,7 +94,7 @@ module Admin
     end
 
     def course_params
-      params.require(:course).permit(:title, :description, :outcome, :target_goal, :difficulty, :duration_days)
+      params.require(:course).permit(:title, :description, :course_content, :outcome, :target_goal, :difficulty, :duration_days)
     end
 
     def curriculum_params

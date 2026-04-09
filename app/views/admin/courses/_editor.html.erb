@@ -2,53 +2,63 @@
 <% module_count = course.course_modules.size %>
 <% lesson_count = course.course_modules.sum { |course_module| course_module.lessons.size } %>
 <% question_count = course.course_modules.sum { |course_module| course_module.lessons.sum { |lesson| lesson.questions.size } } %>
+<% generation_title = course.ai_draft_generation_title %>
+<% generation_description = course.ai_draft_generation_description %>
 
-<section class="auth-page auth-page--admin course-admin-shell">
-  <header class="auth-hero auth-hero--admin">
-    <div class="course-hero-copy">
-      <p class="auth-eyebrow">Course Editor</p>
-      <h1 class="auth-title"><%= course.title %></h1>
-      <p class="auth-description">Adjust the draft syllabus, review the generated exam questions, and publish only when the course is student-ready.</p>
-      <div class="course-hero-meta" aria-label="Course summary">
-        <span class="course-status-pill course-status-pill--neutral"><%= pluralize(module_count, 'module') %></span>
-        <span class="course-status-pill course-status-pill--neutral"><%= pluralize(lesson_count, 'lesson') %></span>
-        <span class="course-status-pill course-status-pill--neutral"><%= pluralize(question_count, 'question') %></span>
-        <span class="course-status-pill <%= course.published? ? 'course-status-pill--published' : 'course-status-pill--draft' %>">
-          <%= course.published? ? 'Published' : 'Draft' %>
-        </span>
-        <span class="course-status-pill course-status-pill--generation"><%= course.generation_status.humanize %></span>
-      </div>
-    </div>
-    <div class="auth-hero-actions course-hero-actions">
-      <% if generation_in_progress %>
-        <div class="course-generation-indicator" role="status" aria-live="polite">
-          <span class="course-generation-indicator__dot" aria-hidden="true"></span>
-          <div>
-            <strong>Generating AI Draft</strong>
-            <p>Building modules, lessons, and exam questions. Updates appear automatically.</p>
-          </div>
+<section class="mx-auto flex w-full max-w-[88rem] flex-col gap-8 px-1 pb-10 text-slate-900">
+  <header class="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white/95 p-8 shadow-[0_28px_70px_rgba(15,23,42,0.10)] shadow-slate-200/60 backdrop-blur">
+    <div class="flex flex-col gap-8 xl:flex-row xl:items-start xl:justify-between">
+      <div class="max-w-4xl space-y-6">
+        <div class="space-y-4">
+          <p class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">Course Editor</p>
+          <h1 class="text-4xl font-black tracking-tight text-slate-950 sm:text-5xl"><%= course.title %></h1>
+          <p class="max-w-3xl text-base leading-8 text-slate-600">Adjust the draft syllabus, review the generated exam questions, and publish only when the course is student-ready.</p>
         </div>
-      <% end %>
 
-      <div class="course-hero-actions__group">
-        <% unless generation_in_progress %>
-          <%= button_to 'Generate AI Draft',
-                        generate_draft_admin_course_path(course),
-                        method: :post,
-                        class: 'auth-button auth-button--secondary',
-                        form: { data: { turbo: false } } %>
+        <div class="flex flex-wrap gap-3" aria-label="Course summary">
+          <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700"><%= pluralize(module_count, 'module') %></span>
+          <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700"><%= pluralize(lesson_count, 'lesson') %></span>
+          <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700"><%= pluralize(question_count, 'question') %></span>
+          <span class="inline-flex items-center rounded-full border px-4 py-2 text-sm font-semibold <%= course.published? ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-700' %>">
+            <%= course.published? ? 'Published' : 'Draft' %>
+          </span>
+          <span class="inline-flex items-center rounded-full border border-cyan-200 bg-cyan-50 px-4 py-2 text-sm font-semibold text-cyan-700"><%= course.generation_status.humanize %></span>
+        </div>
+      </div>
+
+      <div class="flex w-full max-w-xl flex-col gap-4 xl:items-end">
+        <% if generation_in_progress %>
+          <div class="w-full rounded-[1.5rem] border border-cyan-200 bg-cyan-50/80 p-4 text-slate-700 shadow-sm" role="status" aria-live="polite">
+            <div class="flex items-start gap-3">
+              <span class="mt-1 inline-flex h-3 w-3 shrink-0 rounded-full bg-cyan-500 shadow-[0_0_0_6px_rgba(6,182,212,0.12)]" aria-hidden="true"></span>
+              <div class="space-y-1">
+                <strong class="block text-sm font-semibold text-slate-900"><%= generation_title %></strong>
+                <p class="text-sm leading-6 text-slate-600"><%= generation_description %></p>
+              </div>
+            </div>
+          </div>
         <% end %>
 
-        <%= button_to 'Publish',
-                      publish_admin_course_path(course),
-                      method: :patch,
-                      class: 'auth-button auth-button--primary',
-                      disabled: generation_in_progress,
-                      form: generation_in_progress ? { data: { turbo_confirm: 'The draft is still generating. Wait for completion before publishing.' } } : {} %>
-      </div>
+        <div class="flex flex-wrap items-center gap-3 xl:justify-end">
+          <% unless generation_in_progress %>
+            <%= button_to 'Generate AI Draft',
+                          generate_draft_admin_course_path(course),
+                          method: :post,
+                          class: 'inline-flex items-center justify-center rounded-full border border-slate-200 bg-slate-100 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-200 hover:text-slate-950',
+                          form: { data: { turbo: false } } %>
+          <% end %>
 
-      <div class="course-hero-actions__group course-hero-actions__group--secondary">
-        <%= link_to 'Back To Courses', admin_courses_path, class: 'auth-button auth-button--ghost' %>
+          <%= button_to 'Publish',
+                        publish_admin_course_path(course),
+                        method: :patch,
+                        class: 'inline-flex items-center justify-center rounded-full bg-amber-400 px-5 py-3 text-sm font-bold tracking-[0.15em] text-slate-950 shadow-lg shadow-amber-200 transition hover:-translate-y-0.5 hover:bg-amber-300 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none',
+                        disabled: generation_in_progress,
+                        form: generation_in_progress ? { data: { turbo_confirm: 'The draft is still generating. Wait for completion before publishing.' } } : {} %>
+
+          <%= link_to 'Back To Courses',
+                      admin_courses_path,
+                      class: 'inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:border-slate-300 hover:text-slate-950' %>
+        </div>
       </div>
     </div>
   </header>

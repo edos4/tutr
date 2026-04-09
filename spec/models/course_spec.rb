@@ -5,6 +5,7 @@ RSpec.describe Course, type: :model do
   it { is_expected.to have_many(:course_modules).order(:position).dependent(:destroy) }
   it { is_expected.to validate_presence_of(:title) }
   it { is_expected.to validate_presence_of(:description) }
+  it { is_expected.to validate_presence_of(:course_content) }
   it { is_expected.to validate_presence_of(:outcome) }
   it { is_expected.to validate_presence_of(:duration_days) }
   it { is_expected.to validate_numericality_of(:duration_days).only_integer.is_greater_than(0) }

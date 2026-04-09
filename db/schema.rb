@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_08_123000) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_09_093000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -147,6 +147,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_08_123000) do
     t.datetime "updated_at", null: false
     t.integer "generation_status", default: 0, null: false
     t.integer "enrollments_count", default: 0, null: false
+    t.text "course_content", null: false
     t.index ["created_by_id"], name: "index_courses_on_created_by_id"
     t.index ["difficulty"], name: "index_courses_on_difficulty"
     t.index ["generation_status"], name: "index_courses_on_generation_status"

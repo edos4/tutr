@@ -93,16 +93,41 @@ module Admin
     end
 
     def normalize_collection(raw_value)
-      case raw_value
-      when ActionController::Parameters
-        raw_value.to_h.values
-      when Hash
-        raw_value.values
+      normalized_value = normalize_value(raw_value)
+
+      case normalized_value
       when Array
-        raw_value
+        normalized_value.filter_map do |item|
+          item if item.is_a?(Hash)
+        end
+      when Hash
+        if collection_hash?(normalized_value)
+          normalized_value.values.filter_map do |item|
+            item if item.is_a?(Hash)
+          end
+        else
+          [normalized_value]
+        end
       else
         []
       end
+    end
+
+    def normalize_value(raw_value)
+      case raw_value
+      when ActionController::Parameters
+        normalize_value(raw_value.to_h)
+      when Hash
+        raw_value.transform_values { |value| normalize_value(value) }
+      when Array
+        raw_value.map { |value| normalize_value(value) }
+      else
+        raw_value
+      end
+    end
+
+    def collection_hash?(raw_value)
+      raw_value.keys.all? { |key| key.to_s.match?(/\A(?:\d+|new_[[:alnum:]]+)\z/) }
     end
   end
 end

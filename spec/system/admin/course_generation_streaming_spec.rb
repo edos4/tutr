@@ -30,6 +30,10 @@ RSpec.describe 'Admin course generation', type: :system do
           description: 'Generated module description',
           position: 1
         )
+        generated_course.broadcast_editor_update!
+
+        sleep 1
+
         generated_lesson = generated_module.lessons.create!(
           title: 'Generated Lesson',
           body: 'Generated lesson body',
@@ -37,6 +41,10 @@ RSpec.describe 'Admin course generation', type: :system do
           is_preview: true,
           due_offset_days: 1
         )
+        generated_course.broadcast_editor_update!
+
+        sleep 1
+
         question = generated_lesson.questions.build(
           body: 'Generated question?',
           topic: 'Generated topic',
@@ -55,15 +63,21 @@ RSpec.describe 'Admin course generation', type: :system do
     visit edit_admin_course_path(course)
     click_button 'Generate AI Draft'
 
-    expect(page).to have_text('Generating AI Draft')
-    expect(page).to have_text('Building modules, lessons, and exam questions. Updates appear automatically.')
+    expect(page).to have_text('Generating Course Outline')
+    expect(page).to have_text('Mapping the course structure from the course content before lessons are written.')
     expect(page).to have_no_button('Generate AI Draft')
 
+    expect(page).to have_field('Module Title', with: 'Generated Module', wait: 10)
+    expect(page).to have_text('Generating Lesson Content', wait: 10)
+    expect(page).to have_text('Modules are visible now. Lesson content is being generated and will appear module by module.', wait: 10)
+
+    expect(page).to have_field('Lesson Title', with: 'Generated Lesson', wait: 10)
+    expect(page).to have_text('Generating Exam Questions', wait: 10)
+    expect(page).to have_text('Lesson content is ready. Exam questions are being generated and will appear lesson by lesson.', wait: 10)
+
+    expect(page).to have_text('Generated question?', wait: 10)
     expect(page).to have_text('Completed', wait: 10)
     expect(page).to have_button('Generate AI Draft')
-    expect(page).to have_field('Module Title', with: 'Generated Module', wait: 10)
-    expect(page).to have_field('Lesson Title', with: 'Generated Lesson', wait: 10)
-    expect(page).to have_text('Generated question?')
   end
 
   def sign_in_as(user)

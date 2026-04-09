@@ -17,7 +17,7 @@
             <button type="submit" class="website-button--ghost">Logout</button>
           </form>
         <% else %>
-          <a href="#auth" class="website-link-button website-button--secondary">Start Here</a>
+          <button type="button" class="website-link-button website-button--secondary" data-auth-modal-trigger="register">Register / Login</button>
         <% end %>
         <form action="/dashboard/theme" method="post" class="website-theme-toggle">
           <input type="hidden" name="_method" value="patch">
@@ -59,30 +59,6 @@
           </div>
         </div>
       </article>
-
-      <article id="auth" class="website-card website-auth">
-        <div class="website-access-header">
-          <div>
-            <p class="website-eyebrow">Access</p>
-            <h2 class="website-brand-title">Register Or Login</h2>
-          </div>
-          <span class="website-badge">Quick Entry</span>
-        </div>
-        <div class="website-auth-grid">
-          <section class="website-access-panel">
-            <h3>Create Student Account</h3>
-            <p class="website-copy-muted">Start on the homepage and open a focused registration popup only when you are ready to create an account.</p>
-            <button type="button" class="website-button website-button--primary" data-auth-modal-trigger="register">Register</button>
-          </section>
-
-          <section class="website-access-panel">
-            <h3>Login</h3>
-            <p class="website-copy-muted">Open the login popup from the homepage and continue directly into the student dashboard or admin surface.</p>
-            <button type="button" class="website-button website-button--secondary" data-auth-modal-trigger="login">Login</button>
-            <p class="website-access-note">Students land in the learning dashboard. Admin-level users are redirected straight into the admin control surface.</p>
-          </section>
-        </div>
-      </article>
     </section>
 
     <section class="website-section-grid" data-testid="website-outcomes">
@@ -103,9 +79,7 @@
         <div>
           <p class="website-eyebrow">Published Courses</p>
           <h3>See what students can enroll in right now.</h3>
-          <p>Browse the catalog, inspect the module outline, and open preview lessons before committing.</p>
         </div>
-        <a href="/courses" class="website-link-button website-button--secondary">Browse Catalog</a>
       </div>
 
       <div class="website-course-grid">
@@ -118,7 +92,6 @@
             <h3><%= course.title %></h3>
             <p class="website-copy-muted"><%= course.description %></p>
             <p class="website-copy-muted"><strong>Outcome:</strong> <%= course.outcome %></p>
-            <a href="/courses/<%= course.id %>" class="website-link-button website-button--primary">View Course</a>
           </article>
         <% end %>
       </div>

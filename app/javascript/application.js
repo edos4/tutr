@@ -75,8 +75,30 @@ function refreshCourseEditorPolling() {
 	courseEditorPollTimeoutId = window.setTimeout(pollCourseEditor, COURSE_EDITOR_POLL_INTERVAL_MS)
 }
 
+function handleCorrectChoiceChange(event) {
+	if (!(event.target instanceof HTMLInputElement) || !event.target.matches("[data-choice-correct-checkbox]")) {
+		return
+	}
+
+	if (!event.target.checked) {
+		return
+	}
+
+	const choiceGroup = event.target.closest("[data-choice-group]")
+	if (!choiceGroup) {
+		return
+	}
+
+	choiceGroup.querySelectorAll("[data-choice-correct-checkbox]").forEach((checkbox) => {
+		if (checkbox !== event.target && checkbox instanceof HTMLInputElement) {
+			checkbox.checked = false
+		}
+	})
+}
+
 document.addEventListener("turbo:load", refreshCourseEditorPolling)
 document.addEventListener("turbo:render", refreshCourseEditorPolling)
 document.addEventListener("turbo:submit-end", () => window.setTimeout(refreshCourseEditorPolling, 0))
 document.addEventListener("turbo:before-stream-render", () => window.setTimeout(refreshCourseEditorPolling, 0))
 document.addEventListener("turbo:before-cache", stopCourseEditorPolling)
+document.addEventListener("change", handleCorrectChoiceChange)

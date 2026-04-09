@@ -3,54 +3,54 @@
 ENV["RAILS_ENV"] ||= "development"
 
 processes = {
-	web: ["./bin/rails", "server", *ARGV],
-	worker: ["./bin/jobs", "start", "--mode", "async"]
+  web: ["./bin/rails", "server", *ARGV],
+  worker: ["./bin/jobs", "start", "--mode", "async"]
 }
 
 pids = {}
 stopping = false
 
 stop_processes = lambda do
-	next if stopping
+  next if stopping
 
-	stopping = true
+  stopping = true
 
-	pids.each_value do |pid|
-		begin
-			Process.kill("TERM", pid)
-		rescue Errno::ESRCH
-			nil
-		end
-	end
+  pids.each_value do |pid|
+    begin
+      Process.kill("TERM", pid)
+    rescue Errno::ESRCH
+      nil
+    end
+  end
 end
 
 Signal.trap("INT") do
-	stop_processes.call
+  stop_processes.call
 end
 
 Signal.trap("TERM") do
-	stop_processes.call
+  stop_processes.call
 end
 
 processes.each do |name, command|
-	pid = spawn({ "RAILS_ENV" => ENV["RAILS_ENV"] }, *command)
-	pids[name] = pid
-	warn "Started #{name} (pid=#{pid}): #{command.join(' ')}"
+  pid = spawn({ "RAILS_ENV" => ENV["RAILS_ENV"] }, *command)
+  pids[name] = pid
+  warn "Started #{name} (pid=#{pid}): #{command.join(' ')}"
 end
 
 begin
-	finished_pid = Process.wait
-	warn "Process exited (pid=#{finished_pid}), shutting down remaining processes"
+  finished_pid = Process.wait
+  warn "Process exited (pid=#{finished_pid}), shutting down remaining processes"
 rescue Interrupt
-	nil
+  nil
 ensure
-	stop_processes.call
+  stop_processes.call
 
-	pids.each_value do |pid|
-		begin
-			Process.wait(pid)
-		rescue Errno::ECHILD
-			nil
-		end
-	end
+  pids.each_value do |pid|
+    begin
+      Process.wait(pid)
+    rescue Errno::ECHILD
+      nil
+    end
+  end
 end

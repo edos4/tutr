@@ -61,7 +61,7 @@ module Api
       end
 
       def course_params
-        params.require(:course).permit(:title, :description, :outcome, :target_goal, :difficulty, :duration_days, :published)
+        params.require(:course).permit(:title, :description, :course_content, :outcome, :target_goal, :difficulty, :duration_days, :published)
       end
 
       def course_payload(course, include_creator: false, include_curriculum: false)

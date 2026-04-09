@@ -17,7 +17,7 @@ class Course < ApplicationRecord
   has_many :certificates, dependent: :destroy, inverse_of: :course
   has_many :vouchers, dependent: :destroy, inverse_of: :course
 
-  validates :title, :description, :outcome, :duration_days, presence: true
+  validates :title, :description, :course_content, :outcome, :duration_days, presence: true
   validates :target_goal, :difficulty, :generation_status, presence: true
   validates :duration_days, numericality: { only_integer: true, greater_than: 0 }
 
@@ -44,6 +44,49 @@ class Course < ApplicationRecord
 
   def ai_draft_generating?
     generating?
+  end
+
+  def ai_draft_generation_phase
+    return :idle unless ai_draft_generating?
+
+    modules = course_modules.to_a
+    return :outline if modules.empty?
+
+    lessons = modules.flat_map(&:lessons)
+    return :content if modules.any? { |course_module| course_module.lessons.empty? } || lessons.any? { |lesson| lesson.body.blank? }
+    return :questions if lessons.any? { |lesson| lesson.questions.empty? }
+
+    :finalizing
+  end
+
+  def ai_draft_generation_title
+    case ai_draft_generation_phase
+    when :outline
+      'Generating Course Outline'
+    when :content
+      'Generating Lesson Content'
+    when :questions
+      'Generating Exam Questions'
+    when :finalizing
+      'Finalizing AI Draft'
+    else
+      generation_status.humanize
+    end
+  end
+
+  def ai_draft_generation_description
+    case ai_draft_generation_phase
+    when :outline
+      'Mapping the course structure from the course content before lessons are written.'
+    when :content
+      'Modules are visible now. Lesson content is being generated and will appear module by module.'
+    when :questions
+      'Lesson content is ready. Exam questions are being generated and will appear lesson by lesson.'
+    when :finalizing
+      'Finishing the draft and syncing the latest lesson schedule.'
+    else
+      generation_status.humanize
+    end
   end
 
   def broadcast_editor_update!

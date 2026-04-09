@@ -37,7 +37,8 @@ RSpec.describe 'Admin Courses', type: :request do
         post '/admin/courses', params: {
           course: {
             title: 'Launch A Billing-Ready SaaS',
-            description: 'Start with billing concepts and end with a launchable SaaS.',
+            description: 'A practical billing course for SaaS founders.',
+            course_content: 'Start with billing concepts and end with a launchable SaaS.',
             outcome: 'Launch a billing-ready SaaS',
             target_goal: 'build_saas',
             difficulty: 'intermediate',
@@ -68,6 +69,7 @@ RSpec.describe 'Admin Courses', type: :request do
         course: {
           title: 'Updated Rails API Foundations',
           description: 'Updated description',
+          course_content: 'Updated syllabus requirements',
           outcome: 'Updated outcome',
           target_goal: 'build_saas',
           difficulty: 'advanced',
@@ -112,6 +114,31 @@ RSpec.describe 'Admin Courses', type: :request do
       expect(correct_choice.reload.body).to eq('Updated correct')
       expect(correct_choice.reload.is_correct).to be(true)
       expect(incorrect_choice.reload.is_correct).to be(false)
+    end
+
+    it 're-renders the edit page when a nested curriculum record is invalid' do
+      course_module = course.course_modules.create!(title: 'Module One', description: 'Old module', position: 1)
+
+      allow_any_instance_of(Admin::CourseCurriculumUpdater).to receive(:call) do
+        course_module.errors.add(:title, "can't be blank")
+        raise ActiveRecord::RecordInvalid.new(course_module)
+      end
+
+      patch "/admin/courses/#{course.id}", params: {
+        course: {
+          title: 'Updated Rails API Foundations',
+          description: 'Updated description',
+          course_content: 'Updated syllabus requirements',
+          outcome: 'Updated outcome',
+          target_goal: 'build_saas',
+          difficulty: 'advanced',
+          duration_days: 35
+        }
+      }, headers: html_headers_for(admin)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("editor_root_course_#{course.id}")
+      expect(response.body).to include('Title can&#39;t be blank')
     end
   end
 
@@ -162,12 +189,29 @@ RSpec.describe 'Admin Courses', type: :request do
       get "/admin/courses/#{course.id}/edit", headers: html_headers_for(admin)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include('Generating AI Draft')
-      expect(response.body).to include('Updates appear automatically.')
+      expect(response.body).to include('Generating Course Outline')
+      expect(response.body).to include('Mapping the course structure from the course content before lessons are written.')
       expect(response.body).to include('turbo-cable-stream-source')
       expect(response.body).to include("editor_root_course_#{course.id}")
       expect(response.body).to include("data-course-editor-poll-url=\"/admin/courses/#{course.id}/editor_state\"")
       expect(response.body).to include('data-course-editor-generating="true"')
+    end
+
+    it 'renders indexed nested input names for curriculum fields' do
+      course_module = course.course_modules.create!(title: 'Module One', description: 'Module description', position: 1)
+      lesson = course_module.lessons.create!(title: 'Lesson One', body: 'Lesson body', position: 1, is_preview: true, due_offset_days: 1)
+      question = lesson.questions.build(body: 'Question body?', topic: 'Topic', explanation: 'Because', question_type: :mcq, position: 1)
+      question.choices.build(body: 'Correct', is_correct: true)
+      question.choices.build(body: 'Incorrect', is_correct: false)
+      question.save!
+
+      get "/admin/courses/#{course.id}/edit", headers: html_headers_for(admin)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('name="course[modules_attributes][0][id]"')
+      expect(response.body).to include('name="course[modules_attributes][0][lessons_attributes][0][id]"')
+      expect(response.body).to include('name="course[modules_attributes][0][lessons_attributes][0][questions_attributes][0][id]"')
+      expect(response.body).to include('name="course[modules_attributes][0][lessons_attributes][0][questions_attributes][0][choices_attributes][0][id]"')
     end
 
     it 'keeps polling during retry gaps while the course status is still generating' do
@@ -177,7 +221,7 @@ RSpec.describe 'Admin Courses', type: :request do
       get "/admin/courses/#{course.id}/edit", headers: html_headers_for(admin)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include('Generating AI Draft')
+      expect(response.body).to include('Generating Course Outline')
       expect(response.body).to include('data-course-editor-generating="true"')
       expect(response.body).not_to include('>Generate AI Draft<')
     end
