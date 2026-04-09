@@ -1,75 +1,75 @@
-<section class="auth-page auth-page--student" data-testid="dashboard-shell" data-theme="<%= @resolved_theme %>">
-  <header class="auth-hero auth-hero--student">
+<section class="auth-page auth-page--student mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="dashboard-shell" data-theme="<%= @resolved_theme %>">
+  <header class="auth-hero auth-hero--student flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80 xl:flex-row xl:items-end xl:justify-between">
     <div>
-      <p class="auth-eyebrow">TailAdmin Dashboard Shell</p>
-      <h1 class="auth-title">Student Dashboard</h1>
-      <p class="auth-description">Progress, schedule pressure, weak topics, and recent learning activity in one view.</p>
+      <p class="auth-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">TailAdmin Dashboard Shell</p>
+      <h1 class="auth-title mt-2 text-4xl font-black tracking-tight text-white light:text-slate-950">Student Dashboard</h1>
+      <p class="auth-description mt-3 max-w-3xl text-base leading-8 text-slate-300 light:text-slate-600">Progress, schedule pressure, weak topics, and recent learning activity in one view.</p>
     </div>
-    <div class="auth-hero-actions">
-      <span class="auth-chip auth-chip--success"><%= @dashboard.dig(:user, :plan) %> plan</span>
-      <span class="auth-chip"><%= @dashboard.fetch(:enrollments).count %> active tracks</span>
-      <span class="auth-chip"><%= @dashboard.dig(:user, :current_streak) %> day streak</span>
+    <div class="auth-hero-actions flex flex-wrap gap-2">
+      <span class="auth-chip auth-chip--success inline-flex items-center rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-emerald-200 light:bg-emerald-100 light:text-emerald-800"><%= @dashboard.dig(:user, :plan) %> plan</span>
+      <span class="auth-chip inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= @dashboard.fetch(:enrollments).count %> active tracks</span>
+      <span class="auth-chip inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= @dashboard.dig(:user, :current_streak) %> day streak</span>
     </div>
   </header>
 
-  <div class="auth-layout auth-layout--dashboard">
-    <div class="auth-stack">
-      <article class="auth-card" data-testid="dashboard-enrollments">
-        <div class="auth-card-header">
+  <div class="auth-layout auth-layout--dashboard grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
+    <div class="auth-stack flex flex-col gap-6">
+      <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80" data-testid="dashboard-enrollments">
+        <div class="auth-card-header flex items-start justify-between gap-4">
           <div>
-            <p class="auth-card-kicker">Outcome Map</p>
-            <h2 class="auth-card-title">Active Tracks</h2>
+            <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Outcome Map</p>
+            <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Active Tracks</h2>
           </div>
         </div>
-        <div class="auth-list">
+        <div class="auth-list mt-5 space-y-4">
           <% if @dashboard.fetch(:enrollments).empty? %>
-            <div class="auth-list-item auth-list-item--course">
+            <div class="auth-list-item auth-list-item--course flex flex-col gap-4 rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-5 light:border-slate-200 light:bg-slate-50">
               <div>
                 <h3 class="auth-item-title">No active tracks yet</h3>
                 <p class="auth-item-copy">Open the course catalog, enroll in a published track, and it will appear here immediately.</p>
               </div>
-              <div class="student-page-actions">
-                <a href="/courses" class="auth-button auth-button--primary">Browse Courses</a>
+              <div class="student-page-actions flex flex-wrap gap-3">
+                <a href="/courses" class="auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]">Browse Courses</a>
               </div>
             </div>
           <% else %>
             <% @dashboard.fetch(:enrollments).each do |enrollment| %>
-              <div class="auth-list-item auth-list-item--course">
-                <div class="auth-split auth-split--start">
+              <div class="auth-list-item auth-list-item--course flex flex-col gap-4 rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-5 light:border-slate-200 light:bg-slate-50">
+                <div class="auth-split auth-split--start flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div>
-                    <h3 class="auth-item-title"><%= enrollment.dig(:course, :title) %></h3>
-                    <p class="auth-item-copy"><%= enrollment.dig(:course, :outcome) %></p>
+                    <h3 class="auth-item-title text-xl font-bold text-white light:text-slate-950"><%= enrollment.dig(:course, :title) %></h3>
+                    <p class="auth-item-copy mt-2 text-sm leading-7 text-slate-300 light:text-slate-600"><%= enrollment.dig(:course, :outcome) %></p>
                   </div>
-                  <div class="auth-score">
-                    <strong><%= enrollment[:progress_percentage] %>%</strong>
-                    <span>Completed</span>
-                  </div>
-                </div>
-
-                <div class="auth-mini-grid">
-                  <div class="auth-mini-stat">
-                    <span>Behind</span>
-                    <strong class="<%= enrollment[:behind_schedule] ? 'auth-text-danger' : 'auth-text-success' %>"><%= enrollment[:behind_schedule] ? 'Yes' : 'No' %></strong>
-                  </div>
-                  <div class="auth-mini-stat">
-                    <span>Overdue</span>
-                    <strong><%= enrollment[:overdue_lessons] %></strong>
-                  </div>
-                  <div class="auth-mini-stat">
-                    <span>Days Behind</span>
-                    <strong><%= enrollment[:days_behind] %></strong>
-                  </div>
-                  <div class="auth-mini-stat">
-                    <span>Next Lesson</span>
-                    <strong><%= enrollment.dig(:next_lesson, :title) || 'None queued' %></strong>
+                  <div class="auth-score rounded-2xl border border-cyan-400/20 bg-cyan-400/10 px-4 py-3 text-center light:border-cyan-200 light:bg-cyan-50">
+                    <strong class="block text-2xl font-black text-cyan-100 light:text-cyan-800"><%= enrollment[:progress_percentage] %>%</strong>
+                    <span class="mt-1 block text-xs font-semibold uppercase tracking-[0.2em] text-cyan-200 light:text-cyan-700">Completed</span>
                   </div>
                 </div>
 
-                <div class="student-page-actions">
+                <div class="auth-mini-grid grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  <div class="auth-mini-stat rounded-2xl border border-white/10 bg-white/5 p-4 light:border-slate-200 light:bg-white">
+                    <span class="block text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 light:text-slate-500">Behind</span>
+                    <strong class="mt-2 block text-lg font-bold <%= enrollment[:behind_schedule] ? 'auth-text-danger text-rose-300 light:text-rose-700' : 'auth-text-success text-emerald-300 light:text-emerald-700' %>"><%= enrollment[:behind_schedule] ? 'Yes' : 'No' %></strong>
+                  </div>
+                  <div class="auth-mini-stat rounded-2xl border border-white/10 bg-white/5 p-4 light:border-slate-200 light:bg-white">
+                    <span class="block text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 light:text-slate-500">Overdue</span>
+                    <strong class="mt-2 block text-lg font-bold text-white light:text-slate-950"><%= enrollment[:overdue_lessons] %></strong>
+                  </div>
+                  <div class="auth-mini-stat rounded-2xl border border-white/10 bg-white/5 p-4 light:border-slate-200 light:bg-white">
+                    <span class="block text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 light:text-slate-500">Days Behind</span>
+                    <strong class="mt-2 block text-lg font-bold text-white light:text-slate-950"><%= enrollment[:days_behind] %></strong>
+                  </div>
+                  <div class="auth-mini-stat rounded-2xl border border-white/10 bg-white/5 p-4 light:border-slate-200 light:bg-white">
+                    <span class="block text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 light:text-slate-500">Next Lesson</span>
+                    <strong class="mt-2 block text-lg font-bold text-white light:text-slate-950"><%= enrollment.dig(:next_lesson, :title) || 'None queued' %></strong>
+                  </div>
+                </div>
+
+                <div class="student-page-actions flex flex-wrap gap-3">
                   <% if enrollment[:next_lesson].present? %>
-                    <a href="/courses/<%= enrollment.dig(:course, :id) %>/lessons/<%= enrollment.dig(:next_lesson, :id) %>" class="auth-button auth-button--primary">Continue Learning</a>
+                    <a href="/courses/<%= enrollment.dig(:course, :id) %>/lessons/<%= enrollment.dig(:next_lesson, :id) %>" class="auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]">Continue Learning</a>
                   <% end %>
-                  <a href="/courses/<%= enrollment.dig(:course, :id) %>" class="auth-button auth-button--ghost">View Course</a>
+                  <a href="/courses/<%= enrollment.dig(:course, :id) %>" class="auth-button auth-button--ghost inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em] light:border-slate-200">View Course</a>
                 </div>
               </div>
             <% end %>
@@ -77,22 +77,22 @@
         </div>
       </article>
 
-      <article class="auth-card" data-testid="dashboard-activity">
-        <div class="auth-card-header">
+      <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80" data-testid="dashboard-activity">
+        <div class="auth-card-header flex items-start justify-between gap-4">
           <div>
-            <p class="auth-card-kicker">Last 7 Days</p>
-            <h2 class="auth-card-title">Recent Activity</h2>
+            <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Last 7 Days</p>
+            <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Recent Activity</h2>
           </div>
         </div>
-        <div class="auth-list">
+        <div class="auth-list mt-5 space-y-3">
           <% @dashboard.fetch(:recent_activity).each do |activity| %>
-            <div class="auth-list-item">
+            <div class="auth-list-item rounded-[1.25rem] border border-white/10 bg-slate-950/30 p-4 light:border-slate-200 light:bg-slate-50">
               <% if activity[:type] == 'lesson_completed' %>
-                <p class="auth-item-title">Completed <%= activity[:lesson_title] %></p>
-                <p class="auth-item-copy"><%= activity[:completed_at] %></p>
+                <p class="auth-item-title text-base font-bold text-white light:text-slate-950">Completed <%= activity[:lesson_title] %></p>
+                <p class="auth-item-copy mt-2 text-sm text-slate-400 light:text-slate-500"><%= activity[:completed_at] %></p>
               <% else %>
-                <p class="auth-item-title">Answered <%= activity[:topic] %> <span class="<%= activity[:correct] ? 'auth-text-success' : 'auth-text-danger' %>"><%= activity[:correct] ? 'correctly' : 'incorrectly' %></span></p>
-                <p class="auth-item-copy"><%= activity[:answered_at] %></p>
+                <p class="auth-item-title text-base font-bold text-white light:text-slate-950">Answered <%= activity[:topic] %> <span class="<%= activity[:correct] ? 'auth-text-success text-emerald-300 light:text-emerald-700' : 'auth-text-danger text-rose-300 light:text-rose-700' %>"><%= activity[:correct] ? 'correctly' : 'incorrectly' %></span></p>
+                <p class="auth-item-copy mt-2 text-sm text-slate-400 light:text-slate-500"><%= activity[:answered_at] %></p>
               <% end %>
             </div>
           <% end %>
@@ -100,41 +100,41 @@
       </article>
     </div>
 
-    <div class="auth-stack">
-      <article class="auth-card" data-testid="dashboard-streaks">
-        <div class="auth-card-header">
+    <div class="auth-stack flex flex-col gap-6">
+      <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80" data-testid="dashboard-streaks">
+        <div class="auth-card-header flex items-start justify-between gap-4">
           <div>
-            <p class="auth-card-kicker">Momentum</p>
-            <h2 class="auth-card-title">Streaks</h2>
+            <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Momentum</p>
+            <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Streaks</h2>
           </div>
         </div>
-        <div class="auth-stat-grid auth-stat-grid--compact">
-          <div class="auth-stat-card auth-stat-card--warm">
-            <span class="auth-stat-label">Current Streak</span>
-            <strong class="auth-stat-value"><%= @dashboard.dig(:user, :current_streak) %></strong>
+        <div class="auth-stat-grid auth-stat-grid--compact mt-5 grid gap-4 sm:grid-cols-2">
+          <div class="auth-stat-card auth-stat-card--warm rounded-[1.5rem] border border-amber-400/20 bg-amber-400/10 p-5 light:border-amber-200 light:bg-amber-50">
+            <span class="auth-stat-label block text-xs font-semibold uppercase tracking-[0.24em] text-amber-200 light:text-amber-700">Current Streak</span>
+            <strong class="auth-stat-value mt-3 block text-3xl font-black text-white light:text-slate-950"><%= @dashboard.dig(:user, :current_streak) %></strong>
           </div>
-          <div class="auth-stat-card auth-stat-card--cool">
-            <span class="auth-stat-label">Longest</span>
-            <strong class="auth-stat-value"><%= @dashboard.dig(:user, :longest_streak) %></strong>
+          <div class="auth-stat-card auth-stat-card--cool rounded-[1.5rem] border border-cyan-400/20 bg-cyan-400/10 p-5 light:border-cyan-200 light:bg-cyan-50">
+            <span class="auth-stat-label block text-xs font-semibold uppercase tracking-[0.24em] text-cyan-200 light:text-cyan-700">Longest</span>
+            <strong class="auth-stat-value mt-3 block text-3xl font-black text-white light:text-slate-950"><%= @dashboard.dig(:user, :longest_streak) %></strong>
           </div>
         </div>
       </article>
 
-      <article class="auth-card" data-testid="dashboard-weaknesses">
-        <div class="auth-card-header">
+      <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80" data-testid="dashboard-weaknesses">
+        <div class="auth-card-header flex items-start justify-between gap-4">
           <div>
-            <p class="auth-card-kicker">Prioritized</p>
-            <h2 class="auth-card-title">Weakness Radar</h2>
+            <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Prioritized</p>
+            <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Weakness Radar</h2>
           </div>
         </div>
-        <div class="auth-list">
+        <div class="auth-list mt-5 space-y-3">
           <% @dashboard.fetch(:weaknesses).each do |weakness| %>
-            <div class="auth-list-item auth-list-item--inline">
+            <div class="auth-list-item auth-list-item--inline flex items-center justify-between gap-3 rounded-[1.25rem] border border-white/10 bg-slate-950/30 p-4 light:border-slate-200 light:bg-slate-50">
               <div>
-                <p class="auth-item-title"><%= weakness[:topic] %></p>
-                <p class="auth-item-copy"><%= weakness[:error_count] %> recent mistakes</p>
+                <p class="auth-item-title text-base font-bold text-white light:text-slate-950"><%= weakness[:topic] %></p>
+                <p class="auth-item-copy mt-2 text-sm text-slate-400 light:text-slate-500"><%= weakness[:error_count] %> recent mistakes</p>
               </div>
-              <span class="auth-chip <%= weakness[:remediation_available] ? 'auth-chip--success' : 'auth-chip--warn' %>"><%= weakness[:remediation_available] ? 'ready' : 'queued' %></span>
+              <span class="auth-chip <%= weakness[:remediation_available] ? 'auth-chip--success bg-emerald-400/15 text-emerald-200 light:bg-emerald-100 light:text-emerald-800' : 'auth-chip--warn bg-amber-400/15 text-amber-200 light:bg-amber-100 light:text-amber-800' %> inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.2em]"><%= weakness[:remediation_available] ? 'ready' : 'queued' %></span>
             </div>
           <% end %>
         </div>

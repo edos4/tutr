@@ -1,54 +1,54 @@
-<section class="auth-page auth-page--admin" data-testid="admin-dashboard-shell" data-theme="<%= @resolved_theme %>">
-  <header class="auth-hero auth-hero--admin">
+<section class="auth-page auth-page--admin mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="admin-dashboard-shell" data-theme="<%= @resolved_theme %>">
+  <header class="auth-hero auth-hero--admin flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80 xl:flex-row xl:items-end xl:justify-between">
     <div>
-      <p class="auth-eyebrow">TailAdmin Admin Shell</p>
-      <h1 class="auth-title">Admin Dashboard</h1>
-      <p class="auth-description">Platform health, course-level drop-off, and operational controls for admins.</p>
+      <p class="auth-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">TailAdmin Admin Shell</p>
+      <h1 class="auth-title mt-2 text-4xl font-black tracking-tight text-white light:text-slate-950">Admin Dashboard</h1>
+      <p class="auth-description mt-3 max-w-3xl text-base leading-8 text-slate-300 light:text-slate-600">Platform health, course-level drop-off, and operational controls for admins.</p>
     </div>
-    <div class="auth-hero-actions">
-      <span class="auth-chip"><%= @platform[:total_users] %> users</span>
-      <span class="auth-chip auth-chip--success"><%= @platform[:completion_rate] %>% completion</span>
-      <span class="auth-chip"><%= @platform[:active_enrollments] %> active enrollments</span>
+    <div class="auth-hero-actions flex flex-wrap gap-2">
+      <span class="auth-chip inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= @platform[:total_users] %> users</span>
+      <span class="auth-chip auth-chip--success inline-flex items-center rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-emerald-200 light:bg-emerald-100 light:text-emerald-800"><%= @platform[:completion_rate] %>% completion</span>
+      <span class="auth-chip inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= @platform[:active_enrollments] %> active enrollments</span>
     </div>
   </header>
 
-  <div class="auth-layout auth-layout--admin-dashboard">
-    <article class="auth-card" data-testid="admin-platform-cards">
-      <div class="auth-card-header">
+  <div class="auth-layout auth-layout--admin-dashboard grid gap-6 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+    <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80" data-testid="admin-platform-cards">
+      <div class="auth-card-header flex items-start justify-between gap-4">
         <div>
-          <p class="auth-card-kicker">Platform Snapshot</p>
-          <h2 class="auth-card-title">Operational Metrics</h2>
+          <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Platform Snapshot</p>
+          <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Operational Metrics</h2>
         </div>
       </div>
-      <div class="auth-stat-grid">
-        <div class="auth-stat-card">
-          <span class="auth-stat-label">Users</span>
-          <strong class="auth-stat-value"><%= @platform[:total_users] %></strong>
+      <div class="auth-stat-grid mt-5 grid gap-4 sm:grid-cols-2">
+        <div class="auth-stat-card rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-5 light:border-slate-200 light:bg-slate-50">
+          <span class="auth-stat-label block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Users</span>
+          <strong class="auth-stat-value mt-3 block text-3xl font-black text-white light:text-slate-950"><%= @platform[:total_users] %></strong>
         </div>
-        <div class="auth-stat-card">
-          <span class="auth-stat-label">Active Enrollments</span>
-          <strong class="auth-stat-value"><%= @platform[:active_enrollments] %></strong>
+        <div class="auth-stat-card rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-5 light:border-slate-200 light:bg-slate-50">
+          <span class="auth-stat-label block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Active Enrollments</span>
+          <strong class="auth-stat-value mt-3 block text-3xl font-black text-white light:text-slate-950"><%= @platform[:active_enrollments] %></strong>
         </div>
-        <div class="auth-stat-card">
-          <span class="auth-stat-label">Completion Rate</span>
-          <strong class="auth-stat-value"><%= @platform[:completion_rate] %>%</strong>
+        <div class="auth-stat-card rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-5 light:border-slate-200 light:bg-slate-50">
+          <span class="auth-stat-label block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Completion Rate</span>
+          <strong class="auth-stat-value mt-3 block text-3xl font-black text-white light:text-slate-950"><%= @platform[:completion_rate] %>%</strong>
         </div>
-        <div class="auth-stat-card">
-          <span class="auth-stat-label">AI Tokens This Month</span>
-          <strong class="auth-stat-value"><%= @platform[:ai_tokens_used_this_month] %></strong>
+        <div class="auth-stat-card rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-5 light:border-slate-200 light:bg-slate-50">
+          <span class="auth-stat-label block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">AI Tokens This Month</span>
+          <strong class="auth-stat-value mt-3 block text-3xl font-black text-white light:text-slate-950"><%= @platform[:ai_tokens_used_this_month] %></strong>
         </div>
       </div>
     </article>
 
-    <article class="auth-card" data-testid="admin-course-table">
-      <div class="auth-card-header">
+    <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80" data-testid="admin-course-table">
+      <div class="auth-card-header flex items-start justify-between gap-4">
         <div>
-          <p class="auth-card-kicker">Retention Map</p>
-          <h2 class="auth-card-title">Course Analytics</h2>
+          <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Retention Map</p>
+          <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Course Analytics</h2>
         </div>
       </div>
-      <div class="auth-table-wrap">
-        <table class="auth-table">
+      <div class="auth-table-wrap mt-5 overflow-x-auto">
+        <table class="auth-table min-w-full divide-y divide-white/10 text-left light:divide-slate-200">
           <thead>
             <tr>
               <th>Course</th>

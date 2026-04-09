@@ -1,15 +1,15 @@
-<section class="auth-page auth-page--admin" data-testid="admin-settings-shell" data-theme="<%= @resolved_theme %>">
-  <header class="auth-hero auth-hero--admin auth-hero--compact">
+<section class="auth-page auth-page--admin mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="admin-settings-shell" data-theme="<%= @resolved_theme %>">
+  <header class="auth-hero auth-hero--admin auth-hero--compact flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
     <div>
-      <p class="auth-eyebrow">Operational Control</p>
-      <h1 class="auth-title">AI Model Settings</h1>
-      <p class="auth-description">Review active AI providers by environment and keep model selection visible for admins.</p>
+      <p class="auth-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Operational Control</p>
+      <h1 class="auth-title mt-2 text-4xl font-black tracking-tight text-white light:text-slate-950">AI Model Settings</h1>
+      <p class="auth-description mt-3 max-w-3xl text-base leading-8 text-slate-300 light:text-slate-600">Review active AI providers by environment and keep model selection visible for admins.</p>
     </div>
   </header>
 
-  <article class="auth-card">
-    <div class="auth-table-wrap">
-      <table class="auth-table">
+  <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
+    <div class="auth-table-wrap overflow-x-auto">
+      <table class="auth-table min-w-full divide-y divide-white/10 text-left light:divide-slate-200">
         <thead>
           <tr>
             <th>Environment</th>
@@ -24,7 +24,7 @@
               <td><%= setting[:environment] %></td>
               <td><%= setting[:provider] %></td>
               <td><%= setting[:model_name] %></td>
-              <td><span class="auth-chip <%= setting[:active] ? 'auth-chip--success' : 'auth-chip--muted' %>"><%= setting[:active] ? 'active' : 'inactive' %></span></td>
+              <td><span class="auth-chip <%= setting[:active] ? 'auth-chip--success bg-emerald-400/15 text-emerald-200 light:bg-emerald-100 light:text-emerald-800' : 'auth-chip--muted bg-slate-400/15 text-slate-300 light:bg-slate-200 light:text-slate-700' %> inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.2em]"><%= setting[:active] ? 'active' : 'inactive' %></span></td>
             </tr>
           <% end %>
         </tbody>

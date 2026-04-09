@@ -1,63 +1,63 @@
-<section class="auth-page auth-page--admin" data-testid="admin-vouchers-shell" data-theme="<%= @resolved_theme %>">
-  <header class="auth-hero auth-hero--admin">
+<section class="auth-page auth-page--admin mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="admin-vouchers-shell" data-theme="<%= @resolved_theme %>">
+  <header class="auth-hero auth-hero--admin flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
     <div>
-      <p class="auth-eyebrow">Access Campaigns</p>
-      <h1 class="auth-title">Voucher Management</h1>
-      <p class="auth-description">Create course-scoped vouchers that students can apply during enrollment, then monitor redemptions and expiry windows.</p>
+      <p class="auth-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Access Campaigns</p>
+      <h1 class="auth-title mt-2 text-4xl font-black tracking-tight text-white light:text-slate-950">Voucher Management</h1>
+      <p class="auth-description mt-3 max-w-3xl text-base leading-8 text-slate-300 light:text-slate-600">Create course-scoped vouchers that students can apply during enrollment, then monitor redemptions and expiry windows.</p>
     </div>
   </header>
 
-  <div id="voucher-app" data-token="<%= api_bearer_token %>" class="auth-layout auth-layout--form">
-    <article class="auth-card">
-      <div class="auth-card-header">
+  <div id="voucher-app" data-token="<%= api_bearer_token %>" class="auth-layout auth-layout--form grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(20rem,1.05fr)]">
+    <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
+      <div class="auth-card-header flex items-start justify-between gap-4">
         <div>
-          <p class="auth-card-kicker">Enrollment Access</p>
-          <h2 class="auth-card-title">Create Voucher</h2>
+          <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Enrollment Access</p>
+          <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Create Voucher</h2>
         </div>
       </div>
-      <form id="voucher-form" class="auth-form">
+      <form id="voucher-form" class="auth-form mt-5 space-y-5">
         <div>
-          <label for="voucher_course_id" class="auth-label">Course</label>
-          <select id="voucher_course_id" name="course_id" class="auth-input auth-select">
+          <label for="voucher_course_id" class="auth-label mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Course</label>
+          <select id="voucher_course_id" name="course_id" class="auth-input auth-select w-full rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white light:border-slate-200 light:bg-white light:text-slate-900">
             <% @courses.each do |course| %>
               <option value="<%= course.id %>"><%= course.title %></option>
             <% end %>
           </select>
         </div>
         <div>
-          <label for="voucher_code" class="auth-label">Code</label>
-          <input id="voucher_code" name="code" type="text" class="auth-input" placeholder="SCHOOL-ACCESS-100">
+          <label for="voucher_code" class="auth-label mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Code</label>
+          <input id="voucher_code" name="code" type="text" class="auth-input w-full rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-slate-400 light:border-slate-200 light:bg-white light:text-slate-900" placeholder="SCHOOL-ACCESS-100">
         </div>
-        <div class="auth-form-grid auth-form-grid--double">
+        <div class="auth-form-grid auth-form-grid--double grid gap-5 sm:grid-cols-2">
           <div>
-            <label for="voucher_max_redemptions" class="auth-label">Max Redemptions</label>
-            <input id="voucher_max_redemptions" name="max_redemptions" type="number" min="1" class="auth-input">
+            <label for="voucher_max_redemptions" class="auth-label mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Max Redemptions</label>
+            <input id="voucher_max_redemptions" name="max_redemptions" type="number" min="1" class="auth-input w-full rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white light:border-slate-200 light:bg-white light:text-slate-900">
           </div>
           <div>
-            <label for="voucher_expires_at" class="auth-label">Expires At</label>
-            <input id="voucher_expires_at" name="expires_at" type="datetime-local" class="auth-input">
+            <label for="voucher_expires_at" class="auth-label mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Expires At</label>
+            <input id="voucher_expires_at" name="expires_at" type="datetime-local" class="auth-input w-full rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white light:border-slate-200 light:bg-white light:text-slate-900">
           </div>
         </div>
-        <button type="submit" class="auth-button auth-button--primary">Create Voucher</button>
+        <button type="submit" class="auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]">Create Voucher</button>
       </form>
-      <p id="voucher-status" class="auth-note">New vouchers appear in the campaign list after creation.</p>
+      <p id="voucher-status" class="auth-note mt-4 text-sm text-slate-400 light:text-slate-500">New vouchers appear in the campaign list after creation.</p>
     </article>
 
-    <article class="auth-card">
-      <div class="auth-card-header">
+    <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
+      <div class="auth-card-header flex items-start justify-between gap-4">
         <div>
-          <p class="auth-card-kicker">Voucher Ledger</p>
-          <h2 class="auth-card-title">Existing Campaigns</h2>
+          <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Voucher Ledger</p>
+          <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Existing Campaigns</h2>
         </div>
       </div>
-      <div id="voucher-list" class="auth-list">
+      <div id="voucher-list" class="auth-list mt-5 space-y-3">
         <% @vouchers.each do |voucher| %>
-          <article class="auth-list-item auth-list-item--inline">
+          <article class="auth-list-item auth-list-item--inline flex items-center justify-between gap-3 rounded-[1.25rem] border border-white/10 bg-slate-950/30 p-4 light:border-slate-200 light:bg-slate-50">
             <div>
-              <p class="auth-item-title"><%= voucher[:code] %></p>
-              <p class="auth-item-copy">Course ID <%= voucher[:course_id] %> · <%= voucher[:redemptions_count] %>/<%= voucher[:max_redemptions] || 'unlimited' %> redeemed</p>
+              <p class="auth-item-title text-base font-bold text-white light:text-slate-950"><%= voucher[:code] %></p>
+              <p class="auth-item-copy mt-2 text-sm text-slate-400 light:text-slate-500">Course ID <%= voucher[:course_id] %> · <%= voucher[:redemptions_count] %>/<%= voucher[:max_redemptions] || 'unlimited' %> redeemed</p>
             </div>
-            <span class="auth-chip <%= voucher[:active] ? 'auth-chip--success' : 'auth-chip--muted' %>"><%= voucher[:active] ? 'active' : 'inactive' %></span>
+            <span class="auth-chip <%= voucher[:active] ? 'auth-chip--success bg-emerald-400/15 text-emerald-200 light:bg-emerald-100 light:text-emerald-800' : 'auth-chip--muted bg-slate-400/15 text-slate-300 light:bg-slate-200 light:text-slate-700' %> inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.2em]"><%= voucher[:active] ? 'active' : 'inactive' %></span>
           </article>
         <% end %>
       </div>

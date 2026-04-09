@@ -31,7 +31,7 @@ class LessonsController < ActionController::Base
   private
 
   def set_course
-    @course = Course.find(params[:course_id])
+    @course = Course.includes(course_modules: :lessons).find(params[:course_id])
     return if @course.published? || current_user&.can_manage_course?(@course)
 
     raise ActiveRecord::RecordNotFound, 'Course not found'
@@ -42,9 +42,9 @@ class LessonsController < ActionController::Base
   end
 
   def ordered_lessons
-    @ordered_lessons ||= @course.lessons.joins(:course_module)
-                              .order('course_modules.position ASC, lessons.position ASC, lessons.id ASC')
-                              .to_a
+    @ordered_lessons ||= @course.course_modules.flat_map do |course_module|
+      course_module.lessons.sort_by { |lesson| [lesson.position, lesson.id] }
+    end
   end
 
   def progress_params

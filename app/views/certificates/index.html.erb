@@ -1,40 +1,40 @@
-<section class="auth-page auth-page--student" data-testid="certificates-shell" data-theme="<%= @resolved_theme %>">
-  <header class="auth-hero auth-hero--student">
+<section class="auth-page auth-page--student mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="certificates-shell" data-theme="<%= @resolved_theme %>">
+  <header class="auth-hero auth-hero--student flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
     <div>
-      <p class="auth-eyebrow">Outcome Proof</p>
-      <h1 class="auth-title">Certificates</h1>
-      <p class="auth-description">Request certificates for fully completed courses, monitor issuance state, and open verification links after the external issuer finishes.</p>
+      <p class="auth-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Outcome Proof</p>
+      <h1 class="auth-title mt-2 text-4xl font-black tracking-tight text-white light:text-slate-950">Certificates</h1>
+      <p class="auth-description mt-3 max-w-3xl text-base leading-8 text-slate-300 light:text-slate-600">Request certificates for fully completed courses, monitor issuance state, and open verification links after the external issuer finishes.</p>
     </div>
   </header>
 
-  <div id="certificate-app" data-token="<%= api_bearer_token %>" class="auth-layout auth-layout--dashboard">
-    <section class="auth-stack">
-      <article class="auth-card">
-        <div class="auth-card-header">
+  <div id="certificate-app" data-token="<%= api_bearer_token %>" class="auth-layout auth-layout--dashboard grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)]">
+    <section class="auth-stack flex flex-col gap-6">
+      <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
+        <div class="auth-card-header flex items-start justify-between gap-4">
           <div>
-            <p class="auth-card-kicker">Issue Or Review</p>
-            <h2 class="auth-card-title">Course Completion Queue</h2>
+            <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Issue Or Review</p>
+            <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Course Completion Queue</h2>
           </div>
         </div>
-        <div id="certificate-courses" class="auth-list">
+        <div id="certificate-courses" class="auth-list mt-5 space-y-4">
           <% @catalog.fetch(:courses).each do |course| %>
-            <article class="auth-list-item auth-list-item--course" data-course-id="<%= course[:id] %>">
-              <div class="auth-split auth-split--start">
+            <article class="auth-list-item auth-list-item--course rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-5 light:border-slate-200 light:bg-slate-50" data-course-id="<%= course[:id] %>">
+              <div class="auth-split auth-split--start flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <h3 class="auth-item-title"><%= course[:title] %></h3>
-                  <p class="auth-item-copy"><%= course[:outcome] %></p>
+                  <h3 class="auth-item-title text-xl font-bold text-white light:text-slate-950"><%= course[:title] %></h3>
+                  <p class="auth-item-copy mt-2 text-sm leading-7 text-slate-300 light:text-slate-600"><%= course[:outcome] %></p>
                 </div>
-                <div class="auth-score auth-score--amber">
-                  <strong><%= course[:completion_percentage] %>%</strong>
-                  <span>Completion</span>
+                <div class="auth-score auth-score--amber rounded-2xl border border-amber-400/20 bg-amber-400/10 px-4 py-3 text-center light:border-amber-200 light:bg-amber-50">
+                  <strong class="block text-2xl font-black text-amber-100 light:text-amber-800"><%= course[:completion_percentage] %>%</strong>
+                  <span class="mt-1 block text-xs font-semibold uppercase tracking-[0.2em] text-amber-200 light:text-amber-700">Completion</span>
                 </div>
               </div>
-              <div class="auth-actions-row auth-actions-row--wrap">
+              <div class="auth-actions-row auth-actions-row--wrap mt-4 flex flex-wrap items-center gap-3">
                 <% disabled = course[:completion_percentage] < 100 || !course[:can_request_certificate] %>
-                <button type="button" class="issue-certificate auth-button <%= disabled ? 'auth-button--disabled' : 'auth-button--primary' %>" data-course-id="<%= course[:id] %>" <%= 'disabled' if disabled %>>Issue Certificate</button>
-                <span class="auth-chip"><%= course[:certificate_status] || 'none' %></span>
+                <button type="button" class="issue-certificate auth-button <%= disabled ? 'auth-button--disabled opacity-60 cursor-not-allowed' : 'auth-button--primary' %> inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]" data-course-id="<%= course[:id] %>" <%= 'disabled' if disabled %>>Issue Certificate</button>
+                <span class="auth-chip inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= course[:certificate_status] || 'none' %></span>
                 <% if course[:certificate_uid].present? %>
-                  <span class="auth-note auth-note--inline">UID: <%= course[:certificate_uid] %></span>
+                  <span class="auth-note auth-note--inline text-xs font-medium text-slate-400 light:text-slate-500">UID: <%= course[:certificate_uid] %></span>
                 <% end %>
               </div>
             </article>
@@ -43,30 +43,30 @@
       </article>
     </section>
 
-    <section class="auth-stack">
-      <article class="auth-card">
-        <div class="auth-card-header auth-card-header--inline">
-          <h2 class="auth-card-title">Issued Records</h2>
-          <span class="auth-chip">External Verification</span>
+    <section class="auth-stack flex flex-col gap-6">
+      <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
+        <div class="auth-card-header auth-card-header--inline flex items-center justify-between gap-4">
+          <h2 class="auth-card-title text-2xl font-black tracking-tight text-white light:text-slate-950">Issued Records</h2>
+          <span class="auth-chip inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700">External Verification</span>
         </div>
-        <div id="certificate-records" class="auth-list">
+        <div id="certificate-records" class="auth-list mt-5 space-y-3">
           <% @catalog.fetch(:certificates).each do |certificate| %>
-            <article class="auth-list-item">
-              <div class="auth-split">
+            <article class="auth-list-item rounded-[1.25rem] border border-white/10 bg-slate-950/30 p-4 light:border-slate-200 light:bg-slate-50">
+              <div class="auth-split flex items-start justify-between gap-3">
                 <div>
-                  <p class="auth-item-title"><%= certificate[:course_title] %></p>
-                  <p class="auth-item-copy"><%= certificate[:status] %></p>
+                  <p class="auth-item-title text-base font-bold text-white light:text-slate-950"><%= certificate[:course_title] %></p>
+                  <p class="auth-item-copy mt-2 text-sm text-slate-400 light:text-slate-500"><%= certificate[:status] %></p>
                 </div>
-                <div class="auth-note auth-note--inline"><%= certificate[:issued_at] ? l(certificate[:issued_at], format: :short) : 'Queued' %></div>
+                <div class="auth-note auth-note--inline text-xs text-slate-400 light:text-slate-500"><%= certificate[:issued_at] ? l(certificate[:issued_at], format: :short) : 'Queued' %></div>
               </div>
-              <p class="auth-item-copy">Completion: <%= certificate[:completion_percentage] %>%</p>
+              <p class="auth-item-copy mt-3 text-sm text-slate-300 light:text-slate-600">Completion: <%= certificate[:completion_percentage] %>%</p>
               <% if certificate[:verification_url].present? %>
-                <a href="<%= certificate[:verification_url] %>" target="_blank" rel="noreferrer" class="auth-button auth-button--ghost">Open Verification</a>
+                <a href="<%= certificate[:verification_url] %>" target="_blank" rel="noreferrer" class="auth-button auth-button--ghost mt-4 inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em] light:border-slate-200">Open Verification</a>
               <% end %>
             </article>
           <% end %>
         </div>
-        <p id="certificate-status" class="auth-note">Request a certificate for a completed course to queue issuance.</p>
+        <p id="certificate-status" class="auth-note mt-5 text-sm text-slate-400 light:text-slate-500">Request a certificate for a completed course to queue issuance.</p>
       </article>
     </section>
   </div>

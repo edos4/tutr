@@ -1,24 +1,24 @@
-<section class="auth-page auth-page--admin" data-testid="admin-certificates-shell" data-theme="<%= @resolved_theme %>">
-  <header class="auth-hero auth-hero--admin">
+<section class="auth-page auth-page--admin mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="admin-certificates-shell" data-theme="<%= @resolved_theme %>">
+  <header class="auth-hero auth-hero--admin flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
     <div>
-      <p class="auth-eyebrow">Credential Operations</p>
-      <h1 class="auth-title">Certificate Review</h1>
-      <p class="auth-description">Track pending, issued, and failed certificates across the platform and open provider verification links when available.</p>
+      <p class="auth-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Credential Operations</p>
+      <h1 class="auth-title mt-2 text-4xl font-black tracking-tight text-white light:text-slate-950">Certificate Review</h1>
+      <p class="auth-description mt-3 max-w-3xl text-base leading-8 text-slate-300 light:text-slate-600">Track pending, issued, and failed certificates across the platform and open provider verification links when available.</p>
     </div>
   </header>
 
-  <section class="auth-stat-grid auth-stat-grid--summary">
+  <section class="auth-stat-grid auth-stat-grid--summary grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <% @catalog.fetch(:summary).each do |label, value| %>
-      <article class="auth-stat-card">
-        <span class="auth-stat-label"><%= label %></span>
-        <strong class="auth-stat-value"><%= value %></strong>
+      <article class="auth-stat-card rounded-[1.5rem] border border-white/10 bg-white/5 p-5 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
+        <span class="auth-stat-label block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500"><%= label %></span>
+        <strong class="auth-stat-value mt-3 block text-3xl font-black text-white light:text-slate-950"><%= value %></strong>
       </article>
     <% end %>
   </section>
 
-  <article class="auth-card">
-    <div class="auth-table-wrap">
-      <table class="auth-table">
+  <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
+    <div class="auth-table-wrap overflow-x-auto">
+      <table class="auth-table min-w-full divide-y divide-white/10 text-left light:divide-slate-200">
         <thead>
           <tr>
             <th>Student</th>
@@ -34,14 +34,14 @@
             <tr>
               <td><%= certificate[:student_email] %></td>
               <td><strong><%= certificate[:course_title] %></strong></td>
-              <td><span class="auth-chip <%= certificate[:status] == 'issued' ? 'auth-chip--success' : 'auth-chip--warn' %>"><%= certificate[:status] %></span></td>
+              <td><span class="auth-chip <%= certificate[:status] == 'issued' ? 'auth-chip--success bg-emerald-400/15 text-emerald-200 light:bg-emerald-100 light:text-emerald-800' : 'auth-chip--warn bg-amber-400/15 text-amber-200 light:bg-amber-100 light:text-amber-800' %> inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.2em]"><%= certificate[:status] %></span></td>
               <td><%= certificate[:provider] %></td>
               <td><%= certificate[:issued_at] ? l(certificate[:issued_at], format: :short) : 'Queued' %></td>
               <td>
                 <% if certificate[:verification_url].present? %>
-                  <a href="<%= certificate[:verification_url] %>" target="_blank" rel="noreferrer" class="auth-button auth-button--ghost">Open</a>
+                  <a href="<%= certificate[:verification_url] %>" target="_blank" rel="noreferrer" class="auth-button auth-button--ghost inline-flex items-center justify-center rounded-full border border-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] light:border-slate-200">Open</a>
                 <% else %>
-                  <span class="auth-note auth-note--inline">Pending</span>
+                  <span class="auth-note auth-note--inline text-xs text-slate-400 light:text-slate-500">Pending</span>
                 <% end %>
               </td>
             </tr>

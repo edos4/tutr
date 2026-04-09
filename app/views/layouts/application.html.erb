@@ -24,13 +24,13 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body data-theme="<%= theme_data_attribute(@resolved_theme) %>" class="theme-root light-theme dark-theme <%= authenticated_page? ? 'authenticated-body' : 'public-body' %>">
+  <body data-theme="<%= theme_data_attribute(@resolved_theme) %>" class="theme-root light-theme dark-theme min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-cyan-300 selection:text-slate-950 light:bg-slate-50 light:text-slate-900 <%= authenticated_page? ? 'authenticated-body' : 'public-body' %>">
     <% if authenticated_page? %>
-      <div class="auth-shell auth-shell--<%= authenticated_shell_variant %>">
+      <div class="auth-shell auth-shell--<%= authenticated_shell_variant %> min-h-screen bg-transparent">
         <%= render 'layouts/authenticated_topbar' %>
-        <main class="auth-main">
+        <main class="auth-main mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pb-10 pt-6 sm:px-6 lg:px-8">
           <% if flash[:notice].present? || flash[:alert].present? %>
-            <div class="auth-flash <%= flash[:alert].present? ? 'auth-flash--alert' : 'auth-flash--notice' %>">
+            <div class="auth-flash mb-6 rounded-3xl border border-white/10 bg-white/10 px-4 py-3 text-sm font-semibold shadow-lg backdrop-blur <%= flash[:alert].present? ? 'auth-flash--alert' : 'auth-flash--notice' %>">
               <%= flash[:alert] || flash[:notice] %>
             </div>
           <% end %>

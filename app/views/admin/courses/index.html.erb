@@ -1,26 +1,26 @@
-<section class="auth-page auth-page--admin course-admin-shell" data-testid="admin-courses-shell" data-theme="<%= @resolved_theme %>">
-  <header class="auth-hero auth-hero--admin">
+<section class="auth-page auth-page--admin course-admin-shell mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="admin-courses-shell" data-theme="<%= @resolved_theme %>">
+  <header class="auth-hero auth-hero--admin flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80 xl:flex-row xl:items-end xl:justify-between">
     <div>
-      <p class="auth-eyebrow">Course Studio</p>
-      <h1 class="auth-title">Manage Courses</h1>
-      <p class="auth-description">Create new course drafts, review AI-generated syllabi, and publish courses only when the syllabus and exam set are ready.</p>
+      <p class="auth-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Course Studio</p>
+      <h1 class="auth-title mt-2 text-4xl font-black tracking-tight text-white light:text-slate-950">Manage Courses</h1>
+      <p class="auth-description mt-3 max-w-3xl text-base leading-8 text-slate-300 light:text-slate-600">Create new course drafts, review AI-generated syllabi, and publish courses only when the syllabus and exam set are ready.</p>
     </div>
-    <div class="auth-hero-actions">
-      <span class="auth-chip"><%= @courses.count %> courses</span>
-      <%= link_to 'New Course', new_admin_course_path, class: 'auth-button auth-button--primary' %>
+    <div class="auth-hero-actions flex flex-wrap gap-3">
+      <span class="auth-chip inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= @courses.count %> courses</span>
+      <%= link_to 'New Course', new_admin_course_path, class: 'auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]' %>
     </div>
   </header>
 
-  <article class="auth-card">
-    <div class="auth-card-header">
+  <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
+    <div class="auth-card-header flex items-start justify-between gap-4">
       <div>
-        <p class="auth-card-kicker">Drafts And Published</p>
-        <h2 class="auth-card-title">Course Inventory</h2>
+        <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Drafts And Published</p>
+        <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Course Inventory</h2>
       </div>
     </div>
 
-    <div class="auth-table-wrap">
-      <table class="auth-table">
+    <div class="auth-table-wrap mt-5 overflow-x-auto">
+      <table class="auth-table min-w-full divide-y divide-white/10 text-left light:divide-slate-200">
         <thead>
           <tr>
             <th>Course</th>
@@ -36,22 +36,22 @@
             <tr>
               <td>
                 <strong><%= course.title %></strong>
-                <div class="course-table-meta"><%= course.outcome %></div>
+                <div class="course-table-meta mt-2 text-sm text-slate-400 light:text-slate-500"><%= course.outcome %></div>
               </td>
               <td><%= course.difficulty.humanize %></td>
               <td>
-                <span class="course-status-pill <%= course.published? ? 'course-status-pill--published' : 'course-status-pill--draft' %>">
+                <span class="course-status-pill <%= course.published? ? 'course-status-pill--published bg-emerald-400/15 text-emerald-200 light:bg-emerald-100 light:text-emerald-800' : 'course-status-pill--draft bg-amber-400/15 text-amber-200 light:bg-amber-100 light:text-amber-800' %> inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.2em]">
                   <%= course.published? ? 'Published' : 'Draft' %>
                 </span>
-                <span class="course-status-pill course-status-pill--generation"><%= course.generation_status.humanize %></span>
+                <span class="course-status-pill course-status-pill--generation mt-2 inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= course.generation_status.humanize %></span>
               </td>
               <td><%= pluralize(course.course_modules.size, 'module') %>, <%= pluralize(course.lessons.size, 'lesson') %></td>
               <td><%= course.creator.email %></td>
               <td>
-                <div class="course-action-row">
-                  <%= link_to 'Edit', edit_admin_course_path(course), class: 'auth-button auth-button--secondary' %>
-                  <%= button_to(course.published? ? 'Republish Check' : 'Publish', publish_admin_course_path(course), method: :patch, class: 'auth-button auth-button--primary') %>
-                  <%= button_to 'Delete', admin_course_path(course), method: :delete, class: 'auth-button auth-button--ghost', form: { data: { turbo_confirm: 'Delete this course draft?' } } %>
+                <div class="course-action-row flex flex-wrap gap-2">
+                  <%= link_to 'Edit', edit_admin_course_path(course), class: 'auth-button auth-button--secondary inline-flex items-center justify-center rounded-full border border-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] light:border-slate-200' %>
+                  <%= button_to(course.published? ? 'Republish Check' : 'Publish', publish_admin_course_path(course), method: :patch, class: 'auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.24em]') %>
+                  <%= button_to 'Delete', admin_course_path(course), method: :delete, class: 'auth-button auth-button--ghost inline-flex items-center justify-center rounded-full border border-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] light:border-slate-200', form: { data: { turbo_confirm: 'Delete this course draft?' } } %>
                 </div>
               </td>
             </tr>

@@ -1,37 +1,37 @@
-<nav class="auth-topbar auth-topbar--<%= authenticated_shell_variant %>">
-  <div class="auth-brand">
-    <a href="<%= current_dashboard_path %>" class="auth-brand-mark">T</a>
+<nav class="auth-topbar auth-topbar--<%= authenticated_shell_variant %> sticky top-0 z-40 mb-6 flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-slate-950/75 px-4 py-4 shadow-[0_24px_70px_rgba(2,6,23,0.35)] backdrop-blur-xl light:border-slate-200 light:bg-white/90 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+  <div class="auth-brand flex items-center gap-4">
+    <a href="<%= current_dashboard_path %>" class="auth-brand-mark flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-300 via-sky-400 to-amber-300 text-lg font-black text-slate-950 shadow-lg shadow-cyan-500/20">T</a>
     <div class="auth-brand-copy">
-      <p class="auth-eyebrow"><%= current_user.admin_level? ? 'TailAdmin Control Surface' : 'TailAdmin Learning Workspace' %></p>
-      <p class="auth-brand-title"><%= current_user.admin_level? ? 'Tutr Admin' : 'Tutr Student' %></p>
+      <p class="auth-eyebrow text-[0.7rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700"><%= current_user.admin_level? ? 'TailAdmin Control Surface' : 'TailAdmin Learning Workspace' %></p>
+      <p class="auth-brand-title text-xl font-black tracking-tight text-white light:text-slate-950"><%= current_user.admin_level? ? 'Tutr Admin' : 'Tutr Student' %></p>
     </div>
   </div>
 
-  <div class="auth-topbar-nav" aria-label="Primary">
+  <div class="auth-topbar-nav flex flex-wrap items-center gap-2" aria-label="Primary">
     <% authenticated_navigation_items.each do |item| %>
-      <a href="<%= item[:path] %>" class="auth-nav-link <%= 'is-active' if authenticated_nav_active?(item[:path]) %>"><%= item[:label] %></a>
+      <a href="<%= item[:path] %>" class="auth-nav-link inline-flex items-center rounded-full border border-white/10 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:-translate-y-0.5 hover:border-cyan-300/40 hover:text-white light:border-slate-200 light:text-slate-700 light:hover:border-cyan-500 light:hover:text-slate-950 <%= 'is-active bg-white/10 text-white light:bg-slate-100 light:text-slate-950' if authenticated_nav_active?(item[:path]) %>"><%= item[:label] %></a>
     <% end %>
   </div>
 
-  <div class="auth-topbar-side">
-    <div class="auth-user-chip">
-      <span class="auth-user-chip__label">Signed in</span>
+  <div class="auth-topbar-side flex flex-col gap-3 lg:flex-row lg:items-center">
+    <div class="auth-user-chip flex flex-col rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm shadow-sm light:border-slate-200 light:bg-slate-50">
+      <span class="auth-user-chip__label text-[0.65rem] font-bold uppercase tracking-[0.28em] text-slate-400 light:text-slate-500">Signed in</span>
       <strong><%= current_user.email %></strong>
-      <span><%= current_user.role.humanize %></span>
+      <span class="text-slate-300 light:text-slate-600"><%= current_user.role.humanize %></span>
     </div>
 
-    <form action="/dashboard/theme" method="post" class="auth-theme-toggle">
+    <form action="/dashboard/theme" method="post" class="auth-theme-toggle inline-flex rounded-full border border-white/10 bg-white/5 p-1 light:border-slate-200 light:bg-slate-100">
       <input type="hidden" name="_method" value="patch">
       <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
       <input type="hidden" name="return_to" value="<%= request.fullpath %>">
-      <button type="submit" name="theme" value="light" class="auth-theme-button theme-toggle <%= 'is-active' if @resolved_theme == 'light' %>">Light</button>
-      <button type="submit" name="theme" value="dark" class="auth-theme-button theme-toggle <%= 'is-active' if @resolved_theme == 'dark' %>">Dark</button>
+      <button type="submit" name="theme" value="light" class="auth-theme-button theme-toggle rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] text-slate-300 transition hover:text-white light:text-slate-600 light:hover:text-slate-950 <%= 'is-active bg-white text-slate-950 shadow-sm light:bg-slate-950 light:text-white' if @resolved_theme == 'light' %>">Light</button>
+      <button type="submit" name="theme" value="dark" class="auth-theme-button theme-toggle rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] text-slate-300 transition hover:text-white light:text-slate-600 light:hover:text-slate-950 <%= 'is-active bg-white text-slate-950 shadow-sm light:bg-slate-950 light:text-white' if @resolved_theme == 'dark' %>">Dark</button>
     </form>
 
-    <form action="/logout" method="post" class="auth-inline-form">
+    <form action="/logout" method="post" class="auth-inline-form inline-flex">
       <input type="hidden" name="_method" value="delete">
       <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-      <button type="submit" class="auth-button auth-button--ghost auth-button--logout">Logout</button>
+      <button type="submit" class="auth-button auth-button--ghost auth-button--logout inline-flex items-center justify-center rounded-full border border-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] text-slate-200 transition hover:-translate-y-0.5 hover:border-rose-300/40 hover:text-white light:border-slate-200 light:text-slate-700 light:hover:border-rose-400 light:hover:text-slate-950">Logout</button>
     </form>
   </div>
 </nav>

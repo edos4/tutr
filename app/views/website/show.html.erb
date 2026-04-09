@@ -1,97 +1,97 @@
-<section class="website-shell" data-testid="website-shell" data-theme="<%= @resolved_theme %>">
-  <div class="website-container">
-    <header class="website-topbar">
-      <div class="website-brand">
-        <div class="website-brand-mark">T</div>
+<section class="website-shell min-h-screen px-4 py-6 sm:px-6 lg:px-8" data-testid="website-shell" data-theme="<%= @resolved_theme %>">
+  <div class="website-container mx-auto flex w-full max-w-7xl flex-col gap-6">
+    <header class="website-topbar flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-slate-950/50 p-5 backdrop-blur-xl light:border-slate-200 light:bg-white/80 lg:flex-row lg:items-center lg:justify-between">
+      <div class="website-brand flex items-center gap-4">
+        <div class="website-brand-mark flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-300 via-sky-400 to-amber-300 text-lg font-black text-slate-950 shadow-lg shadow-cyan-500/20">T</div>
         <div>
-          <p class="website-eyebrow">Outcome-Driven Learning</p>
-          <h1 class="website-brand-title">Tutr Website</h1>
+          <p class="website-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.32em] text-cyan-300 light:text-cyan-700">Outcome-Driven Learning</p>
+          <h1 class="website-brand-title text-2xl font-black tracking-tight text-white light:text-slate-950">Tutr Website</h1>
         </div>
       </div>
-      <div class="website-topbar-actions">
+      <div class="website-topbar-actions flex flex-wrap items-center justify-end gap-3">
         <% if current_user.present? %>
-          <a href="<%= current_dashboard_path %>" class="website-link-button website-button--success">Continue</a>
-          <form action="/logout" method="post" class="website-inline-form">
+          <a href="<%= current_dashboard_path %>" class="website-link-button website-button--success inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em] shadow-lg">Continue</a>
+          <form action="/logout" method="post" class="website-inline-form inline-flex">
             <input type="hidden" name="_method" value="delete">
             <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-            <button type="submit" class="website-button--ghost">Logout</button>
+            <button type="submit" class="website-button--ghost inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]">Logout</button>
           </form>
         <% else %>
-          <button type="button" class="website-link-button website-button--secondary" data-auth-modal-trigger="register">Register / Login</button>
+          <button type="button" class="website-link-button website-button--secondary inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]" data-auth-modal-trigger="register">Register / Login</button>
         <% end %>
-        <form action="/dashboard/theme" method="post" class="website-theme-toggle">
+        <form action="/dashboard/theme" method="post" class="website-theme-toggle inline-flex rounded-full border border-white/10 bg-slate-950/40 p-1 light:border-slate-200 light:bg-white/80">
           <input type="hidden" name="_method" value="patch">
           <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
           <input type="hidden" name="return_to" value="<%= request.fullpath %>">
-          <button type="submit" name="theme" value="light" class="website-theme-button theme-toggle <%= 'is-active' if @resolved_theme == 'light' %>">Light</button>
-          <button type="submit" name="theme" value="dark" class="website-theme-button theme-toggle <%= 'is-active' if @resolved_theme == 'dark' %>">Dark</button>
+          <button type="submit" name="theme" value="light" class="website-theme-button theme-toggle rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] <%= 'is-active shadow-sm' if @resolved_theme == 'light' %>">Light</button>
+          <button type="submit" name="theme" value="dark" class="website-theme-button theme-toggle rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] <%= 'is-active shadow-sm' if @resolved_theme == 'dark' %>">Dark</button>
         </form>
       </div>
     </header>
 
     <% if flash[:notice].present? || flash[:alert].present? %>
-      <div class="website-flash <%= flash[:alert].present? ? 'website-flash--alert' : 'website-flash--notice' %>">
+      <div class="website-flash rounded-3xl border border-white/10 px-4 py-3 text-sm font-semibold shadow-lg <%= flash[:alert].present? ? 'website-flash--alert' : 'website-flash--notice' %>">
         <%= flash[:alert] || flash[:notice] %>
       </div>
     <% end %>
 
-    <section class="website-hero">
-      <article class="website-card website-hero-copy">
-        <p class="website-eyebrow">Build Results, Not Just Habits</p>
-        <h2>A programming platform designed for real outcomes.</h2>
-        <p class="website-intro">Tutr turns vague learning into a structured path toward shipping a SaaS, landing a job, or earning freelance income. Curriculum, accountability, adaptive support, and monetization are already wired into the product.</p>
-        <div class="website-hero-actions">
-          <button type="button" class="website-button website-button--primary" data-auth-modal-trigger="register">Register</button>
-          <a href="#how-it-works" class="website-link-button website-button--secondary">How It Works</a>
+    <section class="website-hero grid gap-6 lg:grid-cols-[minmax(0,1fr)]">
+      <article class="website-card website-hero-copy rounded-[2rem] border border-white/10 bg-slate-950/45 p-8 shadow-[0_28px_80px_rgba(2,6,23,0.35)] backdrop-blur-xl light:border-slate-200 light:bg-white/82 sm:p-10">
+        <p class="website-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.32em] text-cyan-300 light:text-cyan-700">Build Results, Not Just Habits</p>
+        <h2 class="max-w-4xl text-4xl font-black tracking-tight text-white light:text-slate-950 sm:text-5xl">A programming platform designed for real outcomes.</h2>
+        <p class="website-intro mt-4 max-w-3xl text-base leading-8 text-slate-200 light:text-slate-700">Tutr turns vague learning into a structured path toward shipping a SaaS, landing a job, or earning freelance income. Curriculum, accountability, adaptive support, and monetization are already wired into the product.</p>
+        <div class="website-hero-actions mt-6 flex flex-wrap gap-3">
+          <button type="button" class="website-button website-button--primary inline-flex items-center justify-center rounded-full px-6 py-3 text-xs font-bold uppercase tracking-[0.24em]" data-auth-modal-trigger="register">Register</button>
+          <a href="#how-it-works" class="website-link-button website-button--secondary inline-flex items-center justify-center rounded-full border border-white/10 px-6 py-3 text-xs font-bold uppercase tracking-[0.24em]">How It Works</a>
         </div>
-        <div class="website-stats">
-          <div class="website-stat">
-            <span class="website-stat-label">Students</span>
-            <span class="website-stat-value">100K</span>
+        <div class="website-stats mt-8 grid gap-4 sm:grid-cols-3">
+          <div class="website-stat rounded-3xl border border-white/10 bg-white/5 px-5 py-4 light:border-slate-200 light:bg-slate-50/80">
+            <span class="website-stat-label block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Students</span>
+            <span class="website-stat-value mt-2 block text-3xl font-black text-white light:text-slate-950">100K</span>
           </div>
-          <div class="website-stat">
-            <span class="website-stat-label">Tracks</span>
-            <span class="website-stat-value">3</span>
+          <div class="website-stat rounded-3xl border border-white/10 bg-white/5 px-5 py-4 light:border-slate-200 light:bg-slate-50/80">
+            <span class="website-stat-label block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Tracks</span>
+            <span class="website-stat-value mt-2 block text-3xl font-black text-white light:text-slate-950">3</span>
           </div>
-          <div class="website-stat">
-            <span class="website-stat-label">AI Surfaces</span>
-            <span class="website-stat-value">4</span>
+          <div class="website-stat rounded-3xl border border-white/10 bg-white/5 px-5 py-4 light:border-slate-200 light:bg-slate-50/80">
+            <span class="website-stat-label block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">AI Surfaces</span>
+            <span class="website-stat-value mt-2 block text-3xl font-black text-white light:text-slate-950">4</span>
           </div>
         </div>
       </article>
     </section>
 
-    <section class="website-section-grid" data-testid="website-outcomes">
+    <section class="website-section-grid grid gap-4 lg:grid-cols-3" data-testid="website-outcomes">
       <% [
         ['Build and launch a real SaaS', 'Ship a monetizable product with accountable milestones and launch pressure.'],
         ['Become job-ready', 'Convert study time into portfolio proof, interview stories, and hiring-ready artifacts.'],
         ['Earn freelance income', 'Package a service offer, close clients, and deliver with structured execution.']
       ].each do |title, body| %>
-        <article class="website-track">
-          <h3><%= title %></h3>
-          <p class="website-copy-muted"><%= body %></p>
+        <article class="website-track rounded-[1.75rem] border border-white/10 bg-slate-950/40 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/78">
+          <h3 class="text-xl font-bold text-white light:text-slate-950"><%= title %></h3>
+          <p class="website-copy-muted mt-3 text-sm leading-7 text-slate-300 light:text-slate-600"><%= body %></p>
         </article>
       <% end %>
     </section>
 
-    <section class="website-card website-course-spotlight" data-testid="website-course-spotlight">
-      <div class="website-footer-row website-footer-row--top">
+    <section class="website-card website-course-spotlight rounded-[2rem] border border-white/10 bg-slate-950/45 p-8 shadow-[0_28px_80px_rgba(2,6,23,0.35)] backdrop-blur-xl light:border-slate-200 light:bg-white/82" data-testid="website-course-spotlight">
+      <div class="website-footer-row website-footer-row--top flex items-start justify-between gap-4">
         <div>
-          <p class="website-eyebrow">Published Courses</p>
-          <h3>See what students can enroll in right now.</h3>
+          <p class="website-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.32em] text-cyan-300 light:text-cyan-700">Published Courses</p>
+          <h3 class="mt-2 text-3xl font-black tracking-tight text-white light:text-slate-950">See what students can enroll in right now.</h3>
         </div>
       </div>
 
-      <div class="website-course-grid">
+      <div class="website-course-grid mt-6 grid gap-4 lg:grid-cols-3">
         <% @published_courses.each do |course| %>
-          <article class="website-course-card">
-            <div class="website-hero-actions website-hero-actions--compact">
-              <span class="website-badge"><%= course.difficulty.humanize %></span>
-              <span class="website-badge"><%= course.duration_days %> days</span>
+          <article class="website-course-card rounded-[1.75rem] border border-white/10 bg-white/5 p-6 light:border-slate-200 light:bg-slate-50/80">
+            <div class="website-hero-actions website-hero-actions--compact flex flex-wrap gap-2">
+              <span class="website-badge inline-flex items-center rounded-full bg-cyan-300/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-cyan-200 light:bg-cyan-100 light:text-cyan-800"><%= course.difficulty.humanize %></span>
+              <span class="website-badge inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= course.duration_days %> days</span>
             </div>
-            <h3><%= course.title %></h3>
-            <p class="website-copy-muted"><%= course.description %></p>
-            <p class="website-copy-muted"><strong>Outcome:</strong> <%= course.outcome %></p>
+            <h3 class="mt-4 text-xl font-bold text-white light:text-slate-950"><%= course.title %></h3>
+            <p class="website-copy-muted mt-3 text-sm leading-7 text-slate-300 light:text-slate-600"><%= course.description %></p>
+            <p class="website-copy-muted mt-4 text-sm leading-7 text-slate-300 light:text-slate-600"><strong>Outcome:</strong> <%= course.outcome %></p>
           </article>
         <% end %>
       </div>
@@ -185,76 +185,76 @@
       </article>
     </section>
 
-    <section class="website-card website-footer-cta">
-      <div class="website-footer-row">
+    <section class="website-card website-footer-cta rounded-[2rem] border border-white/10 bg-slate-950/45 p-8 shadow-[0_28px_80px_rgba(2,6,23,0.35)] backdrop-blur-xl light:border-slate-200 light:bg-white/82">
+      <div class="website-footer-row flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <p class="website-eyebrow">Next Move</p>
-          <h3>Stop browsing tutorials. Start building toward something that pays off.</h3>
-          <p>Register if you want a clean student entry point. Log in if you already have access and need to move straight into the dashboard or admin side.</p>
+          <p class="website-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.32em] text-cyan-300 light:text-cyan-700">Next Move</p>
+          <h3 class="mt-2 text-3xl font-black tracking-tight text-white light:text-slate-950">Stop browsing tutorials. Start building toward something that pays off.</h3>
+          <p class="mt-4 max-w-2xl text-sm leading-7 text-slate-300 light:text-slate-600">Register if you want a clean student entry point. Log in if you already have access and need to move straight into the dashboard or admin side.</p>
         </div>
-        <div class="website-hero-actions">
-          <button type="button" class="website-button website-button--primary" data-auth-modal-trigger="register">Get Started</button>
+        <div class="website-hero-actions flex flex-wrap gap-3">
+          <button type="button" class="website-button website-button--primary inline-flex items-center justify-center rounded-full px-6 py-3 text-xs font-bold uppercase tracking-[0.24em]" data-auth-modal-trigger="register">Get Started</button>
           <% if current_user.present? %>
-            <a href="<%= current_dashboard_path %>" class="website-link-button website-button--secondary">Open Dashboard</a>
+            <a href="<%= current_dashboard_path %>" class="website-link-button website-button--secondary inline-flex items-center justify-center rounded-full border border-white/10 px-6 py-3 text-xs font-bold uppercase tracking-[0.24em]">Open Dashboard</a>
           <% else %>
-            <button type="button" class="website-button website-button--secondary" data-auth-modal-trigger="login">Login</button>
+            <button type="button" class="website-button website-button--secondary inline-flex items-center justify-center rounded-full border border-white/10 px-6 py-3 text-xs font-bold uppercase tracking-[0.24em]" data-auth-modal-trigger="login">Login</button>
           <% end %>
         </div>
       </div>
     </section>
 
-    <section class="website-auth-modal" data-auth-modal hidden aria-hidden="true">
-      <div class="website-auth-backdrop" data-auth-modal-close></div>
-      <div class="website-auth-dialog" role="dialog" aria-modal="true" aria-labelledby="website-auth-modal-title">
-        <div class="website-auth-modal-header">
+    <section class="website-auth-modal fixed inset-0 z-50 flex items-center justify-center p-5" data-auth-modal hidden aria-hidden="true">
+      <div class="website-auth-backdrop absolute inset-0 bg-slate-950/70 backdrop-blur-xl" data-auth-modal-close></div>
+      <div class="website-auth-dialog relative z-10 w-full max-w-[34rem] rounded-[2rem] border border-white/10 bg-slate-950/90 p-5 shadow-[0_30px_80px_rgba(2,6,23,0.45)] backdrop-blur-2xl light:border-slate-200 light:bg-white/95 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="website-auth-modal-title">
+        <div class="website-auth-modal-header mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p class="website-eyebrow">Access</p>
-            <h2 id="website-auth-modal-title" class="website-brand-title">Register Or Login</h2>
+            <p class="website-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.32em] text-cyan-300 light:text-cyan-700">Access</p>
+            <h2 id="website-auth-modal-title" class="website-brand-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Register Or Login</h2>
           </div>
-          <button type="button" class="website-button--ghost website-auth-close" data-auth-modal-close>Close</button>
+          <button type="button" class="website-button--ghost website-auth-close inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]" data-auth-modal-close>Close</button>
         </div>
 
-        <div class="website-auth-tabs" role="tablist" aria-label="Authentication views">
-          <button type="button" class="website-auth-tab is-active" data-auth-tab="register" role="tab" aria-selected="true">Register</button>
-          <button type="button" class="website-auth-tab" data-auth-tab="login" role="tab" aria-selected="false">Login</button>
+        <div class="website-auth-tabs mb-5 grid grid-cols-2 gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 light:border-slate-200 light:bg-slate-100" role="tablist" aria-label="Authentication views">
+          <button type="button" class="website-auth-tab is-active rounded-full px-4 py-3 text-xs font-bold uppercase tracking-[0.24em] text-slate-300 transition hover:-translate-y-0.5 hover:text-white light:text-slate-600 light:hover:text-slate-950" data-auth-tab="register" role="tab" aria-selected="true">Register</button>
+          <button type="button" class="website-auth-tab rounded-full px-4 py-3 text-xs font-bold uppercase tracking-[0.24em] text-slate-300 transition hover:-translate-y-0.5 hover:text-white light:text-slate-600 light:hover:text-slate-950" data-auth-tab="login" role="tab" aria-selected="false">Login</button>
         </div>
 
-        <div class="website-auth-panels">
-          <section class="website-access-panel website-access-panel--modal website-auth-panel" data-auth-panel="register">
-            <h3>Create Student Account</h3>
-            <form action="/register" method="post" class="website-form">
+        <div class="website-auth-panels space-y-4">
+          <section class="website-access-panel website-access-panel--modal website-auth-panel rounded-[1.5rem] border border-white/10 bg-white/5 p-5 light:border-slate-200 light:bg-slate-50/90" data-auth-panel="register">
+            <h3 class="text-xl font-black tracking-tight text-white light:text-slate-950">Create Student Account</h3>
+            <form action="/register" method="post" class="website-form mt-4 space-y-4">
               <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
               <div>
-                <label for="register_email">Email</label>
-                <input id="register_email" name="user[email]" type="email" placeholder="student@example.com">
+                <label for="register_email" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Email</label>
+                <input id="register_email" name="user[email]" type="email" placeholder="student@example.com" class="block w-full rounded-2xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-400 light:border-slate-200 light:bg-white light:text-slate-900">
               </div>
               <div>
-                <label for="register_password">Password</label>
-                <input id="register_password" name="user[password]" type="password">
+                <label for="register_password" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Password</label>
+                <input id="register_password" name="user[password]" type="password" class="block w-full rounded-2xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-400 light:border-slate-200 light:bg-white light:text-slate-900">
               </div>
               <div>
-                <label for="register_password_confirmation">Confirm Password</label>
-                <input id="register_password_confirmation" name="user[password_confirmation]" type="password">
+                <label for="register_password_confirmation" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Confirm Password</label>
+                <input id="register_password_confirmation" name="user[password_confirmation]" type="password" class="block w-full rounded-2xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-400 light:border-slate-200 light:bg-white light:text-slate-900">
               </div>
-              <button type="submit" class="website-button--primary">Create Student Account</button>
+              <button type="submit" class="website-button--primary inline-flex items-center justify-center rounded-full px-6 py-3 text-xs font-bold uppercase tracking-[0.24em]">Create Student Account</button>
             </form>
           </section>
 
-          <section class="website-access-panel website-access-panel--modal website-auth-panel" data-auth-panel="login" hidden>
-            <h3>Login</h3>
-            <form action="/login" method="post" class="website-form">
+          <section class="website-access-panel website-access-panel--modal website-auth-panel rounded-[1.5rem] border border-white/10 bg-white/5 p-5 light:border-slate-200 light:bg-slate-50/90" data-auth-panel="login" hidden>
+            <h3 class="text-xl font-black tracking-tight text-white light:text-slate-950">Login</h3>
+            <form action="/login" method="post" class="website-form mt-4 space-y-4">
               <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
               <div>
-                <label for="login_email">Email</label>
-                <input id="login_email" name="user[email]" type="email" placeholder="admin@tutr.test">
+                <label for="login_email" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Email</label>
+                <input id="login_email" name="user[email]" type="email" placeholder="admin@tutr.test" class="block w-full rounded-2xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-400 light:border-slate-200 light:bg-white light:text-slate-900">
               </div>
               <div>
-                <label for="login_password">Password</label>
-                <input id="login_password" name="user[password]" type="password">
+                <label for="login_password" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Password</label>
+                <input id="login_password" name="user[password]" type="password" class="block w-full rounded-2xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-400 light:border-slate-200 light:bg-white light:text-slate-900">
               </div>
-              <button type="submit" class="website-button--secondary">Login</button>
+              <button type="submit" class="website-button--secondary inline-flex items-center justify-center rounded-full border border-white/10 px-6 py-3 text-xs font-bold uppercase tracking-[0.24em]">Login</button>
             </form>
-            <p class="website-access-note">Students land in the learning dashboard. Admin-level users are redirected straight into the admin control surface.</p>
+            <p class="website-access-note mt-4 text-sm leading-7 text-slate-300 light:text-slate-600">Students land in the learning dashboard. Admin-level users are redirected straight into the admin control surface.</p>
           </section>
         </div>
       </div>

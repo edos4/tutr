@@ -1,54 +1,54 @@
-<section class="auth-page auth-page--admin" data-testid="admin-users-shell" data-theme="<%= @resolved_theme %>">
-  <header class="auth-hero auth-hero--admin">
+<section class="auth-page auth-page--admin mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="admin-users-shell" data-theme="<%= @resolved_theme %>">
+  <header class="auth-hero auth-hero--admin flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80 xl:flex-row xl:items-end xl:justify-between">
     <div>
-      <p class="auth-eyebrow">School Hierarchy</p>
-      <h1 class="auth-title"><%= current_user.super_admin? ? 'Principal Management' : 'Teacher Management' %></h1>
-      <p class="auth-description"><%= current_user.super_admin? ? 'Create principals and review the current admin roster.' : 'Add teachers under this principal account and review the assigned teaching staff.' %></p>
+      <p class="auth-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">School Hierarchy</p>
+      <h1 class="auth-title mt-2 text-4xl font-black tracking-tight text-white light:text-slate-950"><%= current_user.super_admin? ? 'Principal Management' : 'Teacher Management' %></h1>
+      <p class="auth-description mt-3 max-w-3xl text-base leading-8 text-slate-300 light:text-slate-600"><%= current_user.super_admin? ? 'Create principals and review the current admin roster.' : 'Add teachers under this principal account and review the assigned teaching staff.' %></p>
     </div>
-    <div class="auth-hero-actions">
-      <span class="auth-chip"><%= @managed_users.count %> managed</span>
-      <span class="auth-chip auth-chip--success">Role: <%= @role_scope %></span>
+    <div class="auth-hero-actions flex flex-wrap gap-2">
+      <span class="auth-chip inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= @managed_users.count %> managed</span>
+      <span class="auth-chip auth-chip--success inline-flex items-center rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-emerald-200 light:bg-emerald-100 light:text-emerald-800">Role: <%= @role_scope %></span>
     </div>
   </header>
 
-  <div id="user-admin-app" data-token="<%= api_bearer_token %>" data-role="<%= @role_scope %>" class="auth-layout auth-layout--form">
-    <article class="auth-card">
-      <div class="auth-card-header">
+  <div id="user-admin-app" data-token="<%= api_bearer_token %>" data-role="<%= @role_scope %>" class="auth-layout auth-layout--form grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(20rem,1.05fr)]">
+    <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
+      <div class="auth-card-header flex items-start justify-between gap-4">
         <div>
-          <p class="auth-card-kicker">Provision Account</p>
-          <h2 class="auth-card-title">Add <%= @role_scope %></h2>
+          <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Provision Account</p>
+          <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Add <%= @role_scope %></h2>
         </div>
       </div>
-      <form id="user-provision-form" class="auth-form">
+      <form id="user-provision-form" class="auth-form mt-5 space-y-5">
         <input type="hidden" name="role" value="<%= @role_scope %>">
         <div>
-          <label for="managed_user_email" class="auth-label">Email</label>
-          <input id="managed_user_email" name="email" type="email" class="auth-input" placeholder="name@school.test">
+          <label for="managed_user_email" class="auth-label mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Email</label>
+          <input id="managed_user_email" name="email" type="email" class="auth-input w-full rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-slate-400 light:border-slate-200 light:bg-white light:text-slate-900" placeholder="name@school.test">
         </div>
-        <div class="auth-form-grid auth-form-grid--double">
+        <div class="auth-form-grid auth-form-grid--double grid gap-5 sm:grid-cols-2">
           <div>
-            <label for="managed_user_password" class="auth-label">Password</label>
-            <input id="managed_user_password" name="password" type="password" class="auth-input" value="Password123!">
+            <label for="managed_user_password" class="auth-label mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Password</label>
+            <input id="managed_user_password" name="password" type="password" class="auth-input w-full rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white light:border-slate-200 light:bg-white light:text-slate-900" value="Password123!">
           </div>
           <div>
-            <label for="managed_user_password_confirmation" class="auth-label">Confirm Password</label>
-            <input id="managed_user_password_confirmation" name="password_confirmation" type="password" class="auth-input" value="Password123!">
+            <label for="managed_user_password_confirmation" class="auth-label mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Confirm Password</label>
+            <input id="managed_user_password_confirmation" name="password_confirmation" type="password" class="auth-input w-full rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white light:border-slate-200 light:bg-white light:text-slate-900" value="Password123!">
           </div>
         </div>
-        <button type="submit" class="auth-button auth-button--primary">Create <%= @role_scope %></button>
+        <button type="submit" class="auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]">Create <%= @role_scope %></button>
       </form>
-      <p id="user-provision-status" class="auth-note">Provisioned users appear in the roster after creation.</p>
+      <p id="user-provision-status" class="auth-note mt-4 text-sm text-slate-400 light:text-slate-500">Provisioned users appear in the roster after creation.</p>
     </article>
 
-    <article class="auth-card">
-      <div class="auth-card-header">
+    <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
+      <div class="auth-card-header flex items-start justify-between gap-4">
         <div>
-          <p class="auth-card-kicker">Managed Accounts</p>
-          <h2 class="auth-card-title">Current <%= @role_scope.pluralize %></h2>
+          <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Managed Accounts</p>
+          <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Current <%= @role_scope.pluralize %></h2>
         </div>
       </div>
-      <div class="auth-table-wrap">
-        <table class="auth-table">
+      <div class="auth-table-wrap mt-5 overflow-x-auto">
+        <table class="auth-table min-w-full divide-y divide-white/10 text-left light:divide-slate-200">
           <thead>
             <tr>
               <th>Email</th>

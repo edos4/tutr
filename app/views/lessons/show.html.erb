@@ -1,55 +1,55 @@
-<section class="auth-page auth-page--student student-lesson" data-testid="student-lesson-shell" data-theme="<%= @resolved_theme %>">
-  <header class="student-page-header student-page-header--lesson">
+<section class="auth-page auth-page--student student-lesson mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="student-lesson-shell" data-theme="<%= @resolved_theme %>">
+  <header class="student-page-header student-page-header--lesson flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80 xl:flex-row xl:items-end xl:justify-between">
     <div>
-      <p class="auth-eyebrow">Lesson</p>
-      <h1 class="auth-title"><%= @lesson.title %></h1>
-      <p class="auth-description"><%= @course.title %></p>
+      <p class="auth-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Lesson</p>
+      <h1 class="auth-title mt-2 text-4xl font-black tracking-tight text-white light:text-slate-950"><%= @lesson.title %></h1>
+      <p class="auth-description mt-3 text-base leading-8 text-slate-300 light:text-slate-600"><%= @course.title %></p>
     </div>
 
-    <div class="student-page-actions">
-      <a href="/courses/<%= @course.id %>" class="auth-button auth-button--ghost">Back To Course</a>
+    <div class="student-page-actions flex flex-wrap gap-3">
+      <a href="/courses/<%= @course.id %>" class="auth-button auth-button--ghost inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em] light:border-slate-200">Back To Course</a>
       <% if @next_lesson.present? %>
-        <a href="/courses/<%= @course.id %>/lessons/<%= @next_lesson.id %>" class="auth-button auth-button--primary">Next Lesson</a>
+        <a href="/courses/<%= @course.id %>/lessons/<%= @next_lesson.id %>" class="auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]">Next Lesson</a>
       <% end %>
     </div>
   </header>
 
-  <div class="student-lesson-grid">
-    <article class="auth-card student-lesson-content">
-      <div class="auth-card-header">
+  <div class="student-lesson-grid grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
+    <article class="auth-card student-lesson-content flex flex-col gap-5 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
+      <div class="auth-card-header flex items-start justify-between gap-4">
         <div>
-          <p class="auth-card-kicker">Content</p>
-          <h2 class="auth-card-title">Work through the lesson</h2>
+          <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Content</p>
+          <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Work through the lesson</h2>
         </div>
       </div>
 
-      <div class="student-lesson-body"><%= simple_format(@lesson.body) %></div>
+      <div class="student-lesson-body max-w-none text-base leading-8 text-slate-200 light:text-slate-700 [&>p]:mb-4 [&>p:last-child]:mb-0"><%= simple_format(@lesson.body) %></div>
 
       <% if @questions.any? %>
-        <section class="student-lesson-checks">
-          <h3>Knowledge Checks</h3>
-          <div class="student-lesson-checks__list">
+        <section class="student-lesson-checks space-y-4">
+          <h3 class="text-xl font-black tracking-tight text-white light:text-slate-950">Knowledge Checks</h3>
+          <div class="student-lesson-checks__list space-y-4">
             <% @questions.each do |question| %>
               <% latest_answer = @latest_answers_by_question.fetch(question.id, nil) %>
               <% coding_question = question.coding_question if question.code_output? %>
-              <article id="question-<%= question.id %>" class="student-lesson-checks__item">
-                <div class="student-outline-lesson__title-row">
-                  <strong><%= question.body %></strong>
-                  <span class="auth-chip"><%= question.question_type.humanize %></span>
+              <article id="question-<%= question.id %>" class="student-lesson-checks__item rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-5 light:border-slate-200 light:bg-slate-50">
+                <div class="student-outline-lesson__title-row flex flex-wrap items-center gap-2">
+                  <strong class="text-base font-bold text-white light:text-slate-950"><%= question.body %></strong>
+                  <span class="auth-chip inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= question.question_type.humanize %></span>
                 </div>
                 <% if question.mcq? %>
                   <% if current_user.present? %>
-                    <%= form_with url: answer_course_lesson_question_path(@course, @lesson, question), method: :post, local: true, class: 'student-question-form' do |form| %>
-                      <fieldset class="student-question-form__choices">
-                        <legend class="student-question-form__legend">Choose one answer</legend>
+                    <%= form_with url: answer_course_lesson_question_path(@course, @lesson, question), method: :post, local: true, class: 'student-question-form mt-4 space-y-4' do |form| %>
+                      <fieldset class="student-question-form__choices space-y-3">
+                        <legend class="student-question-form__legend text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Choose one answer</legend>
                         <% question.choices.each do |choice| %>
-                          <label class="student-question-form__choice">
+                          <label class="student-question-form__choice flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-200 light:border-slate-200 light:bg-white light:text-slate-700">
                             <%= form.radio_button :choice_id, choice.id, checked: latest_answer&.choice_id == choice.id %>
                             <span><%= choice.body %></span>
                           </label>
                         <% end %>
                       </fieldset>
-                      <%= form.submit 'Submit Answer', class: 'auth-button auth-button--primary' %>
+                      <%= form.submit 'Submit Answer', class: 'auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]' %>
                     <% end %>
                   <% else %>
                     <ul>
@@ -59,22 +59,22 @@
                     </ul>
                   <% end %>
                 <% elsif coding_question.present? %>
-                  <div class="student-question-code">
-                    <p class="student-question-code__label">Code Prompt</p>
-                    <pre><code><%= coding_question.prompt %></code></pre>
+                  <div class="student-question-code mt-4 rounded-[1.25rem] border border-white/10 bg-slate-950/60 p-4 light:border-slate-200 light:bg-slate-900">
+                    <p class="student-question-code__label text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">Code Prompt</p>
+                    <pre class="mt-3 overflow-x-auto text-sm text-emerald-200"><code><%= coding_question.prompt %></code></pre>
                   </div>
 
                   <% if current_user.present? %>
-                    <%= form_with url: answer_course_lesson_question_path(@course, @lesson, question), method: :post, local: true, class: 'student-question-form' do |form| %>
-                      <%= form.label :answer_text, 'What does it output?', class: 'student-question-form__legend' %>
-                      <%= form.text_field :answer_text, value: latest_answer&.answer_text, class: 'auth-input', autocomplete: 'off' %>
-                      <%= form.submit 'Check Output', class: 'auth-button auth-button--primary' %>
+                    <%= form_with url: answer_course_lesson_question_path(@course, @lesson, question), method: :post, local: true, class: 'student-question-form mt-4 space-y-4' do |form| %>
+                      <%= form.label :answer_text, 'What does it output?', class: 'student-question-form__legend block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500' %>
+                      <%= form.text_field :answer_text, value: latest_answer&.answer_text, class: 'auth-input w-full rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-slate-400 light:border-slate-200 light:bg-white light:text-slate-900', autocomplete: 'off' %>
+                      <%= form.submit 'Check Output', class: 'auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]' %>
                     <% end %>
                   <% end %>
                 <% end %>
 
                 <% if latest_answer.present? %>
-                  <div class="student-question-feedback <%= latest_answer.is_correct? ? 'student-question-feedback--correct' : 'student-question-feedback--incorrect' %>">
+                  <div class="student-question-feedback mt-4 rounded-[1.25rem] border p-4 text-sm leading-7 <%= latest_answer.is_correct? ? 'student-question-feedback--correct border-emerald-400/20 bg-emerald-400/10 text-emerald-100 light:border-emerald-200 light:bg-emerald-50 light:text-emerald-800' : 'student-question-feedback--incorrect border-rose-400/20 bg-rose-400/10 text-rose-100 light:border-rose-200 light:bg-rose-50 light:text-rose-800' %>">
                     <p>
                       <strong>Latest result:</strong>
                       <%= latest_answer.is_correct? ? 'Correct' : 'Incorrect' %>
@@ -96,39 +96,39 @@
       <% end %>
     </article>
 
-    <aside class="auth-card student-lesson-sidebar">
-      <div class="auth-card-header">
+    <aside class="auth-card student-lesson-sidebar flex flex-col gap-5 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
+      <div class="auth-card-header flex items-start justify-between gap-4">
         <div>
-          <p class="auth-card-kicker">Progress</p>
-          <h2 class="auth-card-title">Track this lesson</h2>
+          <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Progress</p>
+          <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Track this lesson</h2>
         </div>
       </div>
 
       <% if current_user.present? %>
-        <div class="student-callout student-callout--success">
+        <div class="student-callout student-callout--success rounded-[1.5rem] border border-emerald-400/20 bg-emerald-400/10 p-4 text-sm leading-7 text-emerald-100 light:border-emerald-200 light:bg-emerald-50 light:text-emerald-800">
           <p><strong>Status:</strong> <%= (@progress&.status || 'not_started').humanize %></p>
           <p><strong>Due:</strong> <%= @progress&.due_at&.to_date || 'Not scheduled yet' %></p>
         </div>
 
-        <form action="/courses/<%= @course.id %>/lessons/<%= @lesson.id %>/progress" method="post" class="student-progress-form">
+        <form action="/courses/<%= @course.id %>/lessons/<%= @lesson.id %>/progress" method="post" class="student-progress-form grid gap-3">
           <input type="hidden" name="_method" value="patch">
           <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-          <button type="submit" name="progress[status]" value="in_progress" class="auth-button auth-button--ghost">Mark In Progress</button>
-          <button type="submit" name="progress[status]" value="completed" class="auth-button auth-button--primary">Mark Completed</button>
-          <button type="submit" name="progress[status]" value="skipped" class="auth-button auth-button--ghost">Skip For Now</button>
+          <button type="submit" name="progress[status]" value="in_progress" class="auth-button auth-button--ghost inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em] light:border-slate-200">Mark In Progress</button>
+          <button type="submit" name="progress[status]" value="completed" class="auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]">Mark Completed</button>
+          <button type="submit" name="progress[status]" value="skipped" class="auth-button auth-button--ghost inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em] light:border-slate-200">Skip For Now</button>
         </form>
       <% else %>
-        <div class="student-callout">
+        <div class="student-callout rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-4 text-sm leading-7 text-slate-200 light:border-slate-200 light:bg-slate-50 light:text-slate-700">
           <p>Sign in to track progress and continue through the full course.</p>
         </div>
       <% end %>
 
-      <div class="student-lesson-nav">
+      <div class="student-lesson-nav flex flex-wrap gap-3">
         <% if @previous_lesson.present? %>
-          <a href="/courses/<%= @course.id %>/lessons/<%= @previous_lesson.id %>" class="auth-button auth-button--ghost">Previous Lesson</a>
+          <a href="/courses/<%= @course.id %>/lessons/<%= @previous_lesson.id %>" class="auth-button auth-button--ghost inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em] light:border-slate-200">Previous Lesson</a>
         <% end %>
         <% if @next_lesson.present? %>
-          <a href="/courses/<%= @course.id %>/lessons/<%= @next_lesson.id %>" class="auth-button auth-button--ghost">Next Lesson</a>
+          <a href="/courses/<%= @course.id %>/lessons/<%= @next_lesson.id %>" class="auth-button auth-button--ghost inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em] light:border-slate-200">Next Lesson</a>
         <% end %>
       </div>
     </aside>

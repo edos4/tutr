@@ -1,59 +1,59 @@
-<section class="auth-page auth-page--student student-courses" data-testid="student-courses-shell" data-theme="<%= @resolved_theme %>">
-  <header class="student-page-header">
+<section class="auth-page auth-page--student student-courses mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="student-courses-shell" data-theme="<%= @resolved_theme %>">
+  <header class="student-page-header flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80 lg:flex-row lg:items-end lg:justify-between">
     <div>
-      <p class="auth-eyebrow">Published Catalog</p>
-      <h1 class="auth-title">Courses</h1>
-      <p class="auth-description">Browse published tracks, inspect the lesson outline, and jump back into anything you already started.</p>
+      <p class="auth-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Published Catalog</p>
+      <h1 class="auth-title mt-2 text-4xl font-black tracking-tight text-white light:text-slate-950">Courses</h1>
+      <p class="auth-description mt-3 max-w-3xl text-base leading-8 text-slate-300 light:text-slate-600">Browse published tracks, inspect the lesson outline, and jump back into anything you already started.</p>
     </div>
-    <div class="student-page-actions">
-      <a href="/dashboard" class="auth-button auth-button--ghost">Dashboard</a>
+    <div class="student-page-actions flex flex-wrap gap-3">
+      <a href="/dashboard" class="auth-button auth-button--ghost inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em] light:border-slate-200">Dashboard</a>
     </div>
   </header>
 
-  <div class="student-course-grid">
+  <div class="student-course-grid grid gap-5 xl:grid-cols-2">
     <% @courses.each do |course| %>
       <% enrollment = @enrollments_by_course_id[course.id] %>
       <% lesson_count = course.course_modules.sum { |course_module| course_module.lessons.length } %>
       <% preview_count = course.course_modules.sum { |course_module| course_module.lessons.count(&:is_preview?) } %>
-      <article class="student-course-card">
-        <div class="student-course-card__meta">
-          <span class="auth-chip auth-chip--success"><%= course.difficulty.humanize %></span>
-          <span class="auth-chip"><%= course.duration_days %> days</span>
+      <article class="student-course-card flex h-full flex-col gap-5 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
+        <div class="student-course-card__meta flex flex-wrap gap-2">
+          <span class="auth-chip auth-chip--success inline-flex items-center rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-emerald-200 light:bg-emerald-100 light:text-emerald-800"><%= course.difficulty.humanize %></span>
+          <span class="auth-chip inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= course.duration_days %> days</span>
           <% if enrollment.present? %>
-            <span class="auth-chip auth-chip--warn"><%= @progress_percentages_by_course_id[course.id] || 0 %>% complete</span>
+            <span class="auth-chip auth-chip--warn inline-flex items-center rounded-full bg-amber-400/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-amber-200 light:bg-amber-100 light:text-amber-800"><%= @progress_percentages_by_course_id[course.id] || 0 %>% complete</span>
           <% end %>
         </div>
 
         <div>
-          <h2 class="student-course-card__title"><%= course.title %></h2>
-          <p class="student-course-card__description"><%= course.description %></p>
+          <h2 class="student-course-card__title text-2xl font-black tracking-tight text-white light:text-slate-950"><%= course.title %></h2>
+          <p class="student-course-card__description mt-3 text-sm leading-7 text-slate-300 light:text-slate-600"><%= course.description %></p>
         </div>
 
-        <dl class="student-course-card__stats">
+        <dl class="student-course-card__stats grid gap-4 rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-4 light:border-slate-200 light:bg-slate-50 sm:grid-cols-2">
           <div>
-            <dt>Outcome</dt>
-            <dd><%= course.outcome %></dd>
+            <dt class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Outcome</dt>
+            <dd class="mt-2 text-sm font-medium text-slate-200 light:text-slate-700"><%= course.outcome %></dd>
           </div>
           <div>
-            <dt>Modules</dt>
-            <dd><%= course.course_modules.length %></dd>
+            <dt class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Modules</dt>
+            <dd class="mt-2 text-sm font-medium text-slate-200 light:text-slate-700"><%= course.course_modules.length %></dd>
           </div>
           <div>
-            <dt>Lessons</dt>
-            <dd><%= lesson_count %></dd>
+            <dt class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Lessons</dt>
+            <dd class="mt-2 text-sm font-medium text-slate-200 light:text-slate-700"><%= lesson_count %></dd>
           </div>
           <div>
-            <dt>Preview</dt>
-            <dd><%= preview_count %> lessons</dd>
+            <dt class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Preview</dt>
+            <dd class="mt-2 text-sm font-medium text-slate-200 light:text-slate-700"><%= preview_count %> lessons</dd>
           </div>
         </dl>
 
-        <div class="student-course-card__footer">
-          <a href="/courses/<%= course.id %>" class="auth-button auth-button--primary">View Course</a>
+        <div class="student-course-card__footer mt-auto flex items-center justify-between gap-3">
+          <a href="/courses/<%= course.id %>" class="auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]">View Course</a>
           <% if enrollment.present? %>
-            <span class="student-course-card__status">Enrolled</span>
+            <span class="student-course-card__status text-sm font-semibold text-emerald-300 light:text-emerald-700">Enrolled</span>
           <% else %>
-            <span class="student-course-card__status">Open for enrollment</span>
+            <span class="student-course-card__status text-sm font-semibold text-slate-300 light:text-slate-600">Open for enrollment</span>
           <% end %>
         </div>
       </article>

@@ -1,123 +1,123 @@
-<section class="auth-page auth-page--student student-course-detail" data-testid="student-course-detail" data-theme="<%= @resolved_theme %>">
-  <header class="student-page-header student-page-header--course">
+<section class="auth-page auth-page--student student-course-detail mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="student-course-detail" data-theme="<%= @resolved_theme %>">
+  <header class="student-page-header student-page-header--course flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80 xl:flex-row xl:items-end xl:justify-between">
     <div>
-      <p class="auth-eyebrow">Course Track</p>
-      <h1 class="auth-title"><%= @course.title %></h1>
-      <p class="auth-description"><%= @course.description %></p>
+      <p class="auth-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Course Track</p>
+      <h1 class="auth-title mt-2 text-4xl font-black tracking-tight text-white light:text-slate-950"><%= @course.title %></h1>
+      <p class="auth-description mt-3 max-w-3xl text-base leading-8 text-slate-300 light:text-slate-600"><%= @course.description %></p>
     </div>
 
-    <div class="student-course-hero__stats">
-      <span class="auth-chip auth-chip--success"><%= @course.difficulty.humanize %></span>
-      <span class="auth-chip"><%= @course.duration_days %> day plan</span>
-      <span class="auth-chip"><%= @course.course_modules.length %> modules</span>
+    <div class="student-course-hero__stats flex flex-wrap gap-2">
+      <span class="auth-chip auth-chip--success inline-flex items-center rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-emerald-200 light:bg-emerald-100 light:text-emerald-800"><%= @course.difficulty.humanize %></span>
+      <span class="auth-chip inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= @course.duration_days %> day plan</span>
+      <span class="auth-chip inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= @course.course_modules.length %> modules</span>
       <% if @enrollment.present? %>
-        <span class="auth-chip auth-chip--warn"><%= @progress_percentage %>% complete</span>
+        <span class="auth-chip auth-chip--warn inline-flex items-center rounded-full bg-amber-400/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-amber-200 light:bg-amber-100 light:text-amber-800"><%= @progress_percentage %>% complete</span>
       <% end %>
     </div>
   </header>
 
-  <div class="student-detail-grid">
-    <article class="auth-card student-detail-panel">
-      <div class="auth-card-header">
+  <div class="student-detail-grid grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+    <article class="auth-card student-detail-panel flex flex-col gap-5 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
+      <div class="auth-card-header flex items-start justify-between gap-4">
         <div>
-          <p class="auth-card-kicker">Outcome</p>
-          <h2 class="auth-card-title">What this course is driving toward</h2>
+          <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Outcome</p>
+          <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">What this course is driving toward</h2>
         </div>
       </div>
 
-      <div class="student-detail-copy">
+      <div class="student-detail-copy space-y-3 text-sm leading-7 text-slate-200 light:text-slate-700">
         <p><strong>Outcome:</strong> <%= @course.outcome %></p>
         <p><strong>Primary goal:</strong> <%= @course.target_goal.humanize %></p>
       </div>
 
       <% if @enrollment.present? %>
-        <div class="student-callout student-callout--success">
+        <div class="student-callout student-callout--success rounded-[1.5rem] border border-emerald-400/20 bg-emerald-400/10 p-4 text-sm leading-7 text-emerald-100 light:border-emerald-200 light:bg-emerald-50 light:text-emerald-800">
           <p><strong>Status:</strong> <%= @enrollment.status.humanize %></p>
           <p><strong>Access:</strong> <%= @paid_access ? 'Full course unlocked' : 'Preview lessons available until payment or upgrade' %></p>
         </div>
 
-        <div class="student-page-actions">
+        <div class="student-page-actions flex flex-wrap gap-3">
           <% if @next_lesson.present? %>
-            <a href="/courses/<%= @course.id %>/lessons/<%= @next_lesson.id %>" class="auth-button auth-button--primary">Continue Learning</a>
+            <a href="/courses/<%= @course.id %>/lessons/<%= @next_lesson.id %>" class="auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]">Continue Learning</a>
           <% end %>
-          <a href="/dashboard" class="auth-button auth-button--ghost">Open Dashboard</a>
+          <a href="/dashboard" class="auth-button auth-button--ghost inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em] light:border-slate-200">Open Dashboard</a>
         </div>
       <% elsif current_user.present? %>
-        <form action="/courses/<%= @course.id %>/enroll" method="post" class="student-enrollment-form">
+        <form action="/courses/<%= @course.id %>/enroll" method="post" class="student-enrollment-form grid gap-4 rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-5 light:border-slate-200 light:bg-slate-50">
           <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
           <div>
-            <label for="goal">Goal</label>
-            <select id="goal" name="goal">
+            <label for="goal" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Goal</label>
+            <select id="goal" name="goal" class="w-full rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white light:border-slate-200 light:bg-white light:text-slate-900">
               <% Enrollment.goals.keys.each do |goal| %>
                 <option value="<%= goal %>" <%= 'selected' if goal == @course.target_goal %>><%= goal.humanize %></option>
               <% end %>
             </select>
           </div>
           <div>
-            <label for="voucher_code">Voucher Code</label>
-            <input id="voucher_code" name="voucher_code" type="text" placeholder="Optional">
+            <label for="voucher_code" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Voucher Code</label>
+            <input id="voucher_code" name="voucher_code" type="text" placeholder="Optional" class="w-full rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-slate-400 light:border-slate-200 light:bg-white light:text-slate-900">
           </div>
-          <button type="submit" class="auth-button auth-button--primary">Enroll Now</button>
+          <button type="submit" class="auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]">Enroll Now</button>
         </form>
       <% else %>
-        <div class="student-callout">
+        <div class="student-callout rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-4 text-sm leading-7 text-slate-200 light:border-slate-200 light:bg-slate-50 light:text-slate-700">
           <p>Register or log in to enroll and track progress on this course.</p>
         </div>
 
-        <div class="student-page-actions">
-          <a href="/#auth" class="auth-button auth-button--primary">Register</a>
-          <a href="/#auth" class="auth-button auth-button--ghost">Login</a>
+        <div class="student-page-actions flex flex-wrap gap-3">
+          <a href="/#auth" class="auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]">Register</a>
+          <a href="/#auth" class="auth-button auth-button--ghost inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em] light:border-slate-200">Login</a>
         </div>
       <% end %>
     </article>
 
-    <article class="auth-card student-detail-panel">
-      <div class="auth-card-header">
+    <article class="auth-card student-detail-panel flex flex-col gap-5 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
+      <div class="auth-card-header flex items-start justify-between gap-4">
         <div>
-          <p class="auth-card-kicker">Curriculum</p>
-          <h2 class="auth-card-title">Module outline</h2>
+          <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Curriculum</p>
+          <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Module outline</h2>
         </div>
       </div>
 
       <% if @course_outline.empty? %>
-        <div class="student-callout">
+        <div class="student-callout rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-4 text-sm leading-7 text-slate-200 light:border-slate-200 light:bg-slate-50 light:text-slate-700">
           <p>This course has been published without a module outline yet.</p>
         </div>
       <% else %>
-        <div class="student-outline">
+        <div class="student-outline space-y-4">
           <% @course_outline.each do |course_module| %>
-            <section class="student-outline-module">
+            <section class="student-outline-module rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-5 light:border-slate-200 light:bg-slate-50">
               <div class="student-outline-module__header">
-                <h3><%= course_module[:title] %></h3>
-                <p><%= course_module[:description] %></p>
+                <h3 class="text-xl font-bold text-white light:text-slate-950"><%= course_module[:title] %></h3>
+                <p class="mt-2 text-sm leading-7 text-slate-300 light:text-slate-600"><%= course_module[:description] %></p>
               </div>
 
-              <div class="student-outline-lessons">
+              <div class="student-outline-lessons mt-4 space-y-3">
                 <% course_module[:lessons].each do |lesson| %>
-                  <article class="student-outline-lesson <%= 'is-locked' unless lesson[:accessible] %>">
+                  <article class="student-outline-lesson <%= 'is-locked opacity-80' unless lesson[:accessible] %> flex flex-col gap-4 rounded-[1.25rem] border border-white/10 bg-white/5 p-4 light:border-slate-200 light:bg-white/80 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                      <div class="student-outline-lesson__title-row">
-                        <h4><%= lesson[:title] %></h4>
+                      <div class="student-outline-lesson__title-row flex flex-wrap items-center gap-2">
+                        <h4 class="text-base font-bold text-white light:text-slate-950"><%= lesson[:title] %></h4>
                         <% if lesson[:is_preview] %>
-                          <span class="auth-chip auth-chip--success">Preview</span>
+                          <span class="auth-chip auth-chip--success inline-flex items-center rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-emerald-200 light:bg-emerald-100 light:text-emerald-800">Preview</span>
                         <% elsif lesson[:progress_status].present? %>
-                          <span class="auth-chip"><%= lesson[:progress_status].humanize %></span>
+                          <span class="auth-chip inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= lesson[:progress_status].humanize %></span>
                         <% else %>
-                          <span class="auth-chip auth-chip--warn">Locked</span>
+                          <span class="auth-chip auth-chip--warn inline-flex items-center rounded-full bg-amber-400/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-amber-200 light:bg-amber-100 light:text-amber-800">Locked</span>
                         <% end %>
                       </div>
 
                       <% if lesson[:due_at].present? %>
-                        <p class="student-outline-lesson__meta">Due <%= lesson[:due_at].to_date %></p>
+                        <p class="student-outline-lesson__meta mt-2 text-sm text-slate-400 light:text-slate-500">Due <%= lesson[:due_at].to_date %></p>
                       <% elsif !lesson[:accessible] %>
-                        <p class="student-outline-lesson__meta"><%= lesson[:access_reason] %></p>
+                        <p class="student-outline-lesson__meta mt-2 text-sm text-slate-400 light:text-slate-500"><%= lesson[:access_reason] %></p>
                       <% end %>
                     </div>
 
                     <% if lesson[:accessible] %>
-                      <a href="/courses/<%= @course.id %>/lessons/<%= lesson[:id] %>" class="auth-button auth-button--ghost">Open Lesson</a>
+                      <a href="/courses/<%= @course.id %>/lessons/<%= lesson[:id] %>" class="auth-button auth-button--ghost inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em] light:border-slate-200">Open Lesson</a>
                     <% else %>
-                      <span class="student-outline-lesson__lock-copy"><%= lesson[:access_reason] %></span>
+                      <span class="student-outline-lesson__lock-copy text-sm font-medium text-slate-300 light:text-slate-600"><%= lesson[:access_reason] %></span>
                     <% end %>
                   </article>
                 <% end %>
