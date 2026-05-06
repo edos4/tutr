@@ -1,260 +1,438 @@
-<section class="website-shell min-h-screen px-4 py-6 sm:px-6 lg:px-8" data-testid="website-shell" data-theme="<%= @resolved_theme %>">
-  <div class="website-container mx-auto flex w-full max-w-7xl flex-col gap-6">
-    <header class="website-topbar flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-slate-950/50 p-5 backdrop-blur-xl light:border-slate-200 light:bg-white/80 lg:flex-row lg:items-center lg:justify-between">
-      <div class="website-brand flex items-center gap-4">
-        <div class="website-brand-mark flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-300 via-sky-400 to-amber-300 text-lg font-black text-slate-950 shadow-lg shadow-cyan-500/20">T</div>
-        <div>
-          <p class="website-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.32em] text-cyan-300 light:text-cyan-700">Outcome-Driven Learning</p>
-          <h1 class="website-brand-title text-2xl font-black tracking-tight text-white light:text-slate-950">Tutr Website</h1>
-        </div>
+<section class="bg-white min-h-screen px-2 md:px-4 py-6 mx-auto w-full  md:w-[99%]" data-testid="website-shell" data-theme="<%= @resolved_theme %>">
+  <div class="mx-auto flex w-full flex-col ">
+    <header class="grid grid-cols-2 md:grid-cols-3 max-w-7xl mx-auto w-full items-center gap-4  pb-6 px-6 ">
+      <%# Logo %>
+      <div class="flex items-center gap-4">
+        <h1 class="text-4xl tracking-tighter font-semibold text-black">Tutr</h1>
       </div>
-      <div class="website-topbar-actions flex flex-wrap items-center justify-end gap-3">
+
+
+      <%# Nav links %>
+      <nav class="hidden md:flex items-center justify-center gap-6 lg:gap-12 whitespace-nowrap">
+        <a href="#how-it-works" class="text-primary font-medium  hover:text-black transition-colors">How It Works</a>
+        <a href="#access-model" class="text-primary font-medium  hover:text-black transition-colors">Access Model</a>
+        <a href="#credibility" class="text-primary font-medium  hover:text-black transition-colors">Credibility</a>
+        <a href="#faq" class="text-primary font-medium  hover:text-black transition-colors">FAQ</a>
+      </nav>
+
+
+      <%# Actions %>
+      <div class="flex items-center justify-end gap-3 shrink-0 whitespace-nowrap">
         <% if current_user.present? %>
-          <a href="<%= current_dashboard_path %>" class="website-link-button website-button--success inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em] shadow-lg">Continue</a>
-          <form action="/logout" method="post" class="website-inline-form inline-flex">
+          <a href="<%= current_dashboard_path %>" class="inline-flex items-center justify-center rounded-full bg-black px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.24em] text-white hover:bg-slate-800 transition-colors">Continue</a>
+          <form action="/logout" method="post" class="inline-flex">
             <input type="hidden" name="_method" value="delete">
             <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-            <button type="submit" class="website-button--ghost inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]">Logout</button>
+            <button type="submit" class="inline-flex items-center justify-center rounded-full border border-slate-200 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.24em] text-black/60 hover:border-slate-400 transition-colors">Logout</button>
           </form>
         <% else %>
-          <button type="button" class="website-link-button website-button--secondary inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]" data-auth-modal-trigger="register">Register / Login</button>
+          <button type="button" class="hidden  xl:inline-flex items-center justify-center rounded-full border border-primary bg-primary px-6 py-2 text-white hover:opacity-80 cursor-pointer transition-colors  " data-auth-modal-trigger="register">Get Started</button>
+          <button type="button" class="hidden  xl:inline-flex items-center justify-center rounded-full border border-primary px-6 py-2 text-primary hover:opacity-80 cursor-pointer transition-colors  " data-auth-modal-trigger="login">Log In</button>
+                <%# Mobile menu icon %>
+      <button type="button" data-nav-menu-trigger class="block xl:hidden rounded-full p-2 hover:bg-slate-100 transition-colors" aria-label="Open menu">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>
+      </button>
+
         <% end %>
-        <form action="/dashboard/theme" method="post" class="website-theme-toggle inline-flex rounded-full border border-white/10 bg-slate-950/40 p-1 light:border-slate-200 light:bg-white/80">
-          <input type="hidden" name="_method" value="patch">
-          <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-          <input type="hidden" name="return_to" value="<%= request.fullpath %>">
-          <button type="submit" name="theme" value="light" class="website-theme-button theme-toggle rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] <%= 'is-active shadow-sm' if @resolved_theme == 'light' %>">Light</button>
-          <button type="submit" name="theme" value="dark" class="website-theme-button theme-toggle rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] <%= 'is-active shadow-sm' if @resolved_theme == 'dark' %>">Dark</button>
-        </form>
       </div>
+
+
+      <%# Dark mode toggle – hidden %>
+      <form action="/dashboard/theme" method="post" class="hidden">
+        <input type="hidden" name="_method" value="patch">
+        <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+        <input type="hidden" name="return_to" value="<%= request.fullpath %>">
+        <button type="submit" name="theme" value="light" class="theme-toggle rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] <%= 'is-active shadow-sm' if @resolved_theme == 'light' %>">Light</button>
+        <button type="submit" name="theme" value="dark" class="theme-toggle rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] <%= 'is-active shadow-sm' if @resolved_theme == 'dark' %>">Dark</button>
+      </form>
     </header>
 
     <% if flash[:notice].present? || flash[:alert].present? %>
-      <div class="website-flash rounded-3xl border border-white/10 px-4 py-3 text-sm font-semibold shadow-lg <%= flash[:alert].present? ? 'website-flash--alert' : 'website-flash--notice' %>">
+      <div class="max-w-7xl mx-auto w-full rounded-3xl border px-4 py-3 text-sm font-semibold shadow-sm <%= flash[:alert].present? ? 'border-red-200 bg-red-50 text-red-700' : 'border-green-200 bg-green-50 text-green-700' %>">
         <%= flash[:alert] || flash[:notice] %>
       </div>
     <% end %>
 
-    <section class="website-hero grid gap-6 lg:grid-cols-[minmax(0,1fr)]">
-      <article class="website-card website-hero-copy rounded-[2rem] border border-white/10 bg-slate-950/45 p-8 shadow-[0_28px_80px_rgba(2,6,23,0.35)] backdrop-blur-xl light:border-slate-200 light:bg-white/82 sm:p-10">
-        <p class="website-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.32em] text-cyan-300 light:text-cyan-700">Build Results, Not Just Habits</p>
-        <h2 class="max-w-4xl text-4xl font-black tracking-tight text-white light:text-slate-950 sm:text-5xl">A programming platform designed for real outcomes.</h2>
-        <p class="website-intro mt-4 max-w-3xl text-base leading-8 text-slate-200 light:text-slate-700">Tutr turns vague learning into a structured path toward shipping a SaaS, landing a job, or earning freelance income. Curriculum, accountability, adaptive support, and monetization are already wired into the product.</p>
-        <div class="website-hero-actions mt-6 flex flex-wrap gap-3">
-          <button type="button" class="website-button website-button--primary inline-flex items-center justify-center rounded-full px-6 py-3 text-xs font-bold uppercase tracking-[0.24em]" data-auth-modal-trigger="register">Register</button>
-          <a href="#how-it-works" class="website-link-button website-button--secondary inline-flex items-center justify-center rounded-full border border-white/10 px-6 py-3 text-xs font-bold uppercase tracking-[0.24em]">How It Works</a>
+
+<%# Section 1 %>
+    <section class="animate w-full grid gap-6 lg:grid-cols-[minmax(0,1fr)] bg-primary rounded-[2rem] overflow-hidden ">
+      <article class="max-w-7xl mx-auto w-full flex flex-col xl:flex-row gap-24 items-start py-16 lg:py-32 px-4 md:px-6  ">
+        <div class="min-w-0 space-y-8 lg:space-y-6">   
+        <p class="text-xs uppercase tracking-[0.2em] text-white/60 w-full">Build Results, Not Just Habits</p>
+        <h2 class="max-w-4xl w-full text-5xl md:text-7xl font-normal  text-white tracking-tighter ">Build skills that lead to real <span class="relative inline-block">outcomes<%= image_tag "chalk.svg", alt: "", class: "absolute left-0 -bottom-6 md:-bottom-8 w-full", aria: { hidden: true } %></span></h2>
+        <p class="mt-4 max-w-3xl text-sm md:text-lg font-light text-white">Tutr turns vague learning into a structured path toward shipping a SaaS, landing a job, or earning freelance income.</p>
+        <div class="mt-6 flex flex-col md:flex-row  gap-3">
+          <button type="button" class="whitespace-nowrap w-full md:w-fit inline-flex items-center justify-center rounded-full border border-primary bg-white  px-6 py-2 text-primary hover:opacity-80 cursor-pointer transition-colors  text-base md:text-lg" data-auth-modal-trigger="register">Get Started</button>
+          <a href="#how-it-works" class="whitespace-nowrap w-full md:w-fit inline-flex items-center justify-center rounded-full border border-white px-6 py-2 text-white hover:opacity-80 cursor-pointer transition-colors  text-base md:text-lg">How It Works</a>
         </div>
-        <div class="website-stats mt-8 grid gap-4 sm:grid-cols-3">
-          <div class="website-stat rounded-3xl border border-white/10 bg-white/5 px-5 py-4 light:border-slate-200 light:bg-slate-50/80">
-            <span class="website-stat-label block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Students</span>
-            <span class="website-stat-value mt-2 block text-3xl font-black text-white light:text-slate-950">100K</span>
+        <div class="mt-10 flex w-full"> 
+          <div class="flex-1 text-center space-y-4 ">
+             <span class="block text-3xl md:text-5xl  text-white">100K</span>
+            <span class="block text-sm md:text-lg font-light uppercase text-white/60">Students</span>
           </div>
-          <div class="website-stat rounded-3xl border border-white/10 bg-white/5 px-5 py-4 light:border-slate-200 light:bg-slate-50/80">
-            <span class="website-stat-label block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Tracks</span>
-            <span class="website-stat-value mt-2 block text-3xl font-black text-white light:text-slate-950">3</span>
+          <div class="flex-1 text-center space-y-4 border-x border-white/20">
+             <span class="block text-3xl md:text-5xl  text-white">3</span>
+            <span class="block text-sm md:text-lg font-light uppercase text-white/60">Tracks</span>
+           
           </div>
-          <div class="website-stat rounded-3xl border border-white/10 bg-white/5 px-5 py-4 light:border-slate-200 light:bg-slate-50/80">
-            <span class="website-stat-label block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">AI Surfaces</span>
-            <span class="website-stat-value mt-2 block text-3xl font-black text-white light:text-slate-950">4</span>
+          <div class="flex-1 text-center space-y-4 ">
+              <span class="block text-3xl md:text-5xl  text-white">4</span>
+            <span class="block text-sm md:text-lg font-light uppercase text-white/60">AI Surfaces</span>
+          
           </div>
         </div>
+        </div>
+        <div class="w-full xl:w-auto xl:shrink-0 grid grid-cols-2 md:grid-cols-4 xl:grid-cols-2 gap-8">
+          <%= image_tag "1.png", alt: "Tutr platform preview", class: "w-full h-auto object-cover" %>
+          <%= image_tag "2.png", alt: "Tutr platform preview", class: "w-full h-auto object-cover" %>
+          <%= image_tag "3.png", alt: "Tutr platform preview", class: "w-full h-auto object-cover" %>
+          <%= image_tag "4.png", alt: "Tutr platform preview", class: "w-full h-auto object-cover" %>
+        </div> 
       </article>
     </section>
 
-    <section class="website-section-grid grid gap-4 lg:grid-cols-3" data-testid="website-outcomes">
-      <% [
-        ['Build and launch a real SaaS', 'Ship a monetizable product with accountable milestones and launch pressure.'],
-        ['Become job-ready', 'Convert study time into portfolio proof, interview stories, and hiring-ready artifacts.'],
-        ['Earn freelance income', 'Package a service offer, close clients, and deliver with structured execution.']
-      ].each do |title, body| %>
-        <article class="website-track rounded-[1.75rem] border border-white/10 bg-slate-950/40 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/78">
-          <h3 class="text-xl font-bold text-white light:text-slate-950"><%= title %></h3>
-          <p class="website-copy-muted mt-3 text-sm leading-7 text-slate-300 light:text-slate-600"><%= body %></p>
-        </article>
-      <% end %>
-    </section>
-
-    <section class="website-card website-course-spotlight rounded-[2rem] border border-white/10 bg-slate-950/45 p-8 shadow-[0_28px_80px_rgba(2,6,23,0.35)] backdrop-blur-xl light:border-slate-200 light:bg-white/82" data-testid="website-course-spotlight">
-      <div class="website-footer-row website-footer-row--top flex items-start justify-between gap-4">
-        <div>
-          <p class="website-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.32em] text-cyan-300 light:text-cyan-700">Published Courses</p>
-          <h3 class="mt-2 text-3xl font-black tracking-tight text-white light:text-slate-950">See what students can enroll in right now.</h3>
-        </div>
+<%# Section 2 %>
+    <section class="animate max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-24 lg:grid-cols-2 py-16 lg:py-32 px-4 md:px-6" data-testid="website-outcomes">
+    
+      <div class="order-2 lg:order-1">
+        <%= image_tag "Section-2.png", alt: "Tutr platform preview", class: "w-full h-auto rounded-2xl" %>
       </div>
 
-      <div class="website-course-grid mt-6 grid gap-4 lg:grid-cols-3">
+      <div class="order-1 lg:order-2">
+        <h2 class="max-w-4xl text-4xl md:text-6xl font-normal  text-black tracking-tighter">Designed for Real-World Results. </h2>
+        <p class="mt-4 max-w-3xl text-sm md:text-lg font-light text-black mb-12">Turn effort into tangible outcomes, from launching products to landing roles.</p>
+        <% [ 
+          ['1','Build and launch a real SaaS', 'Ship a monetizable product with accountable milestones and launch pressure.'],
+          ['2','Become job-ready', 'Convert study time into portfolio proof, interview stories, and hiring-ready artifacts.'],
+          ['3','Earn freelance income', 'Package a service offer, close clients, and deliver with structured execution.']
+      ].each do |number, title, body| %>
+        <article class=" py-6 flex gap-8 ">
+          <span class="flex items-center justify-center rounded-lg bg-primary size-12 shrink-0  text-lg font-semibold  text-white"><%= number %></span>
+      <span>
+            <h3 class="text-lg font-semibold text-primary"><%= title %></h3>
+          <p class="text-sm lg:text-base leading-7 text-primary"><%= body %></p>
+        </span>
+        </article>
+      <% end %>
+      </div>  
+
+    </section>
+
+<%# Banner %>
+    <section class="animate relative w-full bg-primary rounded-[2rem] overflow-hidden" data-testid="website-course-spotlight">
+
+      <%# Ellipse – left%>
+      <%= image_tag "ellipse.svg", alt: "", aria: { hidden: true },
+            class: "pointer-events-none select-none absolute -bottom-[5%] left-[2%] h-[90%] w-auto" %>
+
+      <%# Ellipse – right%>
+      <%= image_tag "ellipse.svg", alt: "", aria: { hidden: true },
+            class: "pointer-events-none select-none absolute -top-[70%] -right-[32%] sm:-right-[8%] h-[90%] w-auto" %>
+
+      <%# Heading %> 
+      <div class="relative flex flex-col  items-center gap-3 pt-14 pb-10 px-4 md:px-6 text-center">
+        <p class="text-xs uppercase tracking-[0.2em] text-white/60">Published Courses</p>
+        <h2 class="max-w-3xl text-4xl md:text-6xl font-normal text-white mb-12 tracking-tighter">See what students can <span class="relative inline-block">enroll<%= image_tag "chalk.svg", alt: "", class: "absolute left-0 -bottom-2 md:-bottom-4 w-full", aria: { hidden: true } %></span> in right now.</h2>
+      </div>
+
+      <%# Course cards %>
+      <div class="relative flex flex-col gap-4 px-2 md:px-6 pb-10 max-w-7xl mx-auto ">
         <% @published_courses.each do |course| %>
-          <article class="website-course-card rounded-[1.75rem] border border-white/10 bg-white/5 p-6 light:border-slate-200 light:bg-slate-50/80">
-            <div class="website-hero-actions website-hero-actions--compact flex flex-wrap gap-2">
-              <span class="website-badge inline-flex items-center rounded-full bg-cyan-300/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-cyan-200 light:bg-cyan-100 light:text-cyan-800"><%= course.difficulty.humanize %></span>
-              <span class="website-badge inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= course.duration_days %> days</span>
+          <article class="rounded-[2rem] bg-white p-6 md:p-8 ">
+
+            <%# Badges  %>
+            <div class="flex items-start justify-between gap-4 "> 
+              <div class="flex flex-wrap gap-2">
+                <% difficulty_classes = { "beginner" => " bg-[#15803D]/10 text-[#15803D]", "intermediate" => " bg-[#f5eee4] text-[#7A4A1A]" } %>
+                <span class="inline-flex items-center rounded-full  px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] <%= difficulty_classes[course.difficulty] || 'border-slate-200 bg-white text-black/60' %>"><%= course.difficulty.humanize %></span>
+                <span class="inline-flex items-center rounded-full  bg-slate-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-black/50"><%= course.duration_days %> Days</span>
+              </div>
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-primary mt-0.5" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
             </div>
-            <h3 class="mt-4 text-xl font-bold text-white light:text-slate-950"><%= course.title %></h3>
-            <p class="website-copy-muted mt-3 text-sm leading-7 text-slate-300 light:text-slate-600"><%= course.description %></p>
-            <p class="website-copy-muted mt-4 text-sm leading-7 text-slate-300 light:text-slate-600"><strong>Outcome:</strong> <%= course.outcome %></p>
+
+            <%# Title + description %>
+            <h3 class="mt-4 text-base md:text-lg font-semibold text-black"><%= course.title %></h3>
+            <p class="mt-1 text-sm text-black/60"><%= course.description %></p>
+
+            <%# Stats grid %>
+            <div class="mt-5 grid grid-cols-2 gap-px rounded-2xl border border-gray-200 bg-slate-50 overflow-hidden">
+              <div class=" col-span-2 md:col-span-1 px-4 py-3">
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-black/40">Outcome</p>
+                <p class="mt-1 text-sm text-black"><%= course.outcome %></p>
+              </div> 
+              <div class=" px-4 py-3">
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-black/40">Modules</p>
+                <p class="mt-1 text-sm text-black"><%= course.course_modules.size %></p>
+              </div>
+              <div class=" px-4 py-3">
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-black/40">Lessons</p>
+                <p class="mt-1 text-sm text-black"><%= course.lessons.size %></p>
+              </div>
+              <div class=" px-4 py-3">
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-black/40">Preview</p>
+                <p class="mt-1 text-sm text-black"><%= course.lessons.size %> Lessons</p>
+              </div>
+            </div>
+
+            <%# Footer %>
+            <p class="mt-4 text-right text-sm text-black/40">Open for enrollment</p>
           </article>
         <% end %>
       </div>
     </section>
 
-    <section id="how-it-works" class="website-double-grid">
-      <article class="website-process">
-        <p class="website-eyebrow">How It Works</p>
-        <div class="website-list">
-          <div class="website-list-item">
-            <strong>Curriculum</strong>
-            <span class="website-copy-muted">AI generates a concrete outcome path, not a theory syllabus.</span>
-          </div>
-          <div class="website-list-item">
-            <strong>Accountability</strong>
-            <span class="website-copy-muted">Due dates, behind-schedule tracking, and daily pressure keep momentum visible.</span>
-          </div>
-          <div class="website-list-item">
-            <strong>Adaptive support</strong>
-            <span class="website-copy-muted">Skill profiles and difficulty adjustments respond to real performance.</span>
-          </div>
-          <div class="website-list-item">
-            <strong>Credentialing</strong>
-            <span class="website-copy-muted">Certificates issue through an external provider once real completion is proven.</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="website-pricing">
-        <p class="website-eyebrow">Access Model</p>
-        <div class="website-list">
-          <div class="website-list-item">
-            <strong>Free Preview</strong>
-            <span class="website-copy-muted">Public preview lessons and limited tutor access for evaluating the platform.</span>
-          </div>
-          <div class="website-list-item">
-            <strong>Paid Access</strong>
-            <span class="website-copy-muted">Subscriptions, one-off course purchases, vouchers, full tutor access, and certificates.</span>
-          </div>
-          <div class="website-list-item">
-            <strong>School Rollout</strong>
-            <span class="website-copy-muted">Principals and teachers can be provisioned with explicit role boundaries and voucher-backed enrollment.</span>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <section class="website-double-grid">
-      <article class="website-proof">
-        <p class="website-eyebrow">Credibility</p>
-        <div class="website-proof-grid">
-          <div class="website-list-item">
-            <span class="website-proof-kicker">Infrastructure</span>
-            <span class="website-proof-number">Async AI</span>
-            <span class="website-proof-copy">No request-time generation. Jobs are queued, cached, and reviewable.</span>
-          </div>
-          <div class="website-list-item">
-            <span class="website-proof-kicker">Governance</span>
-            <span class="website-proof-number">Role Control</span>
-            <span class="website-proof-copy">Super admin, principal, teacher, and student workflows are explicit.</span>
-          </div>
-          <div class="website-list-item">
-            <span class="website-proof-kicker">Enrollment</span>
-            <span class="website-proof-number">Voucher Ready</span>
-            <span class="website-proof-copy">School and campaign-based access can be granted at enrollment without ad hoc overrides.</span>
-          </div>
-          <div class="website-list-item">
-            <span class="website-proof-kicker">Interface</span>
-            <span class="website-proof-number">Modern HTML</span>
-            <span class="website-proof-copy">The marketing surface now uses first-class CSS instead of inert utility classes.</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="website-faq" data-testid="website-faq">
-        <p class="website-eyebrow">FAQ</p>
-        <div class="website-list">
-          <div class="website-list-item">
-            <strong>Can I start for free?</strong>
-            <span class="website-copy-muted">Yes. Public preview lessons and free-tier tutor limits are available before upgrading or redeeming a voucher.</span>
-          </div>
-          <div class="website-list-item">
-            <strong>Can schools onboard teachers?</strong>
-            <span class="website-copy-muted">Yes. Super admins create principals, and principals create teachers who then author courses.</span>
-          </div>
-          <div class="website-list-item">
-            <strong>Are certificates automatic?</strong>
-            <span class="website-copy-muted">They are queued once the course is fully complete and verified, then issued by an external certificate provider.</span>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <section class="website-card website-footer-cta rounded-[2rem] border border-white/10 bg-slate-950/45 p-8 shadow-[0_28px_80px_rgba(2,6,23,0.35)] backdrop-blur-xl light:border-slate-200 light:bg-white/82">
-      <div class="website-footer-row flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <p class="website-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.32em] text-cyan-300 light:text-cyan-700">Next Move</p>
-          <h3 class="mt-2 text-3xl font-black tracking-tight text-white light:text-slate-950">Stop browsing tutorials. Start building toward something that pays off.</h3>
-          <p class="mt-4 max-w-2xl text-sm leading-7 text-slate-300 light:text-slate-600">Register if you want a clean student entry point. Log in if you already have access and need to move straight into the dashboard or admin side.</p>
-        </div>
-        <div class="website-hero-actions flex flex-wrap gap-3">
-          <button type="button" class="website-button website-button--primary inline-flex items-center justify-center rounded-full px-6 py-3 text-xs font-bold uppercase tracking-[0.24em]" data-auth-modal-trigger="register">Get Started</button>
-          <% if current_user.present? %>
-            <a href="<%= current_dashboard_path %>" class="website-link-button website-button--secondary inline-flex items-center justify-center rounded-full border border-white/10 px-6 py-3 text-xs font-bold uppercase tracking-[0.24em]">Open Dashboard</a>
-          <% else %>
-            <button type="button" class="website-button website-button--secondary inline-flex items-center justify-center rounded-full border border-white/10 px-6 py-3 text-xs font-bold uppercase tracking-[0.24em]" data-auth-modal-trigger="login">Login</button>
+<%# Section 3 %>
+    <section id="how-it-works" class=" animate max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-24 lg:grid-cols-2 py-16 lg:py-32 px-4 md:px-6" data-testid="website-outcomes">
+    
+      <div class="order-1 lg:order-2">
+        <%= image_tag "Section-3.png", alt: "Tutr platform preview", class: "w-full h-auto rounded-2xl" %>
+      </div>
+      <div class="order-2 lg:order-1">
+        <h2 class="max-w-4xl text-4xl md:text-6xl font-normal  text-black tracking-tighter ">How Tutr Works </h2>
+        <p class="mt-4 max-w-3xl text-sm md:text-lg font-light text-black mb-12">A system designed for execution, accountability, and real results.</p>
+        <div class="grid [grid-auto-rows:1fr] gap-3">
+          <% [ 
+            ['Curriculum', 'AI generates a concrete outcome path, not a theory syllabus.'],
+            ['Accountability', 'Due dates, behind-schedule tracking, and daily pressure keep momentum visible.'],
+            ['Adaptive support', 'Skill profiles and difficulty adjustments respond to real performance.'],
+            ['Credentialing', 'Certificates issue through an external provider once real completion is proven.']
+          ].each do |title, body| %>
+            <article class="flex">
+              <span class="bg-slate-50 hover:bg-primary/10 transition-colors rounded-xl w-full h-full p-4">
+                <h3 class="text-lg font-semibold text-primary"><%= title %></h3>
+                <p class="text-sm lg:text-base leading-7 text-primary"><%= body %></p>
+              </span>
+            </article>
           <% end %>
+        </div>
+      </div>  
+
+    </section>
+
+<%# Section 4 — Access Model %>
+    <section id="access-model" class="animate max-w-7xl mx-auto w-full h-fit py-16 lg:py-32 px-4 md:px-6" data-testid="website-access-model">
+
+      <div class="text-center mb-24">
+        <h2 class="text-4xl md:text-6xl font-normal text-black tracking-tighter">Access Model</h2>
+        <p class="mt-4 text-sm md:text-lg font-light text-black">Flexible entry points for individuals, schools, and institutions.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <% [
+          ['FREE',   'free',   'Accountability', 'Due dates, behind-schedule tracking, and daily pressure keep momentum visible.'],
+          ['PAID',   'paid',   'Accountability', 'Due dates, behind-schedule tracking, and daily pressure keep momentum visible.'],
+          ['SCHOOL', 'school', 'Accountability', 'Due dates, behind-schedule tracking, and daily pressure keep momentum visible.']
+        ].each do |badge, tier, title, body| %>
+          <% badge_classes = {
+            'free'   => 'bg-[#E8F0E4] text-[#2D6B1A]',
+            'paid'   => 'bg-[#E4ECF5] text-[#1A4A7A]',
+            'school' => 'bg-[#F5EEE4] text-[#7A4A1A]'
+          }[tier] || 'bg-slate-100 text-black/60' %>
+          <article class="rounded-2xl bg-slate-50 p-6 flex flex-col gap-3">
+            <span class="inline-flex self-start items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] <%= badge_classes %>"><%= badge %></span>
+            <h3 class="text-lg font-semibold text-primary"><%= title %></h3>
+            <p class="text-sm leading-6 text-black/60"><%= body %></p>
+          </article>
+        <% end %>
+      </div>
+
+    </section>
+
+<%# Section 5 — Credibility %>
+    <section id="credibility" class="animate max-w-7xl mx-auto w-full py-16 lg:py-32 px-4 md:px-6" data-testid="website-access-model">
+
+      <div class="text-center mb-24 space-y-8 lg:space-y-6">
+                <p class="text-xs uppercase tracking-[0.2em] text-black/60">Credibility</p>
+        <h2 class="text-5xl md:text-7xl  font-normal text-black">No Hacks. Just Systems.</h2>
+        <p class="text-sm md:text-lg font-light text-black">Every layer, from AI processing to access control, is designed for consistency and control.</p>
+      </div>
+
+      <article>
+    <div class="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+          <%# Card 1 %>
+          <div class="relative flex flex-col border border-gray-200 hover:border-blue-400 transition-colors bg-white rounded-xl">
+            <%# svg %>
+            <%= image_tag "credibility-1.svg", alt: "", aria: { hidden: true },
+            class: "pointer-events-none select-none h-full self-center py-8" %>
+
+            <div class=" border-t border-gray-200 p-6">
+            <span class="text-xs uppercase tracking-[0.2em] text-black/60">Infrastructure</span>
+            <span class="mt-1 block text-2xl font-semibold">Async AI</span>
+            <span class="mt-1 block text-sm ">No request-time generation. Jobs are queued, cached, and reviewable.</span>
+            </div>
+          </div>  
+
+            <%# Card 2 %>
+            <div class="relative flex flex-col border border-gray-200 hover:border-blue-400 transition-colors bg-white rounded-xl">
+            <%# svg %>
+            <%= image_tag "credibility-2.svg", alt: "", aria: { hidden: true },
+            class: "pointer-events-none select-none h-full self-center py-8" %>
+            <div class=" border-t border-gray-200 p-6">
+            <span class="text-xs uppercase tracking-[0.2em] text-black/60">Governance</span>
+            <span class="mt-1 block text-2xl font-semibold">Role Control</span>
+            <span class="mt-1 block text-sm ">Super admin, principal, teacher, and student workflows are explicit.</span>
+            </div>
+          </div>  
+
+        </div>
+     <div class="mt-4 grid grid-cols-1 gap-4">
+
+                <%# Card 3 %>
+          <div class="relative flex flex-col lg:flex-row border border-gray-200 hover:border-blue-400 transition-colors bg-white rounded-xl">
+            <div class=" border-t order-2 lg:order-1 lg:border-t-0 lg:border-r border-gray-200 p-6 w-full lg:w-3/6">
+            <span class="text-xs uppercase tracking-[0.2em] text-black/60">Enrollment</span>
+            <span class="mt-1 block text-2xl font-semibold">Voucher Ready</span>
+            <span class="mt-1 block text-sm ">School and campaign-based access can be granted at enrollment without ad hoc overrides.</span>
+            </div>
+            <%# svg %>
+            <%= image_tag "credibility-3.svg", alt: "", aria: { hidden: true },
+            class: "pointer-events-none select-none h-full mx-auto order-1 lg:order-2 py-8" %>
+          </div>  
+
+                <%# Card 4 %>
+          <div class="relative flex flex-col lg:flex-row border border-gray-200 hover:border-blue-400 transition-colors bg-white rounded-xl">
+            <div class=" border-t order-2 lg:order-1 lg:border-t-0 lg:border-r border-gray-200 p-6 w-full lg:w-3/6">
+            <span class="text-xs uppercase tracking-[0.2em] text-black/60">Interface</span>
+            <span class="mt-1 block text-2xl font-semibold">Modern HTML</span>
+            <span class="mt-1 block text-sm ">Clean, semantic markup with a light-first design system.</span>
+            </div>
+            <%# svg %>
+            <%= image_tag "credibility-4.svg", alt: "", aria: { hidden: true },
+            class: "pointer-events-none select-none h-full mx-auto order-1 lg:order-2 py-8" %>
+          </div> 
+
+     </div>     
+      </article>
+
+
+    </section>
+
+
+<%# FAQ %>
+    <section id="faq" class="animate relative w-full items-start flex bg-primary rounded-[2rem] overflow-hidden " data-testid="website-course-spotlight">
+    <article class="max-w-7xl mx-auto w-full flex flex-col xl:flex-row gap-24 items-start py-16 lg:py-32 px-4 md:px-6  ">
+      <%# Ellipse – left%>
+      <%= image_tag "ellipse.svg", alt: "", aria: { hidden: true },
+      class: "pointer-events-none select-none absolute top-[50%] left-[10%] w-[100%] w-auto" %>
+
+      <%# Heading %> 
+      <div class="relative flex   items-center gap-4 px-6 ">
+      <h2 class="max-w-3xl text-5xl md:text-6xl font-normal text-white mb-12">Frequently Asked <span class="relative inline-block">Questions<%= image_tag "chalk.svg", alt: "", class: "absolute left-0 -bottom-8 md:-bottom-10 w-full", aria: { hidden: true } %></span> </h2>
+      </div>
+
+    <div>
+       <% [ 
+          ['Can I start for free?', 'Yes. Public preview lessons and free-tier tutor limits are available before upgrading or redeeming a voucher.'],
+          ['Can schools onboard teachers?', 'Super admins create principals, and principals create teachers who then author courses.'],
+          ['Are certificates automatic?', 'They are queued once the course is fully complete and verified, then issued by an external certificate provider.']
+      ].each do |title, body| %>
+     <article class=" pb-16 flex gap-8 ">
+     <span>
+            <h3 class="text-lg font-semibold text-white"><%= title %></h3>
+          <p class="text-sm lg:text-base leading-7 text-white/60"><%= body %></p>
+        </span>
+        </article>
+      <% end %>
+    </div>  
+    </article>  
+    </section>
+
+
+
+    <section class="max-w-7xl mx-auto w-full  border-t border-gray-200 my-16 lg:my-32 py-8 lg:py-16 px-4 md:px-6">
+      <div class=" flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div class="space-y-8 lg:space-y-6">
+          <p class="text-[0.72rem] font-semibold uppercase tracking-[0.32em] text-primary">Next Move</p>
+          <h3 class="max-w-3xl text-4xl md:text-6xl font-normal text-black tracking-tighter">Stop browsing tutorials. Start building toward something that pays off.</h3>
+          <p class="mt-4 text-sm md:text-lg font-light text-black">Register if you want a clean student entry point. Log in if you already have access and need to move straight into the dashboard or admin side.</p>
+        </div>
+        <div class="mt-6 flex flex-row lg:flex-col gap-3 whitespace-nowrap">
+          <button type="button" class="w-full inline-flex items-center justify-center rounded-full border border-primary bg-white  px-6 py-2 text-primary hover:opacity-80 cursor-pointer transition-colors  text-base md:text-lg" data-auth-modal-trigger="register">Get Started</button>
+          <a href="#how-it-works" class="w-full  inline-flex items-center justify-center rounded-full border border-primary bg-primary px-6 py-2 text-white hover:opacity-80 cursor-pointer transition-colors  text-base md:text-lg">How It Works</a>
         </div>
       </div>
     </section>
 
-    <section class="website-auth-modal fixed inset-0 z-50 flex items-center justify-center p-5" data-auth-modal hidden aria-hidden="true">
-      <div class="website-auth-backdrop absolute inset-0 bg-slate-950/70 backdrop-blur-xl" data-auth-modal-close></div>
-      <div class="website-auth-dialog relative z-10 w-full max-w-[34rem] rounded-[2rem] border border-white/10 bg-slate-950/90 p-5 shadow-[0_30px_80px_rgba(2,6,23,0.45)] backdrop-blur-2xl light:border-slate-200 light:bg-white/95 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="website-auth-modal-title">
-        <div class="website-auth-modal-header mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <p class="website-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.32em] text-cyan-300 light:text-cyan-700">Access</p>
-            <h2 id="website-auth-modal-title" class="website-brand-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Register Or Login</h2>
+    <%# Mobile nav menu modal%>
+    <section class="fixed inset-0 z-50 flex flex-col justify-end" data-nav-menu hidden aria-hidden="true">
+      <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" data-nav-menu-close></div>
+      <div class="relative z-10 w-full rounded-t-[2rem] border-t border-slate-200 bg-white p-6 pb-10 shadow-xl">
+        <div class="mb-6 flex items-center justify-between">
+          <span class="text-sm font-semibold uppercase tracking-widest text-black/60 px-4">Menu</span>
+          <button type="button" data-nav-menu-close class="rounded-full border border-slate-200 p-2 hover:bg-slate-50 transition-colors" aria-label="Close menu">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <% unless current_user.present? %>
+          <div class="mb-6 flex flex-col md:flex-row gap-3">
+            <button type="button" class="w-full  inline-flex items-center justify-center rounded-full border border-primary bg-primary px-6 py-3 text-base font-medium text-white hover:opacity-80 transition-opacity" data-auth-modal-trigger="register" data-nav-menu-close>Get Started</button>
+            <button type="button" class="w-full  inline-flex items-center justify-center rounded-full border border-primary px-6 py-3 text-base font-medium text-primary hover:opacity-80 transition-opacity" data-auth-modal-trigger="login" data-nav-menu-close>Log In</button>
           </div>
-          <button type="button" class="website-button--ghost website-auth-close inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]" data-auth-modal-close>Close</button>
+        <% end %>
+
+        <nav class="flex flex-col gap-1">
+          <a href="#how-it-works" data-nav-menu-close class="rounded-2xl px-4 py-3 text-base md:text-lg font-medium text-primary hover:bg-slate-50 transition-colors">How It Works</a>
+          <a href="#access-model" data-nav-menu-close class="rounded-2xl px-4 py-3 text-base md:text-lg font-medium text-primary hover:bg-slate-50 transition-colors">Access Model</a>
+          <a href="#credibility" data-nav-menu-close class="rounded-2xl px-4 py-3 text-base md:text-lg font-medium text-primary hover:bg-slate-50 transition-colors">Credibility</a>
+          <a href="#faq" data-nav-menu-close class="rounded-2xl px-4 py-3 text-base md:text-lg font-medium text-primary hover:bg-slate-50 transition-colors">FAQ</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="fixed inset-0 z-50 flex items-center justify-center p-5" data-auth-modal hidden aria-hidden="true">
+      <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" data-auth-modal-close></div>
+      <div class="relative z-10 w-full max-w-[34rem] rounded-[2rem] border border-slate-200 bg-white p-5 shadow-xl sm:p-6" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+        <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p class="text-[0.72rem] font-semibold uppercase tracking-[0.32em] text-primary">Access</p>
+            <h2 id="auth-modal-title" class="mt-2 text-2xl font-black tracking-tighter text-black">Register Or Login</h2>
+          </div>
+          <button type="button" class="inline-flex items-center justify-center rounded-full border border-slate-200 px-5 py-3 text-xs font-semibold uppercase tracking-[0.24em] text-black/60 hover:border-slate-400 transition-colors" data-auth-modal-close>Close</button>
         </div>
 
-        <div class="website-auth-tabs mb-5 grid grid-cols-2 gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 light:border-slate-200 light:bg-slate-100" role="tablist" aria-label="Authentication views">
-          <button type="button" class="website-auth-tab is-active rounded-full px-4 py-3 text-xs font-bold uppercase tracking-[0.24em] text-slate-300 transition hover:-translate-y-0.5 hover:text-white light:text-slate-600 light:hover:text-slate-950" data-auth-tab="register" role="tab" aria-selected="true">Register</button>
-          <button type="button" class="website-auth-tab rounded-full px-4 py-3 text-xs font-bold uppercase tracking-[0.24em] text-slate-300 transition hover:-translate-y-0.5 hover:text-white light:text-slate-600 light:hover:text-slate-950" data-auth-tab="login" role="tab" aria-selected="false">Login</button>
+        <div class="mb-5 grid grid-cols-2 gap-2 rounded-full border border-slate-200 bg-slate-100 p-1" role="tablist" aria-label="Authentication views">
+          <button type="button" class="is-active rounded-full px-4 py-3 text-xs font-semibold uppercase tracking-[0.24em] text-black/60 transition hover:-translate-y-0.5 hover:text-black" data-auth-tab="register" role="tab" aria-selected="true">Register</button>
+          <button type="button" class="rounded-full px-4 py-3 text-xs font-semibold uppercase tracking-[0.24em] text-black/60 transition hover:-translate-y-0.5 hover:text-black" data-auth-tab="login" role="tab" aria-selected="false">Login</button>
         </div>
 
-        <div class="website-auth-panels space-y-4">
-          <section class="website-access-panel website-access-panel--modal website-auth-panel rounded-[1.5rem] border border-white/10 bg-white/5 p-5 light:border-slate-200 light:bg-slate-50/90" data-auth-panel="register">
-            <h3 class="text-xl font-black tracking-tight text-white light:text-slate-950">Create Student Account</h3>
-            <form action="/register" method="post" class="website-form mt-4 space-y-4">
+        <div class="space-y-4">
+          <section class="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5" data-auth-panel="register">
+            <h3 class="text-xl font-black tracking-tighter text-black">Create Student Account</h3>
+            <form action="/register" method="post" class="mt-4 space-y-4">
               <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
               <div>
-                <label for="register_email" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Email</label>
-                <input id="register_email" name="user[email]" type="email" placeholder="student@example.com" class="block w-full rounded-2xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-400 light:border-slate-200 light:bg-white light:text-slate-900">
+                <label for="register_email" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-black/50">Email</label>
+                <input id="register_email" name="user[email]" type="email" placeholder="student@example.com" class="auth-input block w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-black placeholder:text-black/40">
               </div>
               <div>
-                <label for="register_password" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Password</label>
-                <input id="register_password" name="user[password]" type="password" class="block w-full rounded-2xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-400 light:border-slate-200 light:bg-white light:text-slate-900">
+                <label for="register_password" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-black/50">Password</label>
+                <input id="register_password" name="user[password]" type="password" class="auth-input block w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-black">
               </div>
               <div>
-                <label for="register_password_confirmation" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Confirm Password</label>
-                <input id="register_password_confirmation" name="user[password_confirmation]" type="password" class="block w-full rounded-2xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-400 light:border-slate-200 light:bg-white light:text-slate-900">
+                <label for="register_password_confirmation" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-black/50">Confirm Password</label>
+                <input id="register_password_confirmation" name="user[password_confirmation]" type="password" class="auth-input block w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-black">
               </div>
-              <button type="submit" class="website-button--primary inline-flex items-center justify-center rounded-full px-6 py-3 text-xs font-bold uppercase tracking-[0.24em]">Create Student Account</button>
+              <button type="submit" class="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-xs font-semibold uppercase tracking-[0.24em] text-white hover:opacity-80 transition-opacity">Create Student Account</button>
             </form>
           </section>
 
-          <section class="website-access-panel website-access-panel--modal website-auth-panel rounded-[1.5rem] border border-white/10 bg-white/5 p-5 light:border-slate-200 light:bg-slate-50/90" data-auth-panel="login" hidden>
-            <h3 class="text-xl font-black tracking-tight text-white light:text-slate-950">Login</h3>
-            <form action="/login" method="post" class="website-form mt-4 space-y-4">
+          <section class="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5" data-auth-panel="login" hidden>
+            <h3 class="text-xl font-black tracking-tighter text-black">Login</h3>
+            <form action="/login" method="post" class="mt-4 space-y-4">
               <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
               <div>
-                <label for="login_email" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Email</label>
-                <input id="login_email" name="user[email]" type="email" placeholder="admin@tutr.test" class="block w-full rounded-2xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-400 light:border-slate-200 light:bg-white light:text-slate-900">
+                <label for="login_email" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-black/50">Email</label>
+                <input id="login_email" name="user[email]" type="email" placeholder="admin@tutr.test" class="auth-input block w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-black placeholder:text-black/40">
               </div>
               <div>
-                <label for="login_password" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Password</label>
-                <input id="login_password" name="user[password]" type="password" class="block w-full rounded-2xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-400 light:border-slate-200 light:bg-white light:text-slate-900">
+                <label for="login_password" class="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-black/50">Password</label>
+                <input id="login_password" name="user[password]" type="password" class="auth-input block w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-black">
               </div>
-              <button type="submit" class="website-button--secondary inline-flex items-center justify-center rounded-full border border-white/10 px-6 py-3 text-xs font-bold uppercase tracking-[0.24em]">Login</button>
+              <button type="submit" class="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-xs font-semibold uppercase tracking-[0.24em] text-white hover:opacity-80 transition-opacity">Login</button>
             </form>
-            <p class="website-access-note mt-4 text-sm leading-7 text-slate-300 light:text-slate-600">Students land in the learning dashboard. Admin-level users are redirected straight into the admin control surface.</p>
+            <p class="mt-4 text-sm leading-7 text-black/50">Students land in the learning dashboard. Admin-level users are redirected straight into the admin control surface.</p>
           </section>
         </div>
       </div>
@@ -264,12 +442,64 @@
 
 <script>
   (() => {
+    // ── Mobile nav menu ─────────────────────────────────────────────
+    const navMenu = document.querySelector('[data-nav-menu]');
+    if (navMenu && navMenu.dataset.navInitialized !== 'true') {
+      navMenu.dataset.navInitialized = 'true';
+
+      const openNavMenu = () => {
+        navMenu.hidden = false;
+        navMenu.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('overflow-hidden');
+      };
+
+      const closeNavMenu = () => {
+        navMenu.hidden = true;
+        navMenu.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('overflow-hidden');
+      };
+
+      document.querySelectorAll('[data-nav-menu-trigger]').forEach(btn => {
+        btn.addEventListener('click', openNavMenu);
+      });
+
+      navMenu.querySelectorAll('[data-nav-menu-close]').forEach(el => {
+        el.addEventListener('click', closeNavMenu);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !navMenu.hidden) closeNavMenu();
+      });
+    }
+  })();
+
+  (() => {
     const modal = document.querySelector('[data-auth-modal]');
     if (!modal || modal.dataset.initialized === 'true') return;
 
     modal.dataset.initialized = 'true';
 
     const backdropCloseTargets = modal.querySelectorAll('[data-auth-modal-close]');
+
+    const sections = document.querySelectorAll(".animate");
+
+    const observer = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("show");
+
+          // Animate once 
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.2
+    });
+
+    sections.forEach(section => {
+      observer.observe(section);
+    });
+
     const triggers = document.querySelectorAll('[data-auth-modal-trigger]');
     const tabs = modal.querySelectorAll('[data-auth-tab]');
     const panels = modal.querySelectorAll('[data-auth-panel]');
@@ -294,14 +524,14 @@
       setMode(mode);
       modal.hidden = false;
       modal.setAttribute('aria-hidden', 'false');
-      document.body.classList.add('website-modal-open');
+      document.body.classList.add('overflow-hidden');
       panelInputs[mode]?.focus();
     };
 
     const closeModal = () => {
       modal.hidden = true;
       modal.setAttribute('aria-hidden', 'true');
-      document.body.classList.remove('website-modal-open');
+      document.body.classList.remove('overflow-hidden');
     };
 
     triggers.forEach((trigger) => {

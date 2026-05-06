@@ -1,6 +1,6 @@
 :root {
-  color-scheme: dark;
-  --surface-bg: #020617;
+  color-scheme: light;
+  --surface-bg: #ffffff;
   --surface-copy: #e2e8f0;
   --surface-border: rgba(148, 163, 184, 0.25);
   --website-bg: #07111f;
@@ -15,7 +15,7 @@
 
 body[data-theme='light'] {
   color-scheme: light;
-  --surface-bg: #f8fafc;
+  --surface-bg: #ffffff;
   --surface-copy: #0f172a;
   --surface-border: rgba(148, 163, 184, 0.35);
   --website-bg: #edf4fb;
@@ -31,7 +31,7 @@ body[data-theme='light'] {
 body {
   background: var(--surface-bg);
   color: var(--surface-copy);
-  font-family: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
   margin: 0;
 }
 
@@ -40,15 +40,11 @@ body {
 }
 
 .authenticated-body {
-  background:
-    radial-gradient(circle at top left, rgba(56, 189, 248, 0.14), transparent 24%),
-    linear-gradient(180deg, #020617 0%, #0f172a 42%, #111827 100%);
+  background: #ffffff;
 }
 
 body[data-theme='light'].authenticated-body {
-  background:
-    radial-gradient(circle at top left, rgba(14, 165, 233, 0.12), transparent 24%),
-    linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+  background: #ffffff;
 }
 
 .website-shell {
@@ -113,7 +109,7 @@ body[data-theme='light'] .website-list-item {
   position: absolute;
 }
 
-.website-footer-cta > * {
+.website-footer-cta>* {
   position: relative;
 }
 
@@ -249,4 +245,36 @@ body[data-theme='light'] .auth-table tbody tr {
 body[data-theme='dark'] .auth-input[type='datetime-local']::-webkit-calendar-picker-indicator,
 body[data-theme='dark'] .auth-input[type='date']::-webkit-calendar-picker-indicator {
   filter: invert(1);
+}
+
+
+section {
+  min-height: fit-content;
+
+}
+
+/* Hidden state */
+.animate {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+/* Visible state */
+.animate.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/*  stagger */
+.animate:nth-child(2) {
+  transition-delay: 0.1s;
+}
+
+.animate:nth-child(3) {
+  transition-delay: 0.2s;
+}
+
+.animate:nth-child(4) {
+  transition-delay: 0.3s;
 }

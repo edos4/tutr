@@ -18,13 +18,17 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body data-theme="<%= theme_data_attribute(@resolved_theme) %>" class="theme-root light-theme dark-theme min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-cyan-300 selection:text-slate-950 light:bg-slate-50 light:text-slate-900 <%= authenticated_page? ? 'authenticated-body' : 'public-body' %>">
+  <body data-theme="<%= theme_data_attribute(@resolved_theme) %>" class="font-sans theme-root light-theme dark-theme min-h-screen bg-white text-slate-900 antialiased selection:bg-cyan-300 selection:text-slate-950 <%= authenticated_page? ? 'authenticated-body' : 'public-body' %>">
     <% if authenticated_page? %>
       <div class="auth-shell auth-shell--<%= authenticated_shell_variant %> min-h-screen bg-transparent">
         <%= render 'layouts/authenticated_topbar' %>

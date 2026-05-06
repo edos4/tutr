@@ -1,109 +1,110 @@
-<section class="auth-page auth-page--student mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="tutor-shell" data-theme="<%= @resolved_theme %>">
-  <header class="auth-hero auth-hero--student flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80 xl:flex-row xl:items-end xl:justify-between">
+<section class="mx-auto flex w-full max-w-7xl flex-col gap-8 py-12" data-testid="tutor-shell" data-theme="<%= @resolved_theme %>">
+  <header class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
     <div>
-      <p class="auth-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Guided AI Tutor</p>
-      <h1 class="auth-title mt-2 text-4xl font-black tracking-tight text-white light:text-slate-950">Student Tutor</h1>
-      <p class="auth-description mt-3 max-w-3xl text-base leading-8 text-slate-300 light:text-slate-600">Ask concise, lesson-aware questions. Responses are queued, guided by your current lesson and recent weakness topics, and stored for later review.</p>
+      <p class="text-xs uppercase tracking-[0.2em] text-black/60">Guided AI Tutor</p>
+      <h1 class="mt-2 text-4xl font-semibold leading-snug tracking-tight text-black">Student Tutor</h1>
+      <p class="mt-3 max-w-3xl text-sm leading-relaxed text-black/60">Ask concise, lesson-aware questions. Responses are queued, guided by your current lesson and recent weakness topics, and stored for later review.</p>
     </div>
-    <div class="auth-hero-metric rounded-[1.5rem] border border-cyan-400/20 bg-cyan-400/10 px-5 py-4 text-sm light:border-cyan-200 light:bg-cyan-50">
-      <span class="block text-xs font-semibold uppercase tracking-[0.24em] text-cyan-200 light:text-cyan-700">Usage This Month</span>
-      <strong id="tutor-usage-summary" class="mt-2 block text-3xl font-black text-white light:text-slate-950"><%= @usage[:used] %> / <%= @usage[:limit] %></strong>
-      <small class="mt-2 block text-sm text-cyan-100 light:text-cyan-800">Remaining: <span id="tutor-remaining"><%= @usage[:remaining] %></span></small>
+    <div class="rounded-2xl border border-gray-200 bg-white px-6 py-5">
+      <span class="block text-xs font-semibold uppercase tracking-[0.2em] text-black/60">Usage This Month</span>
+      <strong id="tutor-usage-summary" class="mt-2 block text-3xl font-semibold text-black"><%= @usage[:used] %> / <%= @usage[:limit] %></strong>
+      <small class="mt-2 block text-sm text-black/50">Remaining: <span id="tutor-remaining"><%= @usage[:remaining] %></span></small>
     </div>
   </header>
 
-  <div id="tutor-app" data-token="<%= api_bearer_token %>" data-ask-url="/api/v1/tutor/ask" data-history-url="/api/v1/tutor/history" data-usage-url="/api/v1/tutor/usage" class="auth-layout auth-layout--dashboard grid gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(20rem,0.95fr)]">
-    <section class="auth-stack flex flex-col gap-6">
-      <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
-        <div class="auth-card-header flex items-start justify-between gap-4">
-          <div>
-            <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Async Response</p>
-            <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Ask The Tutor</h2>
-            <p class="auth-card-subtitle mt-3 text-sm leading-7 text-slate-300 light:text-slate-600">The tutor will not hand over full solutions. It will nudge, narrow the problem, and suggest what to inspect next.</p>
-          </div>
-        </div>
+  <div id="tutor-app" data-token="<%= api_bearer_token %>" data-ask-url="/api/v1/tutor/ask" data-history-url="/api/v1/tutor/history" data-usage-url="/api/v1/tutor/usage" class="flex flex-col gap-12">
+    
+    <section>
+      <p class="text-xs uppercase tracking-[0.2em] text-black/60 mb-4">Async Response</p>
+      <article class="rounded-2xl border border-gray-200 bg-white p-6">
+        <h2 class="text-lg font-semibold text-black">Ask The Tutor</h2>
+        <p class="mt-px text-sm text-black/50">The tutor will not hand over full solutions. It will nudge, narrow the problem, and suggest what to inspect next.</p>
 
-        <form id="tutor-form" class="auth-form mt-5 space-y-5">
+        <form id="tutor-form" class="mt-6 space-y-5">
           <div>
-            <label for="lesson_id" class="auth-label mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Lesson Context</label>
-            <select id="lesson_id" name="lesson_id" class="auth-input auth-select w-full rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white light:border-slate-200 light:bg-white light:text-slate-900">
+            <label for="lesson_id" class="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-black/60">Lesson Context</label>
+            <select id="lesson_id" name="lesson_id" class="w-full rounded-xl border border-gray-200 bg-slate-50 px-4 py-3 text-sm text-black outline-none focus:border-gray-400 focus:bg-white">
               <option value="">No lesson context</option>
               <% @lesson_options.each do |lesson, course| %>
-                <option value="<%= lesson.id %>"><%= course.title %> · <%= lesson.title %></option>
+                <option value="<%= lesson.id %>"><%= course.title %> &middot; <%= lesson.title %></option>
               <% end %>
             </select>
           </div>
 
           <div>
-            <label for="prompt" class="auth-label mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Question</label>
-            <textarea id="prompt" name="prompt" rows="7" class="auth-input auth-textarea w-full rounded-[1.5rem] border border-white/10 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-slate-400 light:border-slate-200 light:bg-white light:text-slate-900" placeholder="Describe what is confusing, what you already tried, and what part of the lesson or bug feels unclear."></textarea>
+            <label for="prompt" class="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-black/60">Question</label>
+            <textarea id="prompt" name="prompt" rows="5" class="w-full rounded-xl border border-gray-200 bg-slate-50 px-4 py-3 text-sm text-black placeholder:text-black/40 outline-none focus:border-gray-400 focus:bg-white" placeholder="Describe what is confusing, what you already tried, and what part of the lesson or bug feels unclear."></textarea>
           </div>
 
-          <div class="auth-actions-row flex flex-col gap-3 sm:flex-row sm:items-center">
-            <button type="submit" class="auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]">Send To Tutor</button>
-            <p id="tutor-status" class="auth-note text-sm text-slate-400 light:text-slate-500">Ready for a new question.</p>
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <button type="submit" class="inline-flex items-center font-medium justify-center rounded-full bg-primary px-6 py-2.5 text-xs uppercase tracking-widest text-white hover:bg-primary/80">Send To Tutor</button>
+            <p id="tutor-status" class="text-sm text-black/50">Ready for a new question.</p>
           </div>
         </form>
       </article>
+    </section>
 
-      <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80" data-testid="tutor-response-panel">
-        <div class="auth-card-header auth-card-header--inline flex items-center justify-between gap-4">
-          <h2 class="auth-card-title text-2xl font-black tracking-tight text-white light:text-slate-950">Latest Response</h2>
-          <span id="tutor-response-state" class="auth-chip auth-chip--info inline-flex items-center rounded-full bg-sky-400/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-sky-200 light:bg-sky-100 light:text-sky-800">Idle</span>
+    <section>
+      <p class="text-xs uppercase tracking-[0.2em] text-black/60 mb-4">Current Thread</p>
+      <article class="rounded-2xl border border-gray-200 bg-white p-6" data-testid="tutor-response-panel">
+        <div class="flex items-center justify-between gap-4">
+          <h2 class="text-lg font-semibold text-black">Latest Response</h2>
+          <span id="tutor-response-state" class="inline-flex items-center rounded-full border border-gray-200 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-black/60">Idle</span>
         </div>
-        <div id="tutor-response" class="auth-response mt-5 rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-5 text-sm leading-7 text-slate-200 light:border-slate-200 light:bg-slate-50 light:text-slate-700">Ask a question to start a tutor thread.</div>
+        <div id="tutor-response" class="mt-5 rounded-2xl border border-gray-200 bg-slate-50 p-5 text-sm leading-relaxed text-black/70">Ask a question to start a tutor thread.</div>
       </article>
     </section>
 
-    <section class="auth-stack flex flex-col gap-6">
-      <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80" data-testid="tutor-metadata-panel">
-        <div class="auth-card-header flex items-start justify-between gap-4">
-          <div>
-            <p class="auth-card-kicker text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Controlled AI</p>
-            <h2 class="auth-card-title mt-2 text-2xl font-black tracking-tight text-white light:text-slate-950">Guardrails</h2>
+    <section>
+      <p class="text-xs uppercase tracking-[0.2em] text-black/60 mb-4">Controlled AI</p>
+      <article class="rounded-2xl border border-gray-200 bg-white p-6" data-testid="tutor-metadata-panel">
+        <h2 class="text-lg font-semibold text-black">Guardrails</h2>
+        
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <div class="flex flex-col justify-between bg-gray-50 p-4 space-y-6 rounded-lg">
+            <span class="text-xs uppercase tracking-[0.2em] text-black/60">Plan Limit</span>
+            <strong class="mt-2 text-2xl font-semibold text-black"><%= @usage[:limit] %></strong>
+          </div>
+          <div class="flex flex-col justify-between bg-gray-50 p-4 space-y-6 rounded-lg">
+            <span class="text-xs uppercase tracking-[0.2em] text-black/60">Resets</span>
+            <strong class="mt-2 text-2xl font-semibold text-black"><%= @usage[:resets_at] %></strong>
           </div>
         </div>
-        <div class="auth-stat-grid auth-stat-grid--compact mt-5 grid gap-4 sm:grid-cols-2">
-          <div class="auth-stat-card rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-5 light:border-slate-200 light:bg-slate-50">
-            <span class="auth-stat-label block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Plan Limit</span>
-            <strong class="auth-stat-value mt-3 block text-3xl font-black text-white light:text-slate-950"><%= @usage[:limit] %></strong>
-          </div>
-          <div class="auth-stat-card rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-5 light:border-slate-200 light:bg-slate-50">
-            <span class="auth-stat-label block text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Resets</span>
-            <strong class="auth-stat-value mt-3 block text-3xl font-black text-white light:text-slate-950"><%= @usage[:resets_at] %></strong>
-          </div>
-        </div>
-        <ul class="auth-bullet-list mt-5 space-y-3 text-sm leading-7 text-slate-300 light:text-slate-600">
+        <ul class="mt-5 space-y-3 text-sm leading-relaxed text-black/60 list-disc pl-5">
           <li>Responses use only your selected lesson and recent weakness topics.</li>
           <li>Every interaction is logged and reviewable in your history.</li>
           <li>Queued responses poll automatically until the job finishes or fails.</li>
         </ul>
       </article>
+    </section>
 
-      <article class="auth-card rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80" data-testid="tutor-history-panel">
-        <div class="auth-card-header auth-card-header--inline flex items-center justify-between gap-4">
-          <h2 class="auth-card-title text-2xl font-black tracking-tight text-white light:text-slate-950">Recent Tutor History</h2>
-          <span class="auth-chip inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700">Last 10</span>
+    <section>
+      <p class="text-xs uppercase tracking-[0.2em] text-black/60 mb-4">History</p>
+      <article class="rounded-2xl border border-gray-200 bg-white p-6" data-testid="tutor-history-panel">
+        <div class="flex items-center justify-between gap-4">
+          <h2 class="text-lg font-semibold text-black">Recent Tutor History</h2>
+          <span class="inline-flex items-center rounded-full border border-gray-200 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-black/60">Last 10</span>
         </div>
-        <div id="tutor-history" class="auth-list mt-5 space-y-3">
+        <div id="tutor-history" class="mt-5 flex flex-col gap-3">
           <% @history.each do |log| %>
-            <article class="auth-list-item rounded-[1.25rem] border border-white/10 bg-slate-950/30 p-4 light:border-slate-200 light:bg-slate-50">
-              <div class="auth-split flex items-start justify-between gap-3">
+            <article class="rounded-xl border border-gray-200 bg-slate-50 p-4">
+              <div class="flex items-start justify-between gap-3">
                 <div>
-                  <p class="auth-item-title text-base font-bold text-white light:text-slate-950"><%= log.lesson&.title || 'General study question' %></p>
-                  <p class="auth-item-copy mt-2 text-sm text-slate-400 light:text-slate-500"><%= log.status %></p>
+                  <p class="text-base font-semibold text-black"><%= log.lesson&.title || 'General study question' %></p>
+                  <p class="mt-px text-xs uppercase tracking-[0.2em] text-black/50"><%= log.status %></p>
                 </div>
-                <div class="auth-note auth-note--inline text-xs text-slate-400 light:text-slate-500"><%= l(log.created_at, format: :short) %></div>
+                <div class="text-xs text-black/50"><%= l(log.created_at, format: :short) %></div>
               </div>
-              <p class="auth-item-copy auth-item-copy--strong mt-3 text-sm leading-7 text-slate-200 light:text-slate-700"><%= log.prompt %></p>
+              <p class="mt-3 text-sm leading-relaxed text-black/70"><%= log.prompt %></p>
               <% if log.response.present? %>
-                <div class="auth-inline-response mt-3 rounded-[1rem] border border-white/10 bg-white/5 p-4 text-sm leading-7 text-slate-200 light:border-slate-200 light:bg-white light:text-slate-700"><%= log.response %></div>
+                <div class="mt-3 rounded-xl border border-gray-200 bg-white p-4 text-sm leading-relaxed text-black/70"><%= log.response %></div>
               <% end %>
             </article>
           <% end %>
         </div>
       </article>
     </section>
+
   </div>
 </section>
 
@@ -162,8 +163,8 @@
     function renderHistory(logs) {
       historyNode.innerHTML = logs.map((log) => {
         const title = log.lesson_title || 'General study question';
-        const response = log.response ? `<div class="mt-3 rounded-2xl bg-slate-950/60 p-3 text-sm text-emerald-100 light-theme:bg-white light-theme:text-slate-700">${escapeHtml(log.response)}</div>` : '';
-        return `<article class="rounded-2xl border border-white/10 bg-white/5 p-4 light-theme:border-slate-200 light-theme:bg-slate-50"><div class="flex items-center justify-between gap-3"><div><p class="font-semibold">${escapeHtml(title)}</p><p class="mt-1 text-xs uppercase tracking-[0.2em] text-slate-400 light-theme:text-slate-500">${escapeHtml(log.status)}</p></div><div class="text-xs text-slate-400 light-theme:text-slate-500">${escapeHtml(log.created_at_label || '')}</div></div><p class="mt-3 text-sm text-slate-200 light-theme:text-slate-700">${escapeHtml(log.prompt)}</p>${response}</article>`;
+        const response = log.response ? `<div class="mt-3 rounded-xl border border-gray-200 bg-white p-4 text-sm leading-relaxed text-black/70">${escapeHtml(log.response)}</div>` : '';
+        return `<article class="rounded-xl border border-gray-200 bg-slate-50 p-4"><div class="flex items-start justify-between gap-3"><div><p class="text-base font-semibold text-black">${escapeHtml(title)}</p><p class="mt-px text-xs uppercase tracking-[0.2em] text-black/50">${escapeHtml(log.status)}</p></div><div class="text-xs text-black/50">${escapeHtml(log.created_at_label || '')}</div></div><p class="mt-3 text-sm leading-relaxed text-black/70">${escapeHtml(log.prompt)}</p>${response}</article>`;
       }).join('');
     }
 

@@ -1,62 +1,69 @@
-<section class="auth-page auth-page--student student-courses mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="student-courses-shell" data-theme="<%= @resolved_theme %>">
-  <header class="student-page-header flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80 lg:flex-row lg:items-end lg:justify-between">
-    <div>
-      <p class="auth-eyebrow text-[0.72rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700">Published Catalog</p>
-      <h1 class="auth-title mt-2 text-4xl font-black tracking-tight text-white light:text-slate-950">Courses</h1>
-      <p class="auth-description mt-3 max-w-3xl text-base leading-8 text-slate-300 light:text-slate-600">Browse published tracks, inspect the lesson outline, and jump back into anything you already started.</p>
-    </div>
-    <div class="student-page-actions flex flex-wrap gap-3">
-      <a href="/dashboard" class="auth-button auth-button--ghost inline-flex items-center justify-center rounded-full border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-[0.24em] light:border-slate-200">Dashboard</a>
+<section class="student-courses mx-auto flex w-full max-w-7xl flex-col gap-8 py-12" data-testid="student-courses-shell" data-theme="<%= @resolved_theme %>">
+  <header class="student-hero flex flex-col gap-5">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <p class="text-xs uppercase tracking-[0.2em] text-black/60">Published Catalog</p>
+        <h1 class="student-title mt-2 text-4xl font-semibold leading-snug tracking-tight text-black">
+          Courses
+        </h1>
+        <p class="mt-3 text-sm leading-relaxed text-black/60 max-w-3xl">Browse published tracks, inspect the lesson outline, and jump back into anything you already started.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="/dashboard" class="inline-flex items-center justify-center rounded-full border border-gray-200 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.18em] text-black/50 hover:bg-slate-50">Dashboard</a>
+      </div>
     </div>
   </header>
 
-  <div class="student-course-grid grid gap-5 xl:grid-cols-2">
+  <div class="student-course-grid grid gap-4 grid-cols-1">
     <% @courses.each do |course| %>
       <% enrollment = @enrollments_by_course_id[course.id] %>
       <% lesson_count = course.course_modules.sum { |course_module| course_module.lessons.length } %>
       <% preview_count = course.course_modules.sum { |course_module| course_module.lessons.count(&:is_preview?) } %>
-      <article class="student-course-card flex h-full flex-col gap-5 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur light:border-slate-200 light:bg-white/80">
-        <div class="student-course-card__meta flex flex-wrap gap-2">
-          <span class="auth-chip auth-chip--success inline-flex items-center rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-emerald-200 light:bg-emerald-100 light:text-emerald-800"><%= course.difficulty.humanize %></span>
-          <span class="auth-chip inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-slate-200 light:bg-slate-200 light:text-slate-700"><%= course.duration_days %> days</span>
+      <article class="rounded-2xl border border-gray-200 bg-white p-6 flex flex-col h-full gap-6">
+        
+        <div class="flex flex-wrap gap-2">
+          <span class="inline-flex items-center rounded-full border border-gray-200 px-4 py-1.5 text-xs font-semibold text-black/60"><%= course.difficulty.humanize %></span>
+          <span class="inline-flex items-center rounded-full border border-gray-200 px-4 py-1.5 text-xs font-semibold text-black/60"><%= course.duration_days %> days</span>
           <% if enrollment.present? %>
-            <span class="auth-chip auth-chip--warn inline-flex items-center rounded-full bg-amber-400/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-amber-200 light:bg-amber-100 light:text-amber-800"><%= @progress_percentages_by_course_id[course.id] || 0 %>% complete</span>
+            <span class="inline-flex items-center rounded-full bg-light-green text-green px-4 py-1.5 text-xs font-semibold"><%= @progress_percentages_by_course_id[course.id] || 0 %>% complete</span>
           <% end %>
         </div>
 
         <div>
-          <h2 class="student-course-card__title text-2xl font-black tracking-tight text-white light:text-slate-950"><%= course.title %></h2>
-          <p class="student-course-card__description mt-3 text-sm leading-7 text-slate-300 light:text-slate-600"><%= course.description %></p>
+          <h2 class="text-xl font-semibold text-black"><%= course.title %></h2>
+          <p class="mt-2 text-sm leading-relaxed text-black/60"><%= course.description %></p>
         </div>
 
-        <dl class="student-course-card__stats grid gap-4 rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-4 light:border-slate-200 light:bg-slate-50 sm:grid-cols-2">
-          <div>
-            <dt class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Outcome</dt>
-            <dd class="mt-2 text-sm font-medium text-slate-200 light:text-slate-700"><%= course.outcome %></dd>
+        <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div class="flex flex-col justify-between bg-gray-50 p-4 space-y-6 rounded-lg col-span-3">
+            <span class="text-xs uppercase tracking-[0.2em] text-black/60">Outcome</span>
+            <strong class="mt-2 text-lg font-semibold text-black"><%= course.outcome %></strong>
           </div>
-          <div>
-            <dt class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Modules</dt>
-            <dd class="mt-2 text-sm font-medium text-slate-200 light:text-slate-700"><%= course.course_modules.length %></dd>
+          <div class="flex flex-col justify-between bg-gray-50 p-4 space-y-6 rounded-lg">
+            <span class="text-xs uppercase tracking-[0.2em] text-black/60">Modules</span>
+            <strong class="mt-2 text-xl font-semibold text-black"><%= course.course_modules.length %></strong>
           </div>
-          <div>
-            <dt class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Lessons</dt>
-            <dd class="mt-2 text-sm font-medium text-slate-200 light:text-slate-700"><%= lesson_count %></dd>
+          <div class="flex flex-col justify-between bg-gray-50 p-4 space-y-6 rounded-lg">
+            <span class="text-xs uppercase tracking-[0.2em] text-black/60">Lessons</span>
+            <strong class="mt-2 text-xl font-semibold text-black"><%= lesson_count %></strong>
           </div>
-          <div>
-            <dt class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 light:text-slate-500">Preview</dt>
-            <dd class="mt-2 text-sm font-medium text-slate-200 light:text-slate-700"><%= preview_count %> lessons</dd>
+          <div class="flex flex-col justify-between bg-gray-50 p-4 space-y-6 rounded-lg">
+            <span class="text-xs uppercase tracking-[0.2em] text-black/60">Preview</span>
+            <strong class="mt-2 text-xl font-semibold text-black"><%= preview_count %></strong>
           </div>
-        </dl>
+        </div>
 
-        <div class="student-course-card__footer mt-auto flex items-center justify-between gap-3">
-          <a href="/courses/<%= course.id %>" class="auth-button auth-button--primary inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold uppercase tracking-[0.24em]">View Course</a>
+        <div class="mt-auto flex flex-wrap items-center justify-between gap-4 pt-4">
+          <a href="/courses/<%= course.id %>" class="inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-[0.18em] text-white hover:bg-primary/80">View Course</a>
           <% if enrollment.present? %>
-            <span class="student-course-card__status text-sm font-semibold text-emerald-300 light:text-emerald-700">Enrolled</span>
+            <span class="text-sm font-semibold text-secondary">Enrolled</span>
           <% else %>
-            <span class="student-course-card__status text-sm font-semibold text-slate-300 light:text-slate-600">Open for enrollment</span>
+            <span class="text-sm font-semibold text-black/50">Open for enrollment</span>
           <% end %>
         </div>
       </article>
     <% end %>
   </div>
+
+  
 </section>

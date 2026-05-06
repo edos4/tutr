@@ -1,37 +1,107 @@
-<nav class="auth-topbar auth-topbar--<%= authenticated_shell_variant %> sticky top-0 z-40 mb-6 flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-slate-950/75 px-4 py-4 shadow-[0_24px_70px_rgba(2,6,23,0.35)] backdrop-blur-xl light:border-slate-200 light:bg-white/90 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-  <div class="auth-brand flex items-center gap-4">
-    <a href="<%= current_dashboard_path %>" class="auth-brand-mark flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-300 via-sky-400 to-amber-300 text-lg font-black text-slate-950 shadow-lg shadow-cyan-500/20">T</a>
-    <div class="auth-brand-copy">
-      <p class="auth-eyebrow text-[0.7rem] font-bold uppercase tracking-[0.3em] text-cyan-300 light:text-cyan-700"><%= current_user.admin_level? ? 'TailAdmin Control Surface' : 'TailAdmin Learning Workspace' %></p>
-      <p class="auth-brand-title text-xl font-black tracking-tight text-white light:text-slate-950"><%= current_user.admin_level? ? 'Tutr Admin' : 'Tutr Student' %></p>
-    </div>
-  </div>
+<nav class=" px-2 md:px-4 py-6 auth-topbar auth-topbar--<%= authenticated_shell_variant %> sticky top-0 z-40 bg-white border-b border-gray-200">
+  <div class="grid grid-cols-2 md:grid-cols-3 max-w-7xl mx-auto w-full items-center gap-4  px-6 ">
 
-  <div class="auth-topbar-nav flex flex-wrap items-center gap-2" aria-label="Primary">
-    <% authenticated_navigation_items.each do |item| %>
-      <a href="<%= item[:path] %>" class="auth-nav-link inline-flex items-center rounded-full border border-white/10 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:-translate-y-0.5 hover:border-cyan-300/40 hover:text-white light:border-slate-200 light:text-slate-700 light:hover:border-cyan-500 light:hover:text-slate-950 <%= 'is-active bg-white/10 text-white light:bg-slate-100 light:text-slate-950' if authenticated_nav_active?(item[:path]) %>"><%= item[:label] %></a>
-    <% end %>
-  </div>
-
-  <div class="auth-topbar-side flex flex-col gap-3 lg:flex-row lg:items-center">
-    <div class="auth-user-chip flex flex-col rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm shadow-sm light:border-slate-200 light:bg-slate-50">
-      <span class="auth-user-chip__label text-[0.65rem] font-bold uppercase tracking-[0.28em] text-slate-400 light:text-slate-500">Signed in</span>
-      <strong><%= current_user.email %></strong>
-      <span class="text-slate-300 light:text-slate-600"><%= current_user.role.humanize %></span>
+    <%# Logo %> 
+    <div class="flex items-center gap-4 relative z-10">
+      <a href="<%= current_dashboard_path %>" class="text-4xl tracking-tighter font-semibold text-black">Tutr</a>
+      <span class="hidden lg:inline text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-secondary"><%= current_user.admin_level? ? 'Control Surface' : 'Learning Workspace' %></span>
     </div>
 
-    <form action="/dashboard/theme" method="post" class="auth-theme-toggle inline-flex rounded-full border border-white/10 bg-white/5 p-1 light:border-slate-200 light:bg-slate-100">
-      <input type="hidden" name="_method" value="patch">
-      <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-      <input type="hidden" name="return_to" value="<%= request.fullpath %>">
-      <button type="submit" name="theme" value="light" class="auth-theme-button theme-toggle rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] text-slate-300 transition hover:text-white light:text-slate-600 light:hover:text-slate-950 <%= 'is-active bg-white text-slate-950 shadow-sm light:bg-slate-950 light:text-white' if @resolved_theme == 'light' %>">Light</button>
-      <button type="submit" name="theme" value="dark" class="auth-theme-button theme-toggle rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] text-slate-300 transition hover:text-white light:text-slate-600 light:hover:text-slate-950 <%= 'is-active bg-white text-slate-950 shadow-sm light:bg-slate-950 light:text-white' if @resolved_theme == 'dark' %>">Dark</button>
-    </form>
+    <%# Nav links %>
+    <nav class="hidden md:flex items-center justify-center gap-3 lg:gap-6 whitespace-nowrap " aria-label="Primary">
+      <% authenticated_navigation_items.each do |item| %>
+        <a href="<%= item[:path] %>" class="text-primary font-medium hover:bg-gray-100 px-3 py-1.5 rounded-lg transition-colors duration-300 ease-in-out <%= 'bg-gray-100' if authenticated_nav_active?(item[:path]) %>"><%= item[:label] %></a>
+      <% end %>
+    </nav>
 
-    <form action="/logout" method="post" class="auth-inline-form inline-flex">
-      <input type="hidden" name="_method" value="delete">
-      <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-      <button type="submit" class="auth-button auth-button--ghost auth-button--logout inline-flex items-center justify-center rounded-full border border-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] text-slate-200 transition hover:-translate-y-0.5 hover:border-rose-300/40 hover:text-white light:border-slate-200 light:text-slate-700 light:hover:border-rose-400 light:hover:text-slate-950">Logout</button>
-    </form>
+    <%# Actions %>
+    <div class="flex items-center justify-end gap-3 shrink-0 whitespace-nowrap relative z-10">
+
+      <%# Theme toggle %>
+      <form action="/dashboard/theme" method="post" class="inline-flex">
+        <input type="hidden" name="_method" value="patch">
+        <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+        <input type="hidden" name="return_to" value="<%= request.fullpath %>">
+        <% if @resolved_theme == 'dark' %>
+          <button type="submit" name="theme" value="light"
+                  class="theme-toggle inline-flex items-center justify-center rounded-full border border-slate-200 p-2.5 text-slate-600 hover:bg-slate-50 transition-colors"
+                  aria-label="Switch to light mode">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2"/><path d="M12 20v2"/>
+              <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+              <path d="M2 12h2"/><path d="M20 12h2"/>
+              <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+          </button>
+        <% else %>
+          <button type="submit" name="theme" value="dark"
+                  class="theme-toggle inline-flex items-center justify-center rounded-full border border-slate-200 p-2.5 text-slate-600 hover:bg-slate-50 transition-colors"
+                  aria-label="Switch to dark mode">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+        <% end %>
+      </form>
+
+      <%# User %>
+      <div class="relative" data-user-menu>
+        <button type="button" class="flex items-center gap-2.5 cursor-pointer" data-user-menu-trigger aria-label="User menu">
+          <div class="inline-flex items-center justify-center rounded-full bg-primary size-10 shrink-0 text-white text-sm font-semibold uppercase select-none">
+            <%= current_user.email[0] %>
+          </div>
+          <span class="hidden lg:inline text-sm text-black/60 truncate max-w-[12rem]"><%= current_user.email %></span>
+        </button>
+
+        <%# Dropdown %>
+        <div class="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-4 shadow-lg z-50" data-user-menu-dropdown hidden>
+          <div class="mb-3 pb-3 border-b border-slate-100">
+            <p class="text-sm font-semibold text-black truncate"><%= current_user.email %></p>
+            <p class="text-xs text-black/40 uppercase tracking-[0.2em] mt-1"><%= current_user.role.humanize %></p>
+          </div>
+          <form action="/logout" method="post">
+            <input type="hidden" name="_method" value="delete">
+            <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+            <button type="submit" class="w-full inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+              Logout
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
   </div>
 </nav>
+
+<script>
+  (() => {
+    const menu = document.querySelector('[data-user-menu]');
+    if (!menu || menu.dataset.menuInitialized === 'true') return;
+    menu.dataset.menuInitialized = 'true';
+
+    const trigger = menu.querySelector('[data-user-menu-trigger]');
+    const dropdown = menu.querySelector('[data-user-menu-dropdown]');
+
+    const toggle = () => {
+      const isHidden = dropdown.hidden;
+      dropdown.hidden = !isHidden;
+    };
+
+    const close = () => { dropdown.hidden = true; };
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggle();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!menu.contains(e.target)) close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !dropdown.hidden) close();
+    });
+  })();
+</script>
