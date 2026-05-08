@@ -28,7 +28,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body data-theme="<%= theme_data_attribute(@resolved_theme) %>" class="font-sans theme-root light-theme dark-theme min-h-screen bg-white text-slate-900 antialiased selection:bg-cyan-300 selection:text-slate-950 <%= authenticated_page? ? 'authenticated-body' : 'public-body' %>">
+  <body data-theme="<%= theme_data_attribute(@resolved_theme) %>" class="font-sans theme-root light-theme dark-theme min-h-screen bg-white dark:bg-dark antialiased selection:bg-cyan-300 selection:text-slate-950 <%= authenticated_page? ? 'authenticated-body' : 'public-body' %>">
     <% if authenticated_page? %>
       <div class="auth-shell auth-shell--<%= authenticated_shell_variant %> min-h-screen bg-transparent">
         <%= render 'layouts/authenticated_topbar' %>

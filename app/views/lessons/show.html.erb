@@ -2,13 +2,13 @@
   <header class="student-hero flex flex-col gap-5">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div>
-        <p class="text-xs uppercase tracking-[0.2em] text-black/60">Lesson</p>
-        <h1 class="student-title mt-2 text-4xl font-semibold leading-snug tracking-tight text-black"><%= @lesson.title %></h1>
-        <p class="mt-3 text-sm leading-relaxed text-black/60"><%= @course.title %></p>
+        <p class="text-xs uppercase tracking-[0.2em] text-black/60 dark:text-text-dark-2">Lesson</p>
+        <h1 class="student-title mt-2 text-4xl font-semibold leading-snug tracking-tight text-black dark:text-text-dark"><%= @lesson.title %></h1>
+        <p class="mt-3 text-sm leading-relaxed text-black/60 dark:text-text-dark-2"><%= @course.title %></p>
       </div>
 
       <div class="flex flex-wrap gap-3">
-        <a href="/courses/<%= @course.id %>" class="inline-flex items-center justify-center rounded-full border border-gray-200 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.18em] text-black/50 hover:bg-slate-50">Back To Course</a>
+        <a href="/courses/<%= @course.id %>" class="inline-flex items-center justify-center rounded-full border border-gray-200 dark:border-white/20 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.18em] text-black/50 dark:text-text-dark-2 hover:bg-slate-50 dark:hover:bg-dark-2">Back To Course</a>
         <% if @next_lesson.present? %>
           <a href="/courses/<%= @course.id %>/lessons/<%= @next_lesson.id %>" class="inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-[0.18em] text-white hover:bg-primary/80">Next Lesson</a>
         <% end %>
@@ -17,34 +17,34 @@
   </header>
 
   <div class="grid gap-8 grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,1fr)]">
-    <article class="rounded-2xl border border-gray-200 bg-white p-6 flex flex-col gap-6 h-fit">
+    <article class="rounded-2xl border border-gray-200 dark:border-white/20 bg-white dark:bg-dark p-6 flex flex-col gap-6 h-fit">
       <div>
-        <p class="text-xs uppercase tracking-[0.2em] text-black/60 mb-1">Content</p>
-        <h2 class="text-xl font-semibold text-black">Work through the lesson</h2>
+        <p class="text-xs uppercase tracking-[0.2em] text-black/60 dark:text-text-dark-2 mb-1">Content</p>
+        <h2 class="text-xl font-semibold text-black dark:text-text-dark">Work through the lesson</h2>
       </div>
 
-      <div class="student-lesson-body max-w-none text-sm leading-relaxed text-black/70 [&>p]:mb-4 [&>p:last-child]:mb-0"><%= simple_format(@lesson.body) %></div>
+      <div class="student-lesson-body max-w-none text-sm leading-relaxed text-black/70 dark:text-text-dark-2 [&>p]:mb-4 [&>p:last-child]:mb-0"><%= simple_format(@lesson.body) %></div>
 
       <% if @questions.any? %>
-        <section class="space-y-6 pt-4 border-t border-gray-100">
-          <h3 class="text-lg font-semibold text-black">Knowledge Checks</h3>
+        <section class="space-y-6 pt-4 border-t border-gray-100 dark:border-white/10">
+          <h3 class="text-lg font-semibold text-black dark:text-text-dark">Knowledge Checks</h3>
           <div class="space-y-6">
             <% @questions.each do |question| %>
               <% latest_answer = @latest_answers_by_question.fetch(question.id, nil) %>
               <% coding_question = question.coding_question if question.code_output? %>
-              <article id="question-<%= question.id %>" class="rounded-2xl border border-gray-200 bg-gray-50 p-6">
+              <article id="question-<%= question.id %>" class="rounded-2xl border border-gray-200 dark:border-white/20 bg-gray-50 dark:bg-dark-2 p-6">
                 <div class="flex flex-wrap items-center gap-2 mb-4">
-                  <strong class="text-sm font-semibold text-black"><%= question.body %></strong>
-                  <span class="inline-flex items-center rounded-full border border-gray-200 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.2em] text-black/60"><%= question.question_type.humanize %></span>
+                  <strong class="text-sm font-semibold text-black dark:text-text-dark"><%= question.body %></strong>
+                  <span class="inline-flex items-center rounded-full border border-gray-200 dark:border-white/20 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.2em] text-black/60 dark:text-text-dark-2"><%= question.question_type.humanize %></span>
                 </div>
                 <% if question.mcq? %>
                   <% if current_user.present? %>
                     <%= form_with url: answer_course_lesson_question_path(@course, @lesson, question), method: :post, local: true, class: 'mt-4 space-y-4' do |form| %>
                       <fieldset class="space-y-3">
-                        <legend class="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-black/60">Choose one answer</legend>
+                        <legend class="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-black/60 dark:text-text-dark-2">Choose one answer</legend>
                         <% question.choices.each do |choice| %>
-                          <label class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-black cursor-pointer hover:border-primary/50 transition-colors">
-                            <%= form.radio_button :choice_id, choice.id, checked: latest_answer&.choice_id == choice.id, class: "text-primary focus:ring-primary h-4 w-4 border-gray-300" %>
+                          <label class="flex items-center gap-3 rounded-xl border border-gray-200 dark:border-white/20 bg-white dark:bg-dark px-4 py-3 text-sm text-black dark:text-text-dark cursor-pointer hover:border-primary/50 transition-colors">
+                            <%= form.radio_button :choice_id, choice.id, checked: latest_answer&.choice_id == choice.id, class: "text-primary focus:ring-primary h-4 w-4 border-gray-300 dark:border-white/20" %>
                             <span><%= choice.body %></span>
                           </label>
                         <% end %>
@@ -52,29 +52,29 @@
                       <%= form.submit 'Submit Answer', class: 'inline-flex items-center justify-center rounded-full bg-primary px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-white hover:bg-primary/80 cursor-pointer' %>
                     <% end %>
                   <% else %>
-                    <ul class="list-disc pl-5 space-y-2 text-sm text-black/70">
+                    <ul class="list-disc pl-5 space-y-2 text-sm text-black/70 dark:text-text-dark-2">
                       <% question.choices.each do |choice| %>
                         <li><%= choice.body %></li>
                       <% end %>
                     </ul>
                   <% end %>
                 <% elsif coding_question.present? %>
-                  <div class="mt-4 rounded-xl border border-gray-200 bg-gray-900 p-4">
+                  <div class="mt-4 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-900 p-4">
                     <p class="text-xs font-semibold uppercase tracking-[0.2em] text-white/60">Code Prompt</p>
                     <pre class="mt-3 overflow-x-auto text-sm text-emerald-400"><code><%= coding_question.prompt %></code></pre>
                   </div>
 
                   <% if current_user.present? %>
                     <%= form_with url: answer_course_lesson_question_path(@course, @lesson, question), method: :post, local: true, class: 'mt-4 space-y-4' do |form| %>
-                      <%= form.label :answer_text, 'What does it output?', class: 'block text-xs font-semibold uppercase tracking-[0.2em] text-black/60' %>
-                      <%= form.text_field :answer_text, value: latest_answer&.answer_text, class: 'w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-black placeholder:text-black/40 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary', autocomplete: 'off' %>
+                      <%= form.label :answer_text, 'What does it output?', class: 'block text-xs font-semibold uppercase tracking-[0.2em] text-black/60 dark:text-text-dark-2' %>
+                      <%= form.text_field :answer_text, value: latest_answer&.answer_text, class: 'w-full rounded-xl border border-gray-200 dark:border-white/20 bg-white dark:bg-dark px-4 py-3 text-sm text-black dark:text-text-dark placeholder:text-black/40 dark:placeholder:text-text-dark-2/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary', autocomplete: 'off' %>
                       <%= form.submit 'Check Output', class: 'inline-flex items-center justify-center rounded-full bg-primary px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-white hover:bg-primary/80 cursor-pointer' %>
                     <% end %>
                   <% end %>
                 <% end %>
 
                 <% if latest_answer.present? %>
-                  <div class="mt-4 rounded-xl border p-4 text-sm leading-relaxed <%= latest_answer.is_correct? ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-800' %>">
+                  <div class="mt-4 rounded-xl border p-4 text-sm leading-relaxed <%= latest_answer.is_correct? ? 'border-emerald-200 bg-emerald-50 dark:border-white/20 dark:bg-dark-2 text-emerald-800 dark:text-secondary-2' : 'border-rose-200 bg-rose-50 dark:border-white/20 dark:bg-dark-2 text-rose-800 dark:text-red-400' %>">
                     <p>
                       <strong class="font-semibold">Latest result:</strong>
                       <%= latest_answer.is_correct? ? 'Correct' : 'Incorrect' %>
@@ -96,14 +96,14 @@
       <% end %>
     </article>
 
-    <aside class="rounded-2xl border border-gray-200 bg-white p-6 flex flex-col gap-6 h-fit">
+    <aside class="rounded-2xl border border-gray-200 dark:border-white/20 bg-white dark:bg-dark p-6 flex flex-col gap-6 h-fit">
       <div>
-        <p class="text-xs uppercase tracking-[0.2em] text-black/60 mb-1">Progress</p>
-        <h2 class="text-xl font-semibold text-black">Track this lesson</h2>
+        <p class="text-xs uppercase tracking-[0.2em] text-black/60 dark:text-text-dark-2 mb-1">Progress</p>
+        <h2 class="text-xl font-semibold text-black dark:text-text-dark">Track this lesson</h2>
       </div>
 
       <% if current_user.present? %>
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-800">
+        <div class="rounded-xl border border-emerald-200 dark:border-white/20 bg-emerald-50 dark:bg-dark-2 p-4 text-sm leading-relaxed text-emerald-800 dark:text-secondary-2">
           <p><strong class="font-semibold">Status:</strong> <%= (@progress&.status || 'not_started').humanize %></p>
           <p><strong class="font-semibold">Due:</strong> <%= @progress&.due_at&.to_date || 'Not scheduled yet' %></p>
         </div>
@@ -111,22 +111,22 @@
         <form action="/courses/<%= @course.id %>/lessons/<%= @lesson.id %>/progress" method="post" class="grid gap-3">
           <input type="hidden" name="_method" value="patch">
           <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-          <button type="submit" name="progress[status]" value="in_progress" class="inline-flex items-center justify-center rounded-full border border-gray-200 px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-black/50 hover:bg-slate-50 cursor-pointer">Mark In Progress</button>
+          <button type="submit" name="progress[status]" value="in_progress" class="inline-flex items-center justify-center rounded-full border border-gray-200 dark:border-white/20 px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-black/50 dark:text-text-dark-2 hover:bg-slate-50 dark:hover:bg-dark-2 cursor-pointer">Mark In Progress</button>
           <button type="submit" name="progress[status]" value="completed" class="inline-flex items-center justify-center rounded-full bg-primary px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-white hover:bg-primary/80 cursor-pointer">Mark Completed</button>
-          <button type="submit" name="progress[status]" value="skipped" class="inline-flex items-center justify-center rounded-full border border-gray-200 px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-black/50 hover:bg-slate-50 cursor-pointer">Skip For Now</button>
+          <button type="submit" name="progress[status]" value="skipped" class="inline-flex items-center justify-center rounded-full border border-gray-200 dark:border-white/20 px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-black/50 dark:text-text-dark-2 hover:bg-slate-50 dark:hover:bg-dark-2 cursor-pointer">Skip For Now</button>
         </form>
       <% else %>
-        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm leading-relaxed text-black/60">
+        <div class="rounded-xl border border-gray-200 dark:border-white/20 bg-gray-50 dark:bg-dark-2 p-4 text-sm leading-relaxed text-black/60 dark:text-text-dark-2">
           <p>Sign in to track progress and continue through the full course.</p>
         </div>
       <% end %>
 
-      <div class="flex flex-col gap-3 pt-4 border-t border-gray-100">
+      <div class="flex flex-col gap-3 pt-4 border-t border-gray-100 dark:border-white/10">
         <% if @previous_lesson.present? %>
-          <a href="/courses/<%= @course.id %>/lessons/<%= @previous_lesson.id %>" class="inline-flex items-center justify-center rounded-full border border-gray-200 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.18em] text-black/50 hover:bg-slate-50">Previous Lesson</a>
+          <a href="/courses/<%= @course.id %>/lessons/<%= @previous_lesson.id %>" class="inline-flex items-center justify-center rounded-full border border-gray-200 dark:border-white/20 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.18em] text-black/50 dark:text-text-dark-2 hover:bg-slate-50 dark:hover:bg-dark-2">Previous Lesson</a>
         <% end %>
         <% if @next_lesson.present? %>
-          <a href="/courses/<%= @course.id %>/lessons/<%= @next_lesson.id %>" class="inline-flex items-center justify-center rounded-full border border-gray-200 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.18em] text-black/50 hover:bg-slate-50">Next Lesson</a>
+          <a href="/courses/<%= @course.id %>/lessons/<%= @next_lesson.id %>" class="inline-flex items-center justify-center rounded-full border border-gray-200 dark:border-white/20 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.18em] text-black/50 dark:text-text-dark-2 hover:bg-slate-50 dark:hover:bg-dark-2">Next Lesson</a>
         <% end %>
       </div>
     </aside>

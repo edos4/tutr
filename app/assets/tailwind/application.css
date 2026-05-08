@@ -1,15 +1,22 @@
-@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @import "tailwindcss";
 
 @theme {
   --color-primary: #004540;
+  --color-primary-2: #008D83;
   --color-secondary: #316D3E;
+  --color-secondary-2: #459e2a;
   --color-accent: #FFE94B;
   --color-orange: #7a4a1a;
   --color-light-orange: #fffbeb;
+  --color-dark-orange: #FFCC00;
   --color-green: #2d6b1a;
   --color-light-green: #e8f0e4;
+  --color-text-dark: #D7DADE;
+  --color-text-dark-2: #B0B3B8;
+  --color-dark: #1c1c1d;
+  --color-dark-2: #252728;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, monospace;
 }

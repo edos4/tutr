@@ -35,6 +35,14 @@ body {
   margin: 0;
 }
 
+button,
+input[type='submit'],
+input[type='reset'],
+input[type='button'],
+[role='button'] {
+  cursor: pointer;
+}
+
 .theme-root {
   min-height: 100vh;
 }
@@ -45,6 +53,10 @@ body {
 
 body[data-theme='light'].authenticated-body {
   background: #ffffff;
+}
+
+body[data-theme='dark'].authenticated-body {
+  background: #1c1c1d;
 }
 
 .website-shell {

@@ -1,16 +1,16 @@
-<nav class=" px-2 md:px-4 py-6 auth-topbar auth-topbar--<%= authenticated_shell_variant %> sticky top-0 z-40 bg-white border-b border-gray-200">
-  <div class="grid grid-cols-2 md:grid-cols-3 max-w-7xl mx-auto w-full items-center gap-4  px-6 ">
+<nav class=" px-2 md:px-4 py-6 auth-topbar auth-topbar--<%= authenticated_shell_variant %> sticky top-0 z-40 bg-white dark:bg-dark-2 border-b border-gray-200 dark:border-white/10">
+  <div class="grid grid-cols-2 md:grid-cols-[1fr_auto_1fr] max-w-7xl mx-auto w-full items-center gap-4 px-6">
 
     <%# Logo %> 
     <div class="flex items-center gap-4 relative z-10">
-      <a href="<%= current_dashboard_path %>" class="text-4xl tracking-tighter font-semibold text-black">Tutr</a>
-      <span class="hidden lg:inline text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-secondary"><%= current_user.admin_level? ? 'Control Surface' : 'Learning Workspace' %></span>
+      <a href="<%= current_dashboard_path %>" class="text-4xl tracking-tighter font-semibold text-black dark:text-text-dark">Tutr</a>
+      <span class="hidden lg:inline text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-secondary dark:text-secondary-2"><%= current_user.admin_level? ? 'Control Surface' : 'Learning Workspace' %></span>
     </div>
 
     <%# Nav links %>
-    <nav class="hidden md:flex items-center justify-center gap-3 lg:gap-6 whitespace-nowrap " aria-label="Primary">
+    <nav class="hidden md:flex items-center justify-center gap-3 lg:gap-6 whitespace-nowrap relative z-20" aria-label="Primary">
       <% authenticated_navigation_items.each do |item| %>
-        <a href="<%= item[:path] %>" class="text-primary font-medium hover:bg-gray-100 px-3 py-1.5 rounded-lg transition-colors duration-300 ease-in-out <%= 'bg-gray-100' if authenticated_nav_active?(item[:path]) %>"><%= item[:label] %></a>
+        <a href="<%= item[:path] %>" class="text-primary dark:text-text-dark-2 font-medium hover:bg-gray-100 dark:hover:bg-dark px-3 py-1.5 rounded-lg transition-colors duration-300 ease-in-out <%= 'bg-gray-100 dark:bg-dark dark:text-text-dark' if authenticated_nav_active?(item[:path]) %>"><%= item[:label] %></a>
       <% end %>
     </nav>
 
@@ -24,7 +24,7 @@
         <input type="hidden" name="return_to" value="<%= request.fullpath %>">
         <% if @resolved_theme == 'dark' %>
           <button type="submit" name="theme" value="light"
-                  class="theme-toggle inline-flex items-center justify-center rounded-full border border-slate-200 p-2.5 text-slate-600 hover:bg-slate-50 transition-colors"
+                  class="theme-toggle inline-flex items-center justify-center rounded-full border border-slate-200  dark:border-white/10 p-2.5 text-slate-600 dark:text-text-dark dark:hover:bg-dark hover:bg-slate-50 transition-colors cursor-pointer"
                   aria-label="Switch to light mode">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4"/>
@@ -36,7 +36,7 @@
           </button>
         <% else %>
           <button type="submit" name="theme" value="dark"
-                  class="theme-toggle inline-flex items-center justify-center rounded-full border border-slate-200 p-2.5 text-slate-600 hover:bg-slate-50 transition-colors"
+                  class="theme-toggle inline-flex items-center justify-center rounded-full border border-slate-200 p-2.5 text-slate-600 dark:text-text-dark dark:hover:bg-dark hover:bg-slate-50 transition-colors cursor-pointer"
                   aria-label="Switch to dark mode">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
@@ -48,22 +48,22 @@
       <%# User %>
       <div class="relative" data-user-menu>
         <button type="button" class="flex items-center gap-2.5 cursor-pointer" data-user-menu-trigger aria-label="User menu">
-          <div class="inline-flex items-center justify-center rounded-full bg-primary size-10 shrink-0 text-white text-sm font-semibold uppercase select-none">
+          <div class="inline-flex items-center justify-center rounded-full bg-primary size-10 shrink-0 text-white text-sm font-semibold uppercase select-none ">
             <%= current_user.email[0] %>
           </div>
-          <span class="hidden lg:inline text-sm text-black/60 truncate max-w-[12rem]"><%= current_user.email %></span>
+          <span class="hidden lg:inline text-sm text-black/60 dark:text-text-dark-2 truncate max-w-[12rem]"><%= current_user.email %></span>
         </button>
 
         <%# Dropdown %>
-        <div class="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-4 shadow-lg z-50" data-user-menu-dropdown hidden>
-          <div class="mb-3 pb-3 border-b border-slate-100">
-            <p class="text-sm font-semibold text-black truncate"><%= current_user.email %></p>
-            <p class="text-xs text-black/40 uppercase tracking-[0.2em] mt-1"><%= current_user.role.humanize %></p>
+        <div class="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-slate-200 dark:border-white/20 bg-white dark:bg-dark-2 p-4 shadow-lg z-50" data-user-menu-dropdown hidden>
+          <div class="mb-3 pb-3 border-b border-slate-100 dark:border-white/20">
+            <p class="text-sm font-semibold text-black dark:text-text-dark truncate"><%= current_user.email %></p>
+            <p class="text-xs text-black/40 dark:text-text-dark-2 uppercase tracking-[0.2em] mt-1"><%= current_user.role.humanize %></p>
           </div>
           <form action="/logout" method="post">
             <input type="hidden" name="_method" value="delete">
             <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-            <button type="submit" class="w-full inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors">
+            <button type="submit" class="w-full inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 dark:text-red-500 hover:bg-red-50 dark:hover:bg-red-50/10 cursor-pointer transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
               Logout
             </button>
